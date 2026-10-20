@@ -685,7 +685,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Attribute path constant resolves to the referenced attribute",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS C =
@@ -733,7 +732,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Object path resolves to a boolean attribute (bare and via THIS)",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS C =
@@ -789,7 +787,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Object path descends through a reference attribute",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS Target =
@@ -846,7 +843,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Indexed coordinate path resolves to its more specific axis type",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS C =
@@ -891,7 +887,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Indexed coordinate path through a domain alias resolves to its axis type",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     DOMAIN
@@ -953,7 +948,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Unknown attribute in a constraint path",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS C =
@@ -971,7 +965,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Unknown attribute behind a reference attribute",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS Target =
@@ -992,7 +985,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Unknown attribute behind a multi-target role",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS A =
@@ -1018,7 +1010,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Attribute in only one target of a multi-target role",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS A =
@@ -1043,7 +1034,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Attribute from a common base resolves behind a multi-target role",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     CLASS Target =
@@ -1074,7 +1064,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Member checked in every branch behind a multi-target role",
             """
-            INTERLIS 2.4;
             MODEL M AT "http://example.com" VERSION "1.0.0" =
                 TOPIC T =
                     STRUCTURE S =
@@ -1108,7 +1097,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Inline inspection as a function argument",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -1133,7 +1121,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Named inspection view as a function argument",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -1164,7 +1151,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Named inspection factor referencing a non-inspection view is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -1196,7 +1182,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Unknown member in an inspection OF restriction path is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -1221,7 +1206,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Unknown attribute in an inline inspection path is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -1246,7 +1230,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Inline inspection of a scalar attribute is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 FUNCTION hasParts (parts: BAG OF ANYSTRUCTURE): BOOLEAN;
                 TOPIC Topic =
@@ -1264,7 +1247,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Runtime parameter as a comparison value",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 PARAMETER
                     MaxLength : 0 .. 100;
@@ -1286,7 +1268,6 @@ public class ExpressionTest
         yield return FullFile(new(
             "Unresolved runtime parameter is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 PARAMETER
                     MaxLength : 0 .. 100;
@@ -1344,7 +1325,6 @@ public class ExpressionTest
         : FactorWrap(fragment);
 
     private static string FactorWrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS Dummy = END Dummy;
@@ -1356,7 +1336,6 @@ public class ExpressionTest
         """;
 
     private static string ConstraintWrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS C =

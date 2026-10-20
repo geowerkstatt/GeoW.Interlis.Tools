@@ -291,7 +291,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension of a different kind is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     num = 0 .. 10;
@@ -306,7 +305,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension widening the numeric range is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     narrow = 0 .. 10;
@@ -321,7 +319,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension widening the numeric range below double resolution is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     narrow = 0 .. 9007199254740992;
@@ -344,7 +341,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension reducing precision is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     precise = 0.000 .. 1000000.000;
@@ -365,7 +361,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension widening the text is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     short = TEXT*5;
@@ -385,7 +380,6 @@ public class DomainTest
         yield return FullFile(new(
             "Incomplete domain without ABSTRACT declaration is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     size = NUMERIC;
@@ -409,7 +403,6 @@ public class DomainTest
         yield return FullFile(new(
             "Open numeric domain concretized in either notation is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     size (ABSTRACT) = NUMERIC;
@@ -424,7 +417,6 @@ public class DomainTest
         yield return FullFile(new(
             "Bound-less extension of a concrete numeric domain is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     floatSize = 0.10E3 .. 0.99E5;
@@ -444,7 +436,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension changing the notation is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     fixedRange = 1.0 .. 9.9;
@@ -463,7 +454,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extending itself is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     a EXTENDS a = MANDATORY;
@@ -476,7 +466,6 @@ public class DomainTest
         yield return FullFile(new(
             "Legal domain extensions are accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     flag = BOOLEAN;
@@ -503,7 +492,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension refining precision is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     countryPopulation = 0.1E7 .. 0.1E10;
@@ -527,7 +515,6 @@ public class DomainTest
         yield return FullFile(new(
             "Extension of a bound-less middle domain is checked against the inherited range",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     size = 0 .. 100;
@@ -558,7 +545,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension unit rules are enforced",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     plain = 0 .. 10;
@@ -590,7 +576,6 @@ public class DomainTest
         yield return FullFile(new(
             "Implicit ANYUNIT unit extension is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     any (ABSTRACT) = NUMERIC [INTERLIS.ANYUNIT];
@@ -608,7 +593,6 @@ public class DomainTest
         yield return FullFile(new(
             "Abstract unit on a concrete numeric range is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     bad = 0.0 .. 9.9 [INTERLIS.LENGTH];
@@ -621,7 +605,6 @@ public class DomainTest
         yield return FullFile(new(
             "Unlimited text extension of a restricted text is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     short = TEXT*5;
@@ -640,7 +623,6 @@ public class DomainTest
         yield return FullFile(new(
             "OID definitions extended outside the predefined ladder",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Oid8 = OID TEXT*8;
@@ -669,7 +651,6 @@ public class DomainTest
         yield return FullFile(new(
             "OID definition over a bound-less numeric range",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Open = OID NUMERIC;
@@ -692,7 +673,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain constraints over the value",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Percent = 0 .. 100 CONSTRAINTS aboveHalf: THIS > 50;
@@ -712,7 +692,6 @@ public class DomainTest
         yield return FullFile(new(
             "Unknown name in a domain constraint is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ShortText = TEXT*20 CONSTRAINTS c: Unknown > 1;
@@ -729,7 +708,6 @@ public class DomainTest
         yield return FullFile(new(
             "Descending from THIS in a domain constraint is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ShortText = TEXT*20 CONSTRAINTS c: THIS -> Foo > 1;
@@ -743,7 +721,6 @@ public class DomainTest
         yield return FullFile(new(
             "Non-boolean domain constraint condition is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ShortText = TEXT*20 CONSTRAINTS c: 5;
@@ -761,7 +738,6 @@ public class DomainTest
         yield return FullFile(new(
             "Duplicate domain constraint names are rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ShortText = TEXT*20 CONSTRAINTS c: INTERLIS.len(THIS) > 2, c: INTERLIS.len(THIS) < 8;
@@ -784,7 +760,6 @@ public class DomainTest
         yield return FullFile(new(
             "Constraint-only domain extension",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Base = TEXT*20 CONSTRAINTS notTiny: INTERLIS.len(THIS) > 2;
@@ -802,7 +777,6 @@ public class DomainTest
         yield return FullFile(new(
             "Inherited domain constraint name reused in an extension is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Base = TEXT*20 CONSTRAINTS c: INTERLIS.len(THIS) > 2;
@@ -827,7 +801,6 @@ public class DomainTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             DOMAIN
                 {fragment}

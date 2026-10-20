@@ -48,7 +48,6 @@ public class BooleanTypeTest
         yield return FullFile(new(
             "Boolean domain definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN BoolDomain = BOOLEAN;
             END Model.
@@ -58,7 +57,6 @@ public class BooleanTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

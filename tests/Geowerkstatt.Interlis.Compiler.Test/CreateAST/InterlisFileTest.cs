@@ -11,7 +11,7 @@ public class InterlisFileTest
     {
         yield return FullFile(new(
             "No models",
-            "INTERLIS 2.4;",
+            "",
             RefHB: "3.3",
             Expected: new InterlisEnvironment { Version = 2.4, Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } } }));
 
@@ -20,6 +20,8 @@ public class InterlisFileTest
             "INTERLIS 2.3;",
             Description: "RefHB 2.3 2.3-1 (RefHB 2.4 3.3-1): the header names the language version; 2.3 is understood like 2.4, without a warning.",
             RefHB: "3.3-1",
+            RefHB23: "2.3-1",
+            Versions: AsWritten,
             Expected: new InterlisEnvironment { Version = 2.3, Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } } }));
 
         yield return FullFile(new(
@@ -28,6 +30,7 @@ public class InterlisFileTest
             Description: "Only the versions 2.3 (RefHB 2.3 2.3-1) and 2.4 (RefHB 2.4 3.3-1) are known; another version is flagged and the file is read with the 2.4 semantics.",
             ExpectedWarnings: ["Unsupported INTERLIS version 2.2 at 1:9-1:12. Only versions 2.3 and 2.4 are supported."],
             RefHB: "3.3-1",
+            Versions: AsWritten,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -39,6 +42,7 @@ public class InterlisFileTest
             ExpectedErrors: ["Compile error at 1:0-1:5 mismatched input 'MODEL' expecting 'INTERLIS'."],
             ExpectedWarnings: ["Unsupported INTERLIS version (null) at 1:0-1:5. Only versions 2.3 and 2.4 are supported."],
             RefHB: "3.3-4",
+            Versions: AsWritten,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -46,12 +50,12 @@ public class InterlisFileTest
             "INTERLIS 2.4",
             ExpectedErrors: ["Compile error at 1:12-1:13 missing ';' at '<EOF>'."],
             RefHB: "3.3-4",
+            Versions: AsWritten,
             AssertOutput: false));
 
         yield return FullFile(new(
             "Multiple models",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "foo:test" VERSION "1" =
             END ModelA.
 
@@ -64,7 +68,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Model",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "http://foo.test" VERSION "123" =
             END ModelName.
             """,
@@ -99,6 +102,7 @@ public class InterlisFileTest
             MODEL ModelName AT "http://foo.test" VERSION "123" =
             END ModelName.
             """,
+            Versions: AsWritten,
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -125,7 +129,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Model with topic and class",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "http://foo.test" VERSION "123" =
                 CLASS ClassName =
                 END ClassName;
@@ -176,7 +179,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Associations",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://foo.test" VERSION "123" =
                 TOPIC Topic EXTENDS BaseTopic =
                     CLASS A =
@@ -319,7 +321,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Attribute type references",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 DOMAIN
                     text = TEXT*12;
@@ -774,7 +775,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Imports",
             """
-            INTERLIS 2.4;
             MODEL Model_A AT "foo:test" VERSION "123" =
                 IMPORTS UNQUALIFIED INTERLIS;
             END Model_A.
@@ -847,7 +847,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Function call",
             """
-            INTERLIS 2.4;
 
             TYPE MODEL Text_V2 (en) AT "http://www.interlis.ch/models" VERSION "2023-05-25" =
                 FUNCTION endsWith(val: TEXT; suffix: TEXT): BOOLEAN;

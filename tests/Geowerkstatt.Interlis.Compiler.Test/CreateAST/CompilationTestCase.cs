@@ -9,9 +9,11 @@ namespace Geowerkstatt.Interlis.Compiler;
 /// </summary>
 /// <param name="Name">The case display name, shown in the test output and used by the comparison (with a per-class prefix).</param>
 /// <param name="Input">
-/// The INTERLIS source to compile. For full-file assertions and the ili2c comparison this is a complete
-/// file (starting with <c>INTERLIS 2.4;</c>); for rule-level assertions it is the fragment that matches the
-/// parser rule under test (e.g. a single type, attribute or model).
+/// The INTERLIS source to compile, without the <c>INTERLIS x.y;</c> header line: a complete file for the full-file
+/// test and the ili2c comparison, or a fragment for the rule-level test, i.e. the text of a single parser rule such
+/// as an attribute or a model. Each generated test puts the header of its INTERLIS version on line 1 (for a fragment,
+/// line 1 of the scaffold), so line numbers in expected messages count it. A case about the header itself writes the
+/// whole file and sets <c>Versions: AsWritten</c>.
 /// </param>
 /// <param name="Description">
 /// Optional prose explaining what the case covers and why it is expected to behave the way it does — the INTERLIS
@@ -52,8 +54,14 @@ namespace Geowerkstatt.Interlis.Compiler;
 /// Ignored by the ili2c comparison.
 /// </param>
 /// <param name="RefHB">
-/// Optional INTERLIS reference-handbook paragraph tag in digit form (e.g. <c>"3.5.3-4"</c>), written to the
+/// Optional INTERLIS 2.4 reference-handbook paragraph tag in digit form (e.g. <c>"3.5.3-4"</c>), written to the
 /// test output as a clickable link for traceability. Purely informational.
+/// </param>
+/// <param name="RefHB23">
+/// Optional INTERLIS 2.3 reference-handbook paragraph tag in digit form (e.g. <c>"2.5.3-4"</c>), written to the
+/// test output as a clickable link. A case tested with INTERLIS 2.3 (see <paramref name="Versions"/>) cites
+/// the RefHB 2.3 paragraph that backs its expectation here, next to the 2.4 paragraph in <paramref name="RefHB"/>;
+/// a 2.3-only case cites only this one. Purely informational.
 /// </param>
 /// <param name="Ech0117">
 /// Optional eCH-0117 meta-attribute tag, written to the test output as a clickable link. Purely informational.
@@ -69,8 +77,17 @@ namespace Geowerkstatt.Interlis.Compiler;
 /// <param name="IsFullFile">
 /// Whether <paramref name="Input"/> is a complete file (full-file parse) rather than a parser-rule fragment
 /// (rule-level parse). Not set by hand: the <see cref="Rule"/> / <see cref="FullFile"/> factories set it, and the
-/// <see cref="RuleRows"/> / <see cref="FullFileRows"/> / <see cref="ComparisonRows"/> projections use it to route
-/// the case to the right data source.
+/// data sources <see cref="RuleRows"/>, <see cref="FullFileRows"/> and <see cref="ComparisonRows"/> use it to pick
+/// their cases.
+/// </param>
+/// <param name="Versions">
+/// The INTERLIS versions to test the case with; each version becomes a test of its own, named <c>Name [2.3]</c>.
+/// <see langword="null"/> (the default) means INTERLIS 2.4 only, with the name unchanged; a case opts in with
+/// <c>Versions: InterlisLanguage.All</c> or <c>Versions: [InterlisLanguage.Interlis23]</c>. The expectations must hold
+/// for every listed version, so list 2.3 only where RefHB 2.3 states the same rule (cite it in
+/// <paramref name="RefHB23"/>); a construct whose versions differ needs a case per version. <see cref="AsWritten"/>
+/// tests a file that has its own header once, as written. Inside a generated test, <c>Versions</c> holds only the
+/// version under test, which the rule-level test passes to the reader.
 /// </param>
 public record CompilationTestCase(
     string Name,
@@ -83,10 +100,24 @@ public record CompilationTestCase(
     bool AssertOutput = true,
     Func<object?, Task>? Verify = null,
     string? RefHB = null,
+    string? RefHB23 = null,
     string? Ech0117 = null,
     string? Ili2cDivergenceReason = null,
-    bool IsFullFile = false)
+    bool IsFullFile = false,
+    IReadOnlyList<InterlisLanguage>? Versions = null)
 {
+    /// <summary>
+    /// <see cref="Versions"/> for a full-file case about the header itself: its <see cref="Input"/> has its own header,
+    /// or deliberately none, and is tested once, unchanged, with no version in the test name.
+    /// </summary>
+    public static readonly IReadOnlyList<InterlisLanguage> AsWritten = [];
+
+    /// <summary>The versions of a case without <see cref="Versions"/>: INTERLIS 2.4 only.</summary>
+    private static readonly IReadOnlyList<InterlisLanguage> DefaultVersions = [InterlisLanguage.Interlis24];
+
+    /// <summary>The <c>INTERLIS x.y;</c> header line of <paramref name="language"/> (RefHB 2.4 3.3-1, RefHB 2.3 2.3-1).</summary>
+    public static string Header(InterlisLanguage language) => $"{language.DisplayName};";
+
     /// <summary>
     /// Marks <paramref name="testCase"/> as a rule-level fragment: verified by the rule parse and compared against
     /// ili2c once the class scaffold wraps it into a complete file (see <see cref="ComparisonRows"/>).
@@ -102,36 +133,22 @@ public record CompilationTestCase(
     public static CompilationTestCase FullFile(CompilationTestCase testCase)
         => testCase with { IsFullFile = true };
 
-    /// <summary>The rule-level data source (fragment cases), for <c>ReadXxxDef</c>.</summary>
+    /// <summary>The tests for the rule-level test method (<c>ReadXxxDef</c>): one per fragment case and version.</summary>
     public static IEnumerable<TestDataRow<CompilationTestCase>> RuleRows(IEnumerable<CompilationTestCase> cases)
-    {
-        foreach (var testCase in cases)
-        {
-            if (!testCase.IsFullFile)
-            {
-                yield return new(testCase, DisplayName: testCase.Name);
-            }
-        }
-    }
-
-    /// <summary>The full-file data source (complete-file cases), for <c>ReadFullFile</c>.</summary>
-    public static IEnumerable<TestDataRow<CompilationTestCase>> FullFileRows(IEnumerable<CompilationTestCase> cases)
-    {
-        foreach (var testCase in cases)
-        {
-            if (testCase.IsFullFile)
-            {
-                yield return new(testCase, DisplayName: testCase.Name);
-            }
-        }
-    }
+        => Rows(cases.Where(testCase => !testCase.IsFullFile), (testCase, _) => testCase.Input);
 
     /// <summary>
-    /// The comparison data source (the per-class <c>GetFullTestCases</c> discovered by <c>CompilerComparisonTest</c>):
-    /// every case as a complete file — fragments wrapped by <paramref name="wrap"/>, full files as-is — with the
-    /// display name prefixed by the class name.
+    /// The tests for <c>ReadFullFile</c>: one per full-file case and version, the file with the header of that version.
     /// </summary>
-    /// <param name="wrap">Scaffold wrapping a fragment into a complete file; required only if the class has fragment cases.</param>
+    public static IEnumerable<TestDataRow<CompilationTestCase>> FullFileRows(IEnumerable<CompilationTestCase> cases)
+        => Rows(cases.Where(testCase => testCase.IsFullFile), (testCase, language) => WithHeader(testCase.Input, language));
+
+    /// <summary>
+    /// The tests for the ili2c comparison (each class's <c>GetFullTestCases</c>, which <c>CompilerComparisonTest</c>
+    /// collects): one per case and version, as a complete file with the header of that version — a fragment wrapped
+    /// by <paramref name="wrap"/>, a full file as written — and with the class name in front of the test name.
+    /// </summary>
+    /// <param name="wrap">Scaffold wrapping a fragment into a complete file without the header; required only if the class has fragment cases.</param>
     public static IEnumerable<TestDataRow<CompilationTestCase>> ComparisonRows(
         string className,
         IEnumerable<CompilationTestCase> cases,
@@ -143,23 +160,68 @@ public record CompilationTestCase(
     /// pick the wrapping per case — e.g. route boolean vs numeric fragments to different constraint contexts by a
     /// name prefix so that a valid fragment is accepted (not just trivially rejected) by both compilers.
     /// </summary>
-    /// <param name="wrap">Scaffold wrapping a fragment into a complete file, given the fragment and the case name.</param>
+    /// <param name="wrap">Scaffold wrapping a fragment into a complete file without the header, given the fragment and the case name.</param>
     public static IEnumerable<TestDataRow<CompilationTestCase>> ComparisonRows(
         string className,
         IEnumerable<CompilationTestCase> cases,
         Func<string, string, string>? wrap)
+        => Rows(
+            cases,
+            (testCase, language) => WithHeader(
+                testCase.IsFullFile
+                    ? testCase.Input
+                    : (wrap ?? throw new InvalidOperationException(
+                        $"{className}: a rule-level case feeds the comparison but no scaffold was supplied to wrap it into a complete file."))(testCase.Input, testCase.Name),
+                language),
+            displayNamePrefix: className + ": ",
+            categories: ["Comparison"]);
+
+    /// <summary>
+    /// Turns each case into one test per version: <paramref name="input"/> builds the input for that version, and
+    /// <see cref="Versions"/> holds only that version; a case with explicit <see cref="Versions"/> gets the version at
+    /// the end of its test name. A case with <see cref="AsWritten"/> becomes a single test, input and name unchanged.
+    /// </summary>
+    private static IEnumerable<TestDataRow<CompilationTestCase>> Rows(
+        IEnumerable<CompilationTestCase> cases,
+        Func<CompilationTestCase, InterlisLanguage, string> input,
+        string displayNamePrefix = "",
+        string[]? categories = null)
     {
         foreach (var testCase in cases)
         {
-            var input = testCase.IsFullFile
-                ? testCase.Input
-                : (wrap ?? throw new InvalidOperationException(
-                    $"{className}: a rule-level case feeds the comparison but no scaffold was supplied to wrap it into a complete file."))(testCase.Input, testCase.Name);
+            if (testCase.Versions is [])
+            {
+                if (!testCase.IsFullFile)
+                {
+                    throw new InvalidOperationException($"{testCase.Name}: only a full file can bring its own header ({nameof(AsWritten)}); a fragment has none.");
+                }
 
-            yield return new(
-                testCase with { Input = input },
-                DisplayName: className + ": " + testCase.Name,
-                Categories: ["Comparison"]);
+                yield return new(testCase, DisplayName: displayNamePrefix + testCase.Name, Categories: categories);
+                continue;
+            }
+
+            if (testCase.IsFullFile && testCase.Input.StartsWith("INTERLIS ", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    $"{testCase.Name}: write the file without its INTERLIS header, which each generated test adds for its version, or use {nameof(Versions)}: {nameof(AsWritten)} for a case about the header itself.");
+            }
+
+            foreach (var language in testCase.Versions ?? DefaultVersions)
+            {
+                var displayName = displayNamePrefix + testCase.Name;
+                if (testCase.Versions is not null)
+                {
+                    displayName += $" [{language.Version.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}]";
+                }
+
+                yield return new(
+                    testCase with { Input = input(testCase, language), Versions = [language] },
+                    DisplayName: displayName,
+                    Categories: categories);
+            }
         }
     }
+
+    /// <summary><paramref name="input"/> with the <see cref="Header"/> of <paramref name="language"/> as line 1.</summary>
+    private static string WithHeader(string input, InterlisLanguage language) => $"{Header(language)}\n{input}";
 }

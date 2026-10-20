@@ -57,7 +57,6 @@ public class CommentTest
         yield return FullFile(new(
             "Line comment",
             """
-            INTERLIS 2.4;
             !! a line comment
 
             """,
@@ -71,7 +70,6 @@ public class CommentTest
         yield return FullFile(new(
             "Bare line comment at end of file",
             """
-            INTERLIS 2.4;
             !!
             """,
             Description: "A line comment without text and without a trailing line break ends at the end of the file.",
@@ -388,7 +386,6 @@ public class CommentTest
         yield return FullFile(new(
             "Block comment",
             """
-            INTERLIS 2.4;
             /* Block comment */
             """,
             RefHB: "3.2.8.2-1",
@@ -401,7 +398,6 @@ public class CommentTest
         yield return FullFile(new(
             "Nested block comments",
             """
-            INTERLIS 2.4;
             /* Block comment /* nested block comment */ end of Block comment */
             """,
             RefHB: "3.2.8.2-1",
@@ -414,7 +410,6 @@ public class CommentTest
         yield return FullFile(new(
             "Multi-line block comment",
             """
-            INTERLIS 2.4;
             /* Block comment
             spanning multiple
             lines */
@@ -429,7 +424,6 @@ public class CommentTest
         yield return FullFile(new(
             "Block comment containing line comment",
             """
-            INTERLIS 2.4;
             /* Block comment
             !! a line comment inside block
             */
@@ -470,7 +464,6 @@ public class CommentTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         {fragment}
         """;
 

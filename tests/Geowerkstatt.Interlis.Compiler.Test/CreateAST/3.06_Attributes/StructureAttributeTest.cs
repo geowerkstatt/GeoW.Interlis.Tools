@@ -242,7 +242,6 @@ public class StructureAttributeTest
         yield return FullFile(new(
             "Extending Struct List as Bag",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE Struct =
@@ -263,7 +262,6 @@ public class StructureAttributeTest
         yield return FullFile(new(
             "Anyclass is not allowed as an attribute type",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -283,7 +281,6 @@ public class StructureAttributeTest
         yield return FullFile(new(
             "Domain reference can not be restricted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN MyDomain = TEXT*10;
                 TOPIC Topic =
@@ -304,7 +301,6 @@ public class StructureAttributeTest
         yield return FullFile(new(
             "Class is not allowed as an attribute type",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Other =
@@ -326,7 +322,6 @@ public class StructureAttributeTest
         yield return FullFile(new(
             "Association is not allowed as an attribute type",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A =
@@ -350,7 +345,6 @@ public class StructureAttributeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

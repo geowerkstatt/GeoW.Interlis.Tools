@@ -18,7 +18,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Qualified and UNQUALIFIED import of same model",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     MyDomain = TEXT*20;
@@ -42,7 +41,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Repeated import of a missing model",
             """
-            INTERLIS 2.4;
             MODEL ModelB AT "http://example.com" VERSION "1.0.0" =
                 IMPORTS UNQUALIFIED Missing;
                 IMPORTS Missing;
@@ -138,7 +136,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Duplicate class name in topic extending its namesake",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Anpassung =
@@ -251,7 +248,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Attribute and multiple constraint with same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -675,7 +671,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Local name shadows unqualified import",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     MyDomain = TEXT*20;
@@ -704,7 +699,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Reference to model-level domain from within topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ModelDomain = TEXT*20;
@@ -721,7 +715,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Topic-level name shadows model-level name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ModelDomain = TEXT*20;
@@ -742,7 +735,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Topic class extending model-level class of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS Anpassung (ABSTRACT) =
                 END Anpassung;
@@ -771,7 +763,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Attribute path constant through topic class extending model-level namesake",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -798,7 +789,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Topic domain extending model-level domain of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Farbe = (rot, gruen);
@@ -823,7 +813,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Topic unit extending model-level unit of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Laenge (ABSTRACT);
@@ -847,7 +836,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Extended topic class with model-level base of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS Anpassung (ABSTRACT) =
                 END Anpassung;
@@ -875,7 +863,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Extended topic class declared after a reference to it",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS Anpassung (ABSTRACT) =
                 END Anpassung;
@@ -902,7 +889,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Topic class extending its own unqualified name beside a model-level namesake",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS Anpassung (ABSTRACT) =
                 END Anpassung;
@@ -926,7 +912,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Topic class colliding with model-level domain of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Serie = (a, b);
@@ -957,7 +942,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Topic domain extending one of two unqualified import namesakes",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Shared = (a, b);
@@ -992,7 +976,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Reference to model without IMPORTS",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     MyDomain = TEXT*20;
@@ -1012,7 +995,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Unqualified reference without UNQUALIFIED import",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     MyDomain = TEXT*20;
@@ -1033,7 +1015,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Ambiguous unqualified reference from import",
             """
-            INTERLIS 2.4;
             MODEL OtherName AT "foo:test" VERSION "123" =
                 DOMAIN Name = TEXT;
             END OtherName.
@@ -1054,7 +1035,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Ambiguous unqualified reference from multiple imports",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     SharedName = TEXT*20;
@@ -1081,7 +1061,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Reference to element in different topic without qualification",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     DOMAIN
@@ -1101,7 +1080,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Reference to element in different topic qualified without model",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     DOMAIN
@@ -1126,7 +1104,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Reference resolution where Model, Topic and Class have same name",
             """
-            INTERLIS 2.4;
             MODEL Name AT "foo:test" VERSION "123" =
                 TOPIC Name =
                     CLASS Name =
@@ -1219,7 +1196,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Projection view base name collides with attribute name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "foo:test" VERSION "123" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1250,7 +1226,6 @@ public class NamespaceTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         {fragment}
         """;
 

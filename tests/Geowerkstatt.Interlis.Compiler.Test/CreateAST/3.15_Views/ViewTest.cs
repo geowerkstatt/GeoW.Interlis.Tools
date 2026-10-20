@@ -179,7 +179,6 @@ public class ViewTest
         yield return FullFile(new(
             "Projection view in a topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -716,7 +715,6 @@ public class ViewTest
         yield return FullFile(new(
             "Join view in a topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -742,7 +740,6 @@ public class ViewTest
         yield return FullFile(new(
             "Projected attribute is visible in view constraints",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -772,7 +769,6 @@ public class ViewTest
         yield return FullFile(new(
             "Attribute taken over with ALL OF is visible through a base view path",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseCover (ABSTRACT) =
@@ -809,7 +805,6 @@ public class ViewTest
         yield return FullFile(new(
             "Area inspection keywords in an area inspection view are accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -839,7 +834,6 @@ public class ViewTest
         yield return FullFile(new(
             "Area inspection keyword outside an area inspection is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Dummy = END Dummy;
@@ -856,7 +850,6 @@ public class ViewTest
         yield return FullFile(new(
             "AGGREGATES outside an aggregation view is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Dummy = END Dummy;
@@ -873,7 +866,6 @@ public class ViewTest
         yield return FullFile(new(
             "Inspection view in a topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -899,7 +891,6 @@ public class ViewTest
         yield return FullFile(new(
             "Chained inspection path through nested substructures",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Inner =
                     Val : TEXT;
@@ -931,7 +922,6 @@ public class ViewTest
         yield return FullFile(new(
             "Unknown attribute in an inspection path is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -958,7 +948,6 @@ public class ViewTest
         yield return FullFile(new(
             "Unknown attribute in a chained inspection path is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Outer =
                     Val : TEXT;
@@ -984,7 +973,6 @@ public class ViewTest
         yield return FullFile(new(
             "Inspection path can not continue after a scalar attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -1015,7 +1003,6 @@ public class ViewTest
         yield return FullFile(new(
             "Inspection of a scalar attribute is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -1042,7 +1029,6 @@ public class ViewTest
         yield return FullFile(new(
             "Inspection of a polyline attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1067,7 +1053,6 @@ public class ViewTest
         yield return FullFile(new(
             "Inspection of a surface attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1092,7 +1077,6 @@ public class ViewTest
         yield return FullFile(new(
             "Chained inspection over a surface inspection view",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1128,7 +1112,6 @@ public class ViewTest
         yield return FullFile(new(
             "AREA INSPECTION of a surface attribute is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1158,7 +1141,6 @@ public class ViewTest
         yield return FullFile(new(
             "Inspection of a MULTISURFACE attribute is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1187,7 +1169,6 @@ public class ViewTest
         yield return FullFile(new(
             "Derived association from a join view (worked example)",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CHSurface = (a, b, c);
@@ -1225,7 +1206,6 @@ public class ViewTest
         yield return FullFile(new(
             "View base name and paths resolve",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1253,7 +1233,6 @@ public class ViewTest
         yield return FullFile(new(
             "View 'ALL OF' references an unknown base",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1280,7 +1259,6 @@ public class ViewTest
         yield return FullFile(new(
             "View object-path head is neither a base nor an attribute of the view",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1307,7 +1285,6 @@ public class ViewTest
         yield return FullFile(new(
             "View derived attribute starts at an attribute taken over with ALL OF",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1335,7 +1312,6 @@ public class ViewTest
         yield return FullFile(new(
             "View constraint starts at an attribute of the view",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1362,7 +1338,6 @@ public class ViewTest
         yield return FullFile(new(
             "View attributes taken over from joined and renamed bases",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1395,7 +1370,6 @@ public class ViewTest
         yield return FullFile(new(
             "View path starts at a base name taken over from a base view",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1429,7 +1403,6 @@ public class ViewTest
         yield return FullFile(new(
             "View path starts at a base attribute that is not taken over",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1458,7 +1431,6 @@ public class ViewTest
         yield return FullFile(new(
             "View selection starts at an attribute taken over with ALL OF",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1490,7 +1462,6 @@ public class ViewTest
         yield return FullFile(new(
             "View declares two bases with the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1518,7 +1489,6 @@ public class ViewTest
         yield return FullFile(new(
             "View base viewable in another topic requires a dependency",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Class =
@@ -1547,7 +1517,6 @@ public class ViewTest
         yield return FullFile(new(
             "View over a class of the extended base topic needs no dependency",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     CLASS Class =
@@ -1575,7 +1544,6 @@ public class ViewTest
         yield return FullFile(new(
             "View derived attribute with an arithmetic expression",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1603,7 +1571,6 @@ public class ViewTest
         yield return FullFile(new(
             "View with a plain non-derived attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1630,7 +1597,6 @@ public class ViewTest
         yield return FullFile(new(
             "View extending itself",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     VIEW V EXTENDS V =
@@ -1650,7 +1616,6 @@ public class ViewTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 {fragment}

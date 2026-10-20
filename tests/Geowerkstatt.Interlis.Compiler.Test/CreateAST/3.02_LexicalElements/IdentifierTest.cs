@@ -161,7 +161,6 @@ public class IdentifierTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         {fragment}
         """;
 

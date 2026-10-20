@@ -121,7 +121,6 @@ public class StringTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION {fragment} =
         END Model.
         """;

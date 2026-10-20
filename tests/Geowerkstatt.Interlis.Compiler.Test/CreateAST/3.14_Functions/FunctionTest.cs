@@ -110,7 +110,6 @@ public class FunctionTest
         yield return FullFile(new(
             "Function argument over a defined class is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS MyClass (ABSTRACT) =
                 END MyClass;
@@ -123,7 +122,6 @@ public class FunctionTest
         yield return FullFile(new(
             "Function argument over an unknown class is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 FUNCTION f (Objects: OBJECTS OF MyClass): BOOLEAN;
             END Model.
@@ -135,7 +133,6 @@ public class FunctionTest
         yield return FullFile(new(
             "Function argument OBJECTS OF ANYSTRUCTURE is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 FUNCTION f (Objects: OBJECTS OF ANYSTRUCTURE): BOOLEAN;
             END Model.
@@ -859,7 +856,6 @@ public class FunctionTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             {fragment}
         END Model.

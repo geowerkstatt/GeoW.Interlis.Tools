@@ -308,7 +308,6 @@ public class ModelTest
         yield return FullFile(new(
             "Model translation of",
             """
-            INTERLIS 2.4;
             MODEL Deutsch (de_CH) AT "http://example.com" VERSION "1.0.0" = END Deutsch.
             MODEL English (en) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Deutsch [ "1.0.0" ] = END English.
             """,
@@ -357,7 +356,6 @@ public class ModelTest
         yield return FullFile(new(
             "Model translation links the elements to the original",
             """
-            INTERLIS 2.4;
             MODEL Deutsch (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse =
@@ -450,7 +448,6 @@ public class ModelTest
         yield return FullFile(new(
             "Model translation of wrong version",
             """
-            INTERLIS 2.4;
             MODEL Deutsch (de_CH) AT "http://example.com" VERSION "1.0.0" = END Deutsch.
             MODEL English (en) AT "http://example.com" VERSION "0.0.5" TRANSLATION OF Deutsch [ "0.0.5" ] = END English.
             """,
@@ -460,7 +457,6 @@ public class ModelTest
         yield return FullFile(new(
             "Model translation of missing version",
             """
-            INTERLIS 2.4;
             MODEL Deutsch (de_CH) AT "http://example.com" VERSION "1.0.0" = END Deutsch.
             MODEL English (en) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Deutsch = END English.
             """,
@@ -471,7 +467,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated topic declares OID domains the original lacks",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse = END Klasse;
@@ -502,7 +497,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated topic declares a different BASKET OID domain",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     BASKET OID AS INTERLIS.STANDARDOID;
@@ -525,7 +519,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated topic declares the matching OID domains",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     BASKET OID AS INTERLIS.UUIDOID;
@@ -547,7 +540,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated topic uses the translated OID domain",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Kennung = OID TEXT*20;
@@ -571,7 +563,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated model imports a model the original does not",
             """
-            INTERLIS 2.4;
             MODEL Extra (de) AT "http://example.com" VERSION "1.0.0" = END Extra.
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
             MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] =
@@ -590,7 +581,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated model imports the translation of the model the original imports",
             """
-            INTERLIS 2.4;
             MODEL Base (de) AT "http://example.com" VERSION "1.0.0" = END Base.
             MODEL BaseFr (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Base ["1.0.0"] = END BaseFr.
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
@@ -606,7 +596,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated model declares the original's imports in a different order",
             """
-            INTERLIS 2.4;
             MODEL BaseA (de) AT "http://example.com" VERSION "1.0.0" = END BaseA.
             MODEL BaseB (de) AT "http://example.com" VERSION "1.0.0" = END BaseB.
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
@@ -622,7 +611,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated topic declares fewer classes than the original",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse1 = END Klasse1;
@@ -648,7 +636,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated model declares a domain where the original declares a topic",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Art = (a, b);
@@ -669,7 +656,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated model mirrors the original's structure",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Art = (a, b);
@@ -695,7 +681,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated class declares more constraints than the original",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse =
@@ -725,7 +710,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated class declares the original's constraints",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse =
@@ -751,7 +735,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated class declares a different kind of constraint than the original",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse =
@@ -776,7 +759,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated model is not CONTRACTED like the original",
             """
-            INTERLIS 2.4;
             CONTRACTED MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
             MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] = END Translated.
             """,
@@ -791,7 +773,6 @@ public class ModelTest
         yield return FullFile(new(
             "Translated model is not a TYPE model like the original",
             """
-            INTERLIS 2.4;
             TYPE MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
             MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] = END Translated.
             """,
@@ -1027,7 +1008,6 @@ public class ModelTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         {fragment}
         """;
 

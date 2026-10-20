@@ -43,7 +43,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Transient attribute with a factor is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassName =
@@ -64,7 +63,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Transient attribute without a factor is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassName =
@@ -99,7 +97,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Inconsistent Unit and Subdivision definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Minute [min];
@@ -117,7 +114,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Invalid subdivision of non numeric attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Time =
                     Text: TEXT;
@@ -131,7 +127,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Invalid subdivision of fractional numeric attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Time =
                     Main: 0.00 .. 99.00;
@@ -145,7 +140,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Invalid subdivision of negative numeric attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Time =
                     Main: -10 .. 10;
@@ -159,7 +153,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Subdivision without precursor",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Time =
                     SUBDIVISION Attr: 0 .. 99;
@@ -223,7 +216,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Incompatible factor type",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -238,7 +230,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Extending attribute increases value range",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -257,7 +248,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Extending attribute increases value range through a domain alias",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     wide = 0 .. 999;
@@ -282,7 +272,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Attribute with an abstract type must be declared ABSTRACT",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     open (ABSTRACT) = NUMERIC;
@@ -307,7 +296,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Extended attribute with a bound-less NUMERIC",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -331,7 +319,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Extending attribute narrows the cardinality",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE S =
                     v : TEXT*5;
@@ -359,7 +346,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Extending attribute widens the cardinality",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE S =
                     v : TEXT*5;
@@ -387,7 +373,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Extending attribute overrides the inherited unit",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -495,7 +480,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Boolean attribute with a logical expression value",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -520,7 +504,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Overriding constant-fixed attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -618,7 +601,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Extending attribute with only MANDATORY",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -636,7 +618,6 @@ public class AttributeTest
         yield return FullFile(new(
             "Extended attribute with a circular base chain does not hang",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS B EXTENDS C =
@@ -664,7 +645,6 @@ public class AttributeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

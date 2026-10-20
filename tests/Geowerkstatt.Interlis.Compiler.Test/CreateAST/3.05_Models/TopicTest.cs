@@ -12,7 +12,6 @@ public class TopicTest
         yield return FullFile(new(
             "Multiple topics in model",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                 END TopicA;
@@ -26,7 +25,6 @@ public class TopicTest
         yield return FullFile(new(
             "Inherited topic definitions are visible in extending topics",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS Unit (ABSTRACT) =
@@ -55,7 +53,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic extension across models with an EXTENDED class",
             """
-            INTERLIS 2.4;
             MODEL Base AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Dictionaries (ABSTRACT) =
                     STRUCTURE Entry (ABSTRACT) =
@@ -91,7 +88,6 @@ public class TopicTest
         yield return FullFile(new(
             "Base model definitions resolve regardless of model order",
             """
-            INTERLIS 2.4;
             MODEL First (en) AT "http://example.com" VERSION "1" =
                 IMPORTS Second;
                 DOMAIN
@@ -122,7 +118,6 @@ public class TopicTest
         yield return FullFile(new(
             "EXTENDED class without an inherited namesake is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A (EXTENDED) =
@@ -452,7 +447,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic extends final topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC A (FINAL) =
                 END A;
@@ -467,7 +461,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic extends",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                 END BaseTopic;
@@ -966,7 +959,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic redefines OID",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     BASKET OID AS INTERLIS.UUIDOID;
@@ -1009,7 +1001,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic with DEPENDS ON",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                 END TopicA;
@@ -1024,7 +1015,6 @@ public class TopicTest
         yield return FullFile(new(
             "Missing depends on declaration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Document =
@@ -1047,7 +1037,6 @@ public class TopicTest
         yield return FullFile(new(
             "Role to a class of the extended base topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     CLASS Organisation =
@@ -1075,7 +1064,6 @@ public class TopicTest
         yield return FullFile(new(
             "Role to a class of a transitively extended topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     CLASS Organisation =
@@ -1103,7 +1091,6 @@ public class TopicTest
         yield return FullFile(new(
             "Role from an extending topic to an unrelated topic still needs DEPENDS ON",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Other =
                     CLASS Thing =
@@ -1132,7 +1119,6 @@ public class TopicTest
         yield return FullFile(new(
             "Role to a class of a topic the base topic depends on",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Other =
                     CLASS Thing =
@@ -1166,7 +1152,6 @@ public class TopicTest
         yield return FullFile(new(
             "Role to a class of the extended base topic of an imported model",
             """
-            INTERLIS 2.4;
             MODEL BaseModel AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Administration =
                     CLASS Organisation =
@@ -1196,7 +1181,6 @@ public class TopicTest
         yield return FullFile(new(
             "Cyclic dependency",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     DEPENDS ON TopicB;
@@ -1213,7 +1197,6 @@ public class TopicTest
         yield return FullFile(new(
             "Missing deferred generics declaration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Coord (GENERIC) = COORD NUMERIC, NUMERIC;
@@ -1244,7 +1227,6 @@ public class TopicTest
         yield return FullFile(new(
             "Deferred generics declaration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Coord (GENERIC) = COORD NUMERIC, NUMERIC;
@@ -1276,7 +1258,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topics forming an EXTENDS cycle",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC A EXTENDS B =
                 END A;
@@ -1300,7 +1281,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic extension keeps or refines the inherited OID assignments",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     OID AS INTERLIS.STANDARDOID;
@@ -1330,7 +1310,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic extension changes the inherited OID assignments",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     OID AS INTERLIS.STANDARDOID;
@@ -1352,7 +1331,6 @@ public class TopicTest
         yield return FullFile(new(
             "OID definitions referencing a non-OID domain",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     NotOid = TEXT*8;
@@ -1383,7 +1361,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic without OID definitions extended with concrete ones",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Silent =
                 END Silent;
@@ -1405,7 +1382,6 @@ public class TopicTest
         yield return FullFile(new(
             "Concrete topic with open OID definitions",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     BASKET OID AS INTERLIS.ANYOID;
@@ -1433,7 +1409,6 @@ public class TopicTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
         {fragment}
         END Model.

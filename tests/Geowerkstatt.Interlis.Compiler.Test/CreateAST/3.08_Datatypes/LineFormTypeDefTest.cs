@@ -29,7 +29,6 @@ public class LineFormTypeDefTest
         yield return FullFile(new(
             "Custom line form referencing a defined structure",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE BezierSegment EXTENDS INTERLIS.LineSegment =
                     ControlX: 0.000 .. 100.000;
@@ -83,7 +82,6 @@ public class LineFormTypeDefTest
         yield return FullFile(new(
             "Multiple line forms referencing defined structures",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE StructA EXTENDS INTERLIS.LineSegment =
                     A: 0.000 .. 100.000;
@@ -107,7 +105,6 @@ public class LineFormTypeDefTest
         yield return FullFile(new(
             "Line structures extending LineSegment directly and transitively",
             """
-            INTERLIS 2.4;
             CONTRACTED MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Direct EXTENDS INTERLIS.LineSegment =
                     A: 0.000 .. 100.000;
@@ -132,7 +129,6 @@ public class LineFormTypeDefTest
         yield return FullFile(new(
             "Line structure not extending LineSegment",
             """
-            INTERLIS 2.4;
             CONTRACTED MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Standalone =
                     A: 0.000 .. 100.000;
@@ -155,7 +151,6 @@ public class LineFormTypeDefTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             {fragment}
         END Model.

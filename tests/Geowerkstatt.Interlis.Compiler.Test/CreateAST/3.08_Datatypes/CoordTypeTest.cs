@@ -318,7 +318,6 @@ public class CoordTypeTest
         yield return FullFile(new(
             "Abstract coord domain with open dimensions",
             """
-            INTERLIS 2.4;
             MODEL Model (en) AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 AbstractCoord (ABSTRACT) = COORD NUMERIC;
@@ -330,7 +329,6 @@ public class CoordTypeTest
         yield return FullFile(new(
             "Generic coord domain with deferred generics and class usage",
             """
-            INTERLIS 2.4;
             MODEL Model (en) AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 DEFERRED GENERICS Coord2;
@@ -353,7 +351,6 @@ public class CoordTypeTest
         yield return FullFile(new(
             "Generic coord domain without deferred generics is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model (en) AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 DOMAIN
@@ -371,7 +368,6 @@ public class CoordTypeTest
         yield return FullFile(new(
             "Context definition resolving a generic coord domain",
             """
-            INTERLIS 2.4;
             MODEL GeometryCHLV03 (en) AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Coord2 = COORD 0.000 .. 100.000, 0.000 .. 100.000;
@@ -409,7 +405,6 @@ public class CoordTypeTest
         yield return FullFile(new(
             "Context with concrete coord domain via EXTENDS specialization",
             """
-            INTERLIS 2.4;
             MODEL GeometryCHLV03 (en) AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Coord2 = COORD 0.000 .. 100.000, 0.000 .. 100.000;
@@ -442,7 +437,6 @@ public class CoordTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

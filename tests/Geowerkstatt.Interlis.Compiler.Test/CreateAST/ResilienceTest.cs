@@ -20,7 +20,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Topic without a name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC
             """,
@@ -31,7 +30,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Class without a name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS
@@ -43,7 +41,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "View without a name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             VIEW
@@ -55,7 +52,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Graphic without a name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             GRAPHIC
@@ -67,7 +63,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Function without a name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             FUNCTION
             """,
@@ -78,7 +73,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Function without a return type",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             FUNCTION f()
             """,
@@ -89,7 +83,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Metadata basket without a name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             SIGN BASKET
             """,
@@ -100,7 +93,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Attribute name after SUBDIVISION",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS C =
@@ -113,7 +105,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Reference attribute without a target",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS C =
@@ -126,7 +117,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Mandatory constraint without a condition",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS C =
@@ -142,7 +132,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Set constraint without a condition",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS C =
@@ -158,7 +147,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Unique constraint without elements",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS C =
@@ -174,7 +162,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Domain constraints without a name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             DOMAIN D = TEXT*10 CONSTRAINTS
             """,
@@ -188,7 +175,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Domain constraints followed by END",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             DOMAIN D = TEXT*10 CONSTRAINTS
             END M.
@@ -207,7 +193,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Domain constraint without a condition",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             DOMAIN D = TEXT*10 CONSTRAINTS c: ;
             END M.
@@ -219,7 +204,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Domain constraint with a missing name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             DOMAIN D = TEXT*10 CONSTRAINTS : DEFINED(THIS);
             END M.
@@ -234,7 +218,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Text type with '*' but no length",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             DOMAIN D = TEXT *;
             """,
@@ -249,7 +232,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Coordinate rotation without axes",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             DOMAIN D = COORD 0.0 .. 1.0, 0.0 .. 1.0, ROTATION ->
             """,
@@ -264,7 +246,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Numeric reference system left open",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             DOMAIN D = NUMERIC {
             """,
@@ -279,7 +260,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "View projection without a source",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             VIEW V PROJECTION
@@ -291,7 +271,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Signature assignment without a value",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             GRAPHIC G =
@@ -310,7 +289,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Path with a trailing arrow",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS C =
@@ -329,7 +307,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Derived unit missing a factor",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             UNIT u = 5 *
             """,
@@ -340,7 +317,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Imports without a model name",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             IMPORTS
             """,
@@ -351,7 +327,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Association cardinality left open",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             ASSOCIATION A =
@@ -370,7 +345,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Role without a target followed by a path through it",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
               TOPIC T =
                 CLASS C =
@@ -396,7 +370,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Enumeration with a trailing comma",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             DOMAIN D = (red,
             """,
@@ -407,7 +380,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Existence constraint without a path",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS C =
@@ -420,7 +392,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Runtime parameter used as a factor",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             CLASS C =
@@ -433,7 +404,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Runtime parameter without a type",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             PARAMETER
               MaxLength
@@ -445,7 +415,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Runtime parameter without a type after a complete one",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             PARAMETER
               p1 : TEXT;
@@ -458,7 +427,6 @@ public class ResilienceTest
         yield return FullFile(new(
             "Derived view attribute with ':' instead of ':='",
             """
-            INTERLIS 2.4;
             MODEL M AT "urn:example" VERSION "1" =
             TOPIC T =
             STRUCTURE Address =

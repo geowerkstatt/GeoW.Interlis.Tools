@@ -28,7 +28,6 @@ public class FormattedTypeTest
         yield return FullFile(new(
             "Bare formatted range restricting an inherited format is accepted",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 STRUCTURE Struct =
                     Value : 0 .. 90;
@@ -45,7 +44,6 @@ public class FormattedTypeTest
         yield return FullFile(new(
             "Bare formatted range without any format is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassName =
@@ -173,7 +171,6 @@ public class FormattedTypeTest
         yield return FullFile(new(
             "Formatted based on custom structure",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 STRUCTURE Struct =
                     Value : 0 .. 90;
@@ -268,7 +265,6 @@ public class FormattedTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

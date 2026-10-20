@@ -80,7 +80,6 @@ public class ClassTypeTest
         yield return FullFile(new(
             "Structure type with restriction",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE A = END A;
@@ -101,7 +100,6 @@ public class ClassTypeTest
         yield return FullFile(new(
             "Class type with restriction",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A = END A;
@@ -121,7 +119,6 @@ public class ClassTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

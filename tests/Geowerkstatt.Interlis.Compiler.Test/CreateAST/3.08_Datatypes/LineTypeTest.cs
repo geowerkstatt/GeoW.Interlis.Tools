@@ -27,7 +27,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Line extension reduces curve form",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -48,7 +47,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Line extension restricts coordinate range",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordWide = COORD 0.000 .. 100.000, 0.000 .. 100.000;
@@ -70,7 +68,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Line extension inheriting form and vertex is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -89,7 +86,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Area extension inheriting form and vertex is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -163,7 +159,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Undirected polyline extended to directed",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -184,7 +179,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Extended attribute completes an inherited line type",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -210,7 +204,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Line on abstract coordinate in abstract structure",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     AbstractCoord (ABSTRACT) = COORD NUMERIC, NUMERIC;
@@ -429,7 +422,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Custom line form in a WITH list resolves",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -456,7 +448,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Unknown custom line form is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -509,7 +500,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Polyline domain on generic coordinate",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Coord2 (GENERIC) = COORD NUMERIC, NUMERIC;
@@ -523,7 +513,6 @@ public class LineTypeTest
         yield return FullFile(new(
             "Surface extended to area",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -545,7 +534,6 @@ public class LineTypeTest
 
     // Define the vertex coordinate domain so both compilers resolve it (ili2c requires VERTEX).
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             DOMAIN
                 CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;

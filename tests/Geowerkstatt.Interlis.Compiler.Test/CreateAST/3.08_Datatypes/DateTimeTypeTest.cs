@@ -74,7 +74,6 @@ public class DateTimeTypeTest
         yield return FullFile(new(
             "Datetime format range worked example (Projekt)",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 TOPIC Topic =
                     CLASS Projekt =
@@ -90,7 +89,6 @@ public class DateTimeTypeTest
         yield return FullFile(new(
             "Read file with Datetime",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 STRUCTURE Struct =
                     Date : DATE;
@@ -173,7 +171,6 @@ public class DateTimeTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

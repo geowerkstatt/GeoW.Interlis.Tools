@@ -433,7 +433,6 @@ public class NumericTypeTest
         yield return FullFile(new(
             "Extension range narrowing and precision example",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Normal = 0.00 .. 7.99;
@@ -454,7 +453,6 @@ public class NumericTypeTest
         yield return FullFile(new(
             "Extension unit compatibility example",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     foot [ft] = 0.3048 [INTERLIS.m];
@@ -488,7 +486,6 @@ public class NumericTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

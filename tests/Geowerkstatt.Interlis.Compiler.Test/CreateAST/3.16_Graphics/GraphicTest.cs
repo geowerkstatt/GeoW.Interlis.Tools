@@ -54,7 +54,6 @@ public class GraphicTest
         yield return FullFile(new(
             "Graphic extension refining a drawing rule",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC SignsTopic =
                     CLASS Textlabel EXTENDS INTERLIS.SIGN =
@@ -129,7 +128,6 @@ public class GraphicTest
         yield return FullFile(new(
             "Abstract drawing rule without a sign class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Punkt =
@@ -765,7 +763,6 @@ public class GraphicTest
         yield return FullFile(new(
             "Graphic end-name mismatch is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     GRAPHIC G =
@@ -787,7 +784,6 @@ public class GraphicTest
         yield return FullFile(new(
             "Worked example graphic description compiles",
             """
-            INTERLIS 2.4;
 
             SYMBOLOGY MODEL SimpleSignsSymbology AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
@@ -841,7 +837,6 @@ public class GraphicTest
         yield return FullFile(new(
             "Graphic based on a same-model class resolves",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC SignsTopic =
                     CLASS Textlabel EXTENDS INTERLIS.SIGN =
@@ -1031,7 +1026,6 @@ public class GraphicTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 {fragment}

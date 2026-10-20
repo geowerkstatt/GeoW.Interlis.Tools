@@ -147,7 +147,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference attribute to struct",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE Struct =
@@ -165,7 +164,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference attribute to concrete class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Target =
@@ -182,7 +180,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference attribute to association class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -206,7 +203,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference with RESTRICTION to valid subclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Base (ABSTRACT) =
@@ -225,7 +221,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference with RESTRICTION to non-subclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Base =
@@ -245,7 +240,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference with RESTRICTION to base class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Base =
@@ -262,7 +256,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference with multiple RESTRICTION classes",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Base (ABSTRACT) =
@@ -283,7 +276,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Extension narrows RESTRICTION TO",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Base (ABSTRACT) =
@@ -307,7 +299,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Extension RESTRICTION TO class not subclass of previous restriction",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Base (ABSTRACT) =
@@ -331,7 +322,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference with EXTERNAL to class in dependent topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Target =
@@ -351,7 +341,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference without EXTERNAL to class in other topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Target =
@@ -372,7 +361,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference to a class of the base topic needs no EXTERNAL",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     CLASS Target =
@@ -397,7 +385,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference with EXTERNAL but missing DEPENDS ON",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Target =
@@ -417,7 +404,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference with EXTERNAL to a class of a topic the base topic depends on",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Target =
@@ -448,7 +434,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Extension removes EXTERNAL property",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Target =
@@ -473,7 +458,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Extension adds EXTERNAL property (invalid)",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicB =
                     CLASS Target =
@@ -493,7 +477,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Abstract reference attribute with no concrete subclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic (ABSTRACT) =
                     CLASS Target (ABSTRACT) =
@@ -510,7 +493,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference to abstract class with no concrete subclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicB (ABSTRACT) =
                     CLASS Target (ABSTRACT) =
@@ -527,7 +509,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference to abstract class with concrete subclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Target (ABSTRACT) =
@@ -546,7 +527,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference attribute to ANYSTRUCTURE is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -566,7 +546,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Restriction class with a circular base chain does not hang",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Target =
@@ -598,7 +577,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference attribute to a NO OID class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS N =
@@ -627,7 +605,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference to a class inheriting the topic's OID assignment",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     OID AS INTERLIS.STANDARDOID;
@@ -650,7 +627,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference to a class inheriting an unstable topic OID assignment",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     OID AS INTERLIS.NOOID;
@@ -676,7 +652,6 @@ public class ReferenceAttributeTest
         yield return FullFile(new(
             "Reference to a class without any OID definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS N =
@@ -701,7 +676,6 @@ public class ReferenceAttributeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

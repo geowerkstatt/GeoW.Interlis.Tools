@@ -464,7 +464,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Role value takes a factor, not an expression",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Target =
@@ -702,7 +701,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Association role to ANYSTRUCTURE is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Target =
@@ -725,7 +723,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Association extending itself",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS X =
@@ -747,7 +744,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Extended role narrows cardinality and keeps the order",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS X =
@@ -774,7 +770,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Extended role drops the inherited order",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS X =
@@ -798,7 +793,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Extended role widens the cardinality",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS X =
@@ -823,7 +817,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Role targeting a NO OID class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS N =
@@ -853,7 +846,6 @@ public class AssociationTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 {fragment}

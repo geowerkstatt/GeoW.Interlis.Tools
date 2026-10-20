@@ -42,7 +42,6 @@ public class ClassTest
         yield return FullFile(new(
             "Multiple classes in a topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -75,7 +74,6 @@ public class ClassTest
         yield return FullFile(new(
             "Class extends another class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass =
@@ -91,7 +89,6 @@ public class ClassTest
         yield return FullFile(new(
             "Class extends final class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass (FINAL) =
@@ -108,7 +105,6 @@ public class ClassTest
         yield return FullFile(new(
             "Class at model level",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS ClassName =
                 END ClassName;
@@ -159,7 +155,6 @@ public class ClassTest
         yield return FullFile(new(
             "Reference to class with no oid",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     OID AS INTERLIS.UUIDOID;
@@ -183,7 +178,6 @@ public class ClassTest
         yield return FullFile(new(
             "Extend No OID with ANYOID",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic (ABSTRACT) =
                     CLASS BaseClass =
@@ -202,7 +196,6 @@ public class ClassTest
         yield return FullFile(new(
             "Extend ANYOID with concrete OID definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass (ABSTRACT) =
@@ -221,7 +214,6 @@ public class ClassTest
         yield return FullFile(new(
             "Extend ANYOID with NO OID",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass (ABSTRACT) =
@@ -335,7 +327,6 @@ public class ClassTest
         yield return FullFile(new(
             "Structure extends another structure",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE BaseStructure =
@@ -351,7 +342,6 @@ public class ClassTest
         yield return FullFile(new(
             "Class extends a structure",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE BaseStructure =
@@ -367,7 +357,6 @@ public class ClassTest
         yield return FullFile(new(
             "Structure extends a class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass =
@@ -384,7 +373,6 @@ public class ClassTest
         yield return FullFile(new(
             "Structure at model level",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE StructureName =
                 END StructureName;
@@ -520,7 +508,6 @@ public class ClassTest
         yield return FullFile(new(
             "Extended class in extended topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS BaseClass (ABSTRACT) =
@@ -540,7 +527,6 @@ public class ClassTest
         yield return FullFile(new(
             "Extended and extends from the same baseclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS BaseClass (ABSTRACT) =
@@ -564,7 +550,6 @@ public class ClassTest
         yield return FullFile(new(
             "Extended and extends in baseclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS BaseClass (ABSTRACT) =
@@ -588,7 +573,6 @@ public class ClassTest
         yield return FullFile(new(
             "Extended and Extends on a class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS BaseClass (ABSTRACT) =
@@ -900,7 +884,6 @@ public class ClassTest
         yield return FullFile(new(
             "Class and structure extending themselves",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE S EXTENDS S =
                 END S;
@@ -927,7 +910,6 @@ public class ClassTest
         yield return FullFile(new(
             "OID definitions concretized along the predefined ladder",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A =
@@ -956,7 +938,6 @@ public class ClassTest
         yield return FullFile(new(
             "OID definitions replaced against the predefined ladder",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -984,7 +965,6 @@ public class ClassTest
         yield return FullFile(new(
             "Concrete class with an open OID definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A =
@@ -1010,7 +990,6 @@ public class ClassTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 {fragment}

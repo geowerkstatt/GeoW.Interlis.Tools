@@ -96,7 +96,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Constraints inside a class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -113,7 +112,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Comparison with an enumeration node is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Status = (in_Kraft (vorbehaltlos, nicht_vorbehaltlos), laufende_Aenderung);
@@ -133,7 +131,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Comparison with an unknown enumeration value is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Status = (in_Kraft (vorbehaltlos, nicht_vorbehaltlos), laufende_Aenderung);
@@ -152,7 +149,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Comparison with enumeration leaves and a node in isEnumSubVal",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Status = (in_Kraft (vorbehaltlos, nicht_vorbehaltlos), laufende_Aenderung);
@@ -281,7 +277,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Uniqueness constraint worked example",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A =
@@ -318,7 +313,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Local uniqueness over defined structure members is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Sub =
                     a : TEXT*10;
@@ -345,7 +339,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Attribute path constant in a CONSTRAINTS OF block resolves against the target",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -370,7 +363,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Uniqueness path through a collection attribute is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Sub =
                     a : TEXT*10;
@@ -397,7 +389,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Uniqueness path through an unbounded role is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Owner =
@@ -427,7 +418,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Uniqueness path through a single-target role is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Owner =
@@ -451,7 +441,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Uniqueness over the association's own roles is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Owner = END Owner;
@@ -474,7 +463,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Local uniqueness over an unknown structure attribute is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassName =
@@ -551,7 +539,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Multiple external constraints blocks for the same class, default constraint names",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -683,7 +670,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "External constraints block",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -701,7 +687,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Mandatory constraint with a non-boolean condition is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -722,7 +707,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Mandatory constraint with a boolean condition is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -739,7 +723,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Plausibility constraint with a non-boolean condition is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -757,7 +740,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Set constraint with a non-boolean condition is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -775,7 +757,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Boolean domain alias as constraint condition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     flag = BOOLEAN;
@@ -801,7 +782,6 @@ public class ConstraintTest
         yield return FullFile(new(
             "Circular domain extension is reported, its condition left unchecked",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     a EXTENDS b = MANDATORY;
@@ -828,7 +808,6 @@ public class ConstraintTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

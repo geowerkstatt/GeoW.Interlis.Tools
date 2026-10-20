@@ -37,7 +37,6 @@ public class UnitTest
         yield return FullFile(new(
             "Extended specific unit",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 UNIT
                     Meter [m];
@@ -321,7 +320,6 @@ public class UnitTest
         yield return FullFile(new(
             "Define and use units",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 UNIT
                     Length (ABSTRACT);
@@ -381,7 +379,6 @@ public class UnitTest
         yield return FullFile(new(
             "Unit extending itself",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     u (ABSTRACT) EXTENDS u;
@@ -398,7 +395,6 @@ public class UnitTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             UNIT
                 {fragment}

@@ -40,7 +40,6 @@ public class ContextTest
         yield return FullFile(new(
             "Context with generic and concrete coordinates",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     GCoord (GENERIC) = COORD NUMERIC, NUMERIC;
@@ -55,7 +54,6 @@ public class ContextTest
         yield return FullFile(new(
             "Reference system axis Unit parameter",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -78,7 +76,6 @@ public class ContextTest
         yield return FullFile(new(
             "Signature parameter METAOBJECT",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Sign =
@@ -99,7 +96,6 @@ public class ContextTest
         yield return FullFile(new(
             "Signature parameter METAOBJECT OF",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS OtherSign =
@@ -120,7 +116,6 @@ public class ContextTest
         yield return FullFile(new(
             "Signature parameter defined like an attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Sign =
@@ -140,7 +135,6 @@ public class ContextTest
         yield return FullFile(new(
             "Refsystem model metaobject base class",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Systems (ABSTRACT) =
                     CLASS MetaObject (ABSTRACT) =
@@ -161,7 +155,6 @@ public class ContextTest
         yield return FullFile(new(
             "Refsystem model axis structure",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -181,7 +174,6 @@ public class ContextTest
         yield return FullFile(new(
             "Refsystem model extends predefined classes",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -210,7 +202,6 @@ public class ContextTest
         yield return FullFile(new(
             "Refsystem model coordinate system with axis list",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -237,7 +228,6 @@ public class ContextTest
         yield return FullFile(new(
             "Refsystem model scalar system extends predefined",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -261,7 +251,6 @@ public class ContextTest
         yield return FullFile(new(
             "Refsystem model scalar system class",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Temperature (ABSTRACT);
@@ -285,7 +274,6 @@ public class ContextTest
         yield return FullFile(new(
             "Basket-declared meta object reference is accepted",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -318,7 +306,6 @@ public class ContextTest
         yield return FullFile(new(
             "Meta object declared by an inherited basket is accepted",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC HeightSystems =
                     CLASS HeightSystem EXTENDS INTERLIS.SCALSYSTEM =
@@ -344,7 +331,6 @@ public class ContextTest
         yield return FullFile(new(
             "Undeclared meta object in a basket reference is reported",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC HeightSystems =
                     CLASS HeightSystem EXTENDS INTERLIS.SCALSYSTEM =
@@ -366,7 +352,6 @@ public class ContextTest
         yield return FullFile(new(
             "Basket-declared meta object reference with axis is accepted",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -395,7 +380,6 @@ public class ContextTest
         yield return FullFile(new(
             "Numeric value references coordinate system",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -433,7 +417,6 @@ public class ContextTest
         yield return FullFile(new(
             "Numeric value references coordinate system axis",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -469,7 +452,6 @@ public class ContextTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             {fragment}
         END Model.

@@ -98,7 +98,6 @@ public class TextTypeTest
         yield return FullFile(new(
             "Uri and Name domains as final text ranges",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 MyUri (FINAL) = TEXT*1023;
@@ -110,7 +109,6 @@ public class TextTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

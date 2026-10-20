@@ -155,7 +155,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "All of enumeration worked example",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Lage = (unten, mitte, oben) ORDERED;
@@ -231,7 +230,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Enumeration extension worked example",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot,
@@ -290,7 +288,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Dotted element name in a primary definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot.dunkelrot (hell, dunkel));
@@ -307,7 +304,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extension refines inherited elements via dotted names",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot (tief), orange), gelb);
@@ -324,7 +320,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Dotted names must identify inherited elements",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -350,7 +345,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Dotted element name without a sub-enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -372,7 +366,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Re-listing inherited elements without extending them",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -394,7 +387,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Duplicate elements in a primary definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (a, a), rot (b));
@@ -411,7 +403,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Duplicate element within one extension",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot);
@@ -430,7 +421,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Same inherited leaf refined twice in one extension",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb);
@@ -453,7 +443,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extension adds to a FINAL enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb : FINAL);
@@ -467,7 +456,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extension adds to a FINAL sub-enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot, orange : FINAL), gelb);
@@ -481,7 +469,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "FINAL marker without new elements finalizes the enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb);
@@ -500,7 +487,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "FINAL marker on an element without a sub-enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb, blau, transparent (FINAL));
@@ -524,7 +510,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "FINAL marker on an inherited leaf",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -552,7 +537,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Refining a leaf inside a FINAL enumeration stays legal",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb : FINAL);
@@ -573,7 +557,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "FINAL transfers through a dotted refinement",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -588,7 +571,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Element added by an intermediate extension is inherited",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot);
@@ -603,7 +585,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extending a CIRCULAR enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Wochentage = (Werktage, Sonntag) CIRCULAR;
@@ -630,7 +611,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extension of a CIRCULAR enumeration that only refines a leaf",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Wochentage = (Werktage, Sonntag) CIRCULAR;
@@ -653,7 +633,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Enumeration extending an ALL OF domain",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb);
@@ -672,7 +651,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extended attribute refines the inherited enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 CLASS ClassA =
@@ -694,7 +672,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extended attribute adds to a FINAL inherited enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 CLASS ClassA =
@@ -713,7 +690,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extended attribute inherits the delta of an intermediate extension",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 CLASS ClassA =
@@ -768,7 +744,6 @@ public class EnumerationTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =
