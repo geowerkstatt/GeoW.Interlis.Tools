@@ -15,6 +15,8 @@ public class DomainTest
             text = TEXT * 12;
             """,
             RefHB: "3.8-1",
+            RefHB23: "2.8-1",
+            Versions: InterlisLanguage.All,
             Expected: new DomainDef
             {
                 Name = "text",
@@ -93,6 +95,8 @@ public class DomainTest
             "Final numeric domain",
             "Wert (FINAL) = 0 .. 100;",
             RefHB: "3.8-4",
+            RefHB23: "2.8-4",
+            Versions: InterlisLanguage.All,
             Expected: new DomainDef
             {
                 Name = "Wert",
@@ -112,6 +116,8 @@ public class DomainTest
             "Abstract numeric domain",
             "Wert (ABSTRACT) = NUMERIC;",
             RefHB: "3.8-5",
+            RefHB23: "2.8-6",
+            Versions: InterlisLanguage.All,
             Expected: new DomainDef
             {
                 Name = "Wert",
@@ -128,6 +134,8 @@ public class DomainTest
             "Domain extends base domain",
             "GenWert EXTENDS Wert = 10.0 .. 100.0;",
             RefHB: "3.8-5",
+            RefHB23: "2.8-6",
+            Versions: InterlisLanguage.All,
             Expected: new DomainDef
             {
                 Name = "GenWert",
@@ -147,6 +155,8 @@ public class DomainTest
             "Mandatory domain type",
             "X = MANDATORY 0 .. 100;",
             RefHB: "3.8-10",
+            RefHB23: "2.8-10",
+            Versions: InterlisLanguage.All,
             Expected: new DomainDef
             {
                 Name = "X",
@@ -165,6 +175,8 @@ public class DomainTest
             "Domain ref qualified extends",
             "X EXTENDS OtherModel.OtherDomain = 0 .. 100;",
             RefHB: "3.8-12",
+            RefHB23: "2.8-12",
+            Versions: InterlisLanguage.All,
             Expected: new DomainDef
             {
                 Name = "X",
@@ -300,6 +312,8 @@ public class DomainTest
             Description: "Domain extension legality: an extension must restrict its base.",
             ExpectedErrors: ["Type check error in 'Model.txt' at 5:8-5:33: the domain must be of the same kind as its base 'num'."],
             RefHB: "3.8.1",
+            RefHB23: "2.8.1",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -314,6 +328,8 @@ public class DomainTest
             Description: "Domain extension legality (RefHB 3.8.1): an extension must restrict its base.",
             ExpectedErrors: ["Type check error in 'Model.wide' at 5:8-5:38: the value range must not be wider than the inherited range."],
             RefHB: "3.8.5",
+            RefHB23: "2.8.5",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -375,6 +391,8 @@ public class DomainTest
                 "Type check error in 'Model.multi' at 6:8-6:38: an MTEXT can not extend a TEXT.",
             ],
             RefHB: "3.8.2",
+            RefHB23: "2.8.2",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -412,6 +430,8 @@ public class DomainTest
             """,
             Description: "A bound-less NUMERIC declares neither bounds nor notation, so it may be concretized in either notation.",
             RefHB: "3.8.5-6",
+            RefHB23: "2.8.5-7",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -431,6 +451,8 @@ public class DomainTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.openFloat' at 5:8-5:57: an abstract NUMERIC can not extend a concrete numeric range."],
             RefHB: "3.8.5-1",
+            RefHB23: "2.8.5-1",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -448,6 +470,8 @@ public class DomainTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.floatRange' at 5:8-5:57: the domain must be of the same kind as its base 'fixedRange'."],
             RefHB: "3.8.5-3",
+            RefHB23: "2.8.5-3",
+            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c compares only the bounds of a numeric extension and accepts the notation change; the notation is part of the type for us (a mantissa range has no uniform grid, RefHB 3.8.5-3), so we reject.",
             AssertOutput: false));
 
@@ -461,6 +485,8 @@ public class DomainTest
             """,
             ExpectedErrors: ["Type check error in 'Model.a' at 4:8-4:32: the domain transitively EXTENDS itself."],
             RefHB: "3.8.1",
+            RefHB23: "2.8.1",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -487,6 +513,8 @@ public class DomainTest
                 (RefHB 3.8.13), and genuine range/length narrowing.
                 """,
             RefHB: "3.8.1",
+            RefHB23: "2.8.1",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -571,6 +599,8 @@ public class DomainTest
                 "Type check error in 'Model.switched' at 11:8-11:61: the inherited concrete unit 'm' can not be overridden.",
             ],
             RefHB: "3.8.5-8",
+            RefHB23: "2.8.5-9",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -588,6 +618,8 @@ public class DomainTest
                 ContextTest comparison cases.)
                 """,
             RefHB: "3.9.1-4",
+            RefHB23: "2.9.1-4",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -600,6 +632,8 @@ public class DomainTest
             """,
             ExpectedErrors: ["Type check error in 'Model.bad' at 4:8-4:43: the abstract unit 'LENGTH' is only allowed while the value range is undefined."],
             RefHB: "3.8.5-6",
+            RefHB23: "2.8.5-7",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -618,6 +652,8 @@ public class DomainTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.unlimited' at 5:8-5:39: the text length must not exceed the inherited length."],
             RefHB: "3.8.1-3",
+            RefHB23: "2.8.1-3",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -662,6 +698,8 @@ public class DomainTest
                 any bound-less NUMERIC (RefHB 3.8.5-1), so the domain must be declared ABSTRACT (RefHB 3.8-3).
                 """,
             RefHB: "3.8.9-3",
+            RefHB23: "2.8.9-3",
+            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Open' at 4:8-4:27: must be declared ABSTRACT because its type is not fully defined."],
             Ili2cDivergenceReason: """
                 ili2c accepts a concrete domain defined as OID NUMERIC; a bound-less NUMERIC counts as abstract

@@ -57,6 +57,8 @@ public class DateTimeTypeTest
             "Datetime format range attribute",
             "Start : FORMAT INTERLIS.XMLDateTime \"2000-01-01T00:00:00.000\" .. \"2005-12-31T23:59:59.999\";",
             RefHB: "3.8.7-20",
+            RefHB23: "2.8.7-12",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Start",
@@ -84,6 +86,8 @@ public class DateTimeTypeTest
             END ModelName.
             """,
             RefHB: "3.8.7-20",
+            RefHB23: "2.8.7-12",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(

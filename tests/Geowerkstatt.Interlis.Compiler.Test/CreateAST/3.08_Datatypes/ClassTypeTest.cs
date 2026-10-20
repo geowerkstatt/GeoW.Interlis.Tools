@@ -12,6 +12,8 @@ public class ClassTypeTest
             "Class type attribute",
             "Attr : CLASS;",
             RefHB: "3.8.11-3",
+            RefHB23: "2.8.11-3",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -27,6 +29,8 @@ public class ClassTypeTest
             "Class type with restriction (rule)",
             "ref : CLASS RESTRICTION (A);",
             RefHB: "3.8.11-3",
+            RefHB23: "2.8.11-3",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "ref",
@@ -45,6 +49,8 @@ public class ClassTypeTest
             "Structure type attribute",
             "Attr : STRUCTURE;",
             RefHB: "3.8.11-3",
+            RefHB23: "2.8.11-3",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -61,6 +67,8 @@ public class ClassTypeTest
             "Structure type with restriction (rule)",
             "ref : STRUCTURE RESTRICTION (A; B);",
             RefHB: "3.8.11-3",
+            RefHB23: "2.8.11-3",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "ref",
@@ -95,6 +103,8 @@ public class ClassTypeTest
                 is also exercised in a full-file context.
                 """,
             RefHB: "3.8.11-7",
+            RefHB23: "2.8.11-7",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -115,6 +125,8 @@ public class ClassTypeTest
                 where both compilers resolve the targets.
                 """,
             RefHB: "3.8.11-7",
+            RefHB23: "2.8.11-7",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
     }
 

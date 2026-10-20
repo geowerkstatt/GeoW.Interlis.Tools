@@ -12,6 +12,8 @@ public class CoordTypeTest
             "Coord attribute",
             "Attr : COORD 0..100, 0..100;",
             RefHB: "3.8.8-1",
+            RefHB23: "2.8.8-1",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -54,6 +56,8 @@ public class CoordTypeTest
             "One-dimensional coord",
             "Attr : COORD 0.000 .. 100.000;",
             RefHB: "3.8.8-1",
+            RefHB23: "2.8.8-1",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -73,6 +77,8 @@ public class CoordTypeTest
             "Three-dimensional coord",
             "Attr : COORD 0 .. 9, 0 .. 9, 0 .. 9;",
             RefHB: "3.8.8-1",
+            RefHB23: "2.8.8-1",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -146,6 +152,8 @@ public class CoordTypeTest
             "WGS84 example with degree units, circular axis and refsys axes",
             "WGS84Koord : COORD -90.00000 .. 90.00000 [Units.Angle_Degree] {WGS84[1]}, 0.00000 .. 359.99999 CIRCULAR [Units.Angle_Degree] {WGS84[2]}, -1000.00 .. 9000.00 [m] {WGS84Alt[1]};",
             RefHB: "3.8.8-7",
+            RefHB23: "2.8.8-7",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "WGS84Koord",
@@ -213,6 +221,8 @@ public class CoordTypeTest
             "Coord with circular axis",
             "Attr : COORD 0.00000 .. 359.99999 CIRCULAR;",
             RefHB: "3.8.8-8",
+            RefHB23: "2.8.8-7",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -256,6 +266,8 @@ public class CoordTypeTest
             "Coord rotation without refsys",
             "Attr : COORD 0 .. 9, 0 .. 9, ROTATION 2 -> 1;",
             RefHB: "3.8.8-13",
+            RefHB23: "2.8.8-11",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -324,6 +336,8 @@ public class CoordTypeTest
             END Model.
             """,
             RefHB: "3.8.8-17",
+            RefHB23: "2.8.8-12",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(

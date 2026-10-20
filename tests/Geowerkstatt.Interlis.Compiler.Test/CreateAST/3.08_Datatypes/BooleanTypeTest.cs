@@ -12,6 +12,8 @@ public class BooleanTypeTest
             "Boolean attribute",
             "Attr : BOOLEAN;",
             RefHB: "3.8.4-1",
+            RefHB23: "2.8.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -23,6 +25,8 @@ public class BooleanTypeTest
             "Qualified boolean attribute",
             "Attr : INTERLIS.BOOLEAN;",
             RefHB: "3.8.4-1",
+            RefHB23: "2.8.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -34,6 +38,8 @@ public class BooleanTypeTest
             "Mandatory boolean attribute",
             "Attr : MANDATORY BOOLEAN;",
             RefHB: "3.8.4-4",
+            RefHB23: "2.8.4-4",
+            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -53,6 +59,8 @@ public class BooleanTypeTest
             END Model.
             """,
             RefHB: "3.8.4-2",
+            RefHB23: "2.8.4-2",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
     }
 

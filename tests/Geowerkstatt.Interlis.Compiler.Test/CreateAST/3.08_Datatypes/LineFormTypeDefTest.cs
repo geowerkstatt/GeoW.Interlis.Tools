@@ -124,6 +124,8 @@ public class LineFormTypeDefTest
                 the comparison exercises the structure rule on both sides.
                 """,
             RefHB: "3.8.12.3-4",
+            RefHB23: "2.8.12.3-4",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -141,6 +143,8 @@ public class LineFormTypeDefTest
                 INTERLIS.LineSegment, which carries the segment end point every curve form shares.
                 """,
             RefHB: "3.8.12.3-4",
+            RefHB23: "2.8.12.3-4",
+            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Custom' at 6:14-6:33: the line structure 'Standalone' must be an extension of the predefined structure INTERLIS.LineSegment."],
             Ili2cDivergenceReason: """
                 ili2c does not enforce the line-structure rule and accepts any structure as a line form (the model
