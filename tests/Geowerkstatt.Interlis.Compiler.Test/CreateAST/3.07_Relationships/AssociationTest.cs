@@ -16,6 +16,8 @@ public class AssociationTest
             END Test;
             """,
             RefHB: "3.7.1-1",
+            RefHB23: "2.7.1-1",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "Test",
@@ -38,6 +40,8 @@ public class AssociationTest
             END Test_A;
             """,
             RefHB: "3.7.1-1",
+            RefHB23: "2.7.1-1",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "Test_A",
@@ -67,6 +71,8 @@ public class AssociationTest
             END;
             """,
             RefHB: "3.7.1-1",
+            RefHB23: "2.7.1-1",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "DocumentAction",
@@ -112,6 +118,8 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.1-3",
+            RefHB23: "2.7.1-3",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -163,6 +171,8 @@ public class AssociationTest
             END A1;
             """,
             RefHB: "3.7.1-7",
+            RefHB23: "2.7.1-6",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -203,6 +213,8 @@ public class AssociationTest
             END A1;
             """,
             RefHB: "3.7.1-10",
+            RefHB23: "2.7.1-8",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -241,6 +253,8 @@ public class AssociationTest
             END Test;
             """,
             RefHB: "3.7.1-14",
+            RefHB23: "2.7.1-11",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "Test",
@@ -291,6 +305,8 @@ public class AssociationTest
             END A1;
             """,
             RefHB: "3.7.1-15",
+            RefHB23: "2.7.1-12",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -308,6 +324,8 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.1-16",
+            RefHB23: "2.7.1-13",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -359,6 +377,8 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.1-16",
+            RefHB23: "2.7.1-13",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -412,6 +432,8 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.1-16",
+            RefHB23: "2.7.1-13",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -500,6 +522,8 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.2-3",
+            RefHB23: "2.7.2-5",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -552,6 +576,8 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.2-4",
+            RefHB23: "2.7.2-6",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -604,6 +630,8 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.4-1",
+            RefHB23: "2.7.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -655,6 +683,8 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.5-1",
+            RefHB23: "2.7.5-1",
+            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -718,6 +748,8 @@ public class AssociationTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Assoc -> role2' at 8:12-8:34: ANYSTRUCTURE is not allowed as an association role target."],
             RefHB: "3.7.1",
+            RefHB23: "2.7.1",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -737,6 +769,8 @@ public class AssociationTest
                 too: its single-pass name resolution can not even resolve the self-reference).
                 """,
             RefHB: "3.7.1-7",
+            RefHB23: "2.7.1-6",
+            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Topic.a' at 6:8-7:14: the association transitively EXTENDS itself."],
             AssertOutput: false));
 
@@ -765,6 +799,8 @@ public class AssociationTest
                 the link population and declaring the link set ORDERED are both restrictions.
                 """,
             RefHB: "3.7.1-7",
+            RefHB23: "2.7.1-6",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -787,6 +823,8 @@ public class AssociationTest
             END Model.
             """,
             RefHB: "3.7.4-1",
+            RefHB23: "2.7.4-1",
+            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Topic.A2 -> rx' at 13:12-13:31: an unordered role can not extend an ordered one."],
             AssertOutput: false));
 
@@ -810,6 +848,8 @@ public class AssociationTest
             END Model.
             """,
             RefHB: "3.7.1-7",
+            RefHB23: "2.7.1-6",
+            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Topic.A2 -> rx' at 13:12-13:38: the cardinality must not be wider than the inherited cardinality."],
             AssertOutput: false));
 

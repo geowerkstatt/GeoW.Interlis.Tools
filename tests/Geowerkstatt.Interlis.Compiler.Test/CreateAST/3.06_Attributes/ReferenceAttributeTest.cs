@@ -622,6 +622,8 @@ public class ReferenceAttributeTest
                 referenceable.
                 """,
             RefHB: "3.5.3-2",
+            RefHB23: "2.5.3-2",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -671,6 +673,8 @@ public class ReferenceAttributeTest
                 a definition that resolves to NOOID is rejected.
                 """,
             RefHB: "3.5.3-2",
+            RefHB23: "2.5.3-2",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
     }

@@ -68,6 +68,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name TopicA already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -102,6 +104,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 2:10-2:15 An element with name ClassName already exists in the scope Topic."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -169,6 +173,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 3:14-3:23 An element with name Attr1 already exists in the scope ClassName."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -224,6 +230,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name Topic already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -356,6 +364,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name StructName already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -388,6 +398,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name D1 already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -422,6 +434,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 2:10-2:15 An element with name LocalDom already exists in the scope Topic."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -476,6 +490,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 2:10-2:15 An element with name Assoc already exists in the scope Topic."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -571,6 +587,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 7:8-7:19 An element with name role already exists in the scope Assoc."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -647,6 +665,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name m1 already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -693,6 +713,8 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Ambiguous 'reference 'MyDomain' from ModelB.Topic.ClassName' at 12:19-12:27 could be resolved to multiple targets: ModelB.MyDomain, ModelA.MyDomain"],
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
+            Versions: InterlisLanguage.All,
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB-silent (3.5.4 defines no local-vs-UNQUALIFIED-import precedence): we report it ambiguous, ili2c silently accepts (local wins)"));
 
@@ -710,6 +732,8 @@ public class NamespaceTest
             END Model.
             """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -729,6 +753,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Ambiguous 'reference 'ModelDomain' from Model.Topic.ClassName' at 9:19-9:30 could be resolved to multiple targets: Model.Topic.ModelDomain, Model.ModelDomain"],
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
+            Versions: InterlisLanguage.All,
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.4-11 mandates this error (a local name must not collide with a name taken over from the superordinate element): we reject it, ili2c is lenient"));
 
@@ -990,6 +1016,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Could not resolve 'reference 'ModelA.MyDomain' from ModelB.Topic.ClassName' at 9:19-9:34"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1010,6 +1038,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Could not resolve 'reference 'MyDomain' from ModelB.Topic.ClassName' at 10:19-10:27"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1030,6 +1060,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Ambiguous 'reference 'Name' from Name.Name.Name' at 10:19-10:23 could be resolved to multiple targets: Name.Name.Name, OtherName.Name"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1055,6 +1087,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Ambiguous 'reference 'SharedName' from ModelC.Topic.ClassName' at 15:19-15:29 could be resolved to multiple targets: ModelA.SharedName, ModelB.SharedName"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
+            Versions: InterlisLanguage.All,
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB-silent (3.5.4 defines no resolution for the same unqualified name from several UNQUALIFIED imports): we report it ambiguous, ili2c silently accepts"));
 
@@ -1075,6 +1109,8 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Could not resolve 'reference 'LocalDomain' from Model.TopicB.ClassName' at 9:19-9:30"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1222,6 +1258,8 @@ public class NamespaceTest
             // members are being registered during construction.
             ExpectedErrors: ["Compile error at 8:13-8:14 An element with name base already exists in the scope V."],
             RefHB: "3.5.4",
+            RefHB23: "2.5.4",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
     }
 

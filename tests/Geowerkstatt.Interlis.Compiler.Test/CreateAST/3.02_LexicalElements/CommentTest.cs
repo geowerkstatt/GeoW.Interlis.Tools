@@ -20,6 +20,8 @@ public class CommentTest
             END Test.
             """,
             RefHB: "3.2.6-3",
+            RefHB23: "2.2.6-3",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -41,6 +43,8 @@ public class CommentTest
             """,
             ExpectedErrors: ["Compile error at 1:55-1:61 mismatched input 'inside' expecting {'=', 'TRANSLATION'}."],
             RefHB: "3.2.6-1",
+            RefHB23: "2.2.6-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -198,6 +202,8 @@ public class CommentTest
             END Test.
             """,
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
+            Versions: InterlisLanguage.All,
             Ech0117: "4.2-2",
             Expected: new ModelDef
             {
@@ -231,6 +237,8 @@ public class CommentTest
                 "Compile info at 3:0-3:5 modelDef has meta attributes with duplicate keys: 'KEY_A', 'KEY_B'.",
             ],
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
+            Versions: InterlisLanguage.All,
             Ech0117: "2.1-3",
             Expected: new ModelDef
             {
@@ -262,6 +270,8 @@ public class CommentTest
                 """,
             ExpectedInfo: [@"Compile info at 1:16-2:0 Malformed meta attribute: extraneous input '\r\n' expecting {DOUBLE_QUOTE_CLOSE, LITERAL_NEWLINE, LITERAL_TEXT, '\\', '\""', UNICODE, INVALID_UNICODE, UNKNOWN_ESCAPE}."],
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
+            Versions: InterlisLanguage.All,
             Ech0117: "4.2-9",
             Ili2cDivergenceReason: "ili2c rejects a meta attribute it cannot parse (\"failed to parse Metavalue\"); the '!!@' line is a line comment (RefHB 3.2.8.1-1), so the model is valid INTERLIS and we only note the malformed meta attribute (eCH-0117 3-1).",
             Expected: new ModelDef
@@ -445,6 +455,8 @@ public class CommentTest
             END Test.
             """, @"(\r\n|\r|\n)", "\r\n"),
             RefHB: "3.2.8.2-1",
+            RefHB23: "2.2.8.2-1",
+            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Test",
