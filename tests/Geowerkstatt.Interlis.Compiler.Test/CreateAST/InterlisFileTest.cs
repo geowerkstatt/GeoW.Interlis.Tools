@@ -63,6 +63,8 @@ public class InterlisFileTest
             END ModelB.
             """,
             RefHB: "3.3-2",
+            RefHB23: "2.3-2",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
