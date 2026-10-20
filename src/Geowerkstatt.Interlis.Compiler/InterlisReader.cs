@@ -3,6 +3,7 @@ using Geowerkstatt.Interlis.Compiler.AST;
 using Geowerkstatt.Interlis.Compiler.CreateAST;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.Globalization;
 
 namespace Geowerkstatt.Interlis.Compiler;
 
@@ -137,12 +138,18 @@ public class InterlisReader
     /// <param name="parseRule">A function to parse the input given the <see cref="Interlis24Parser"/> and <see cref="Interlis24Visitor"/>.</param>
     /// <param name="lineOffset">Optional line number offset to get correct positions in error messages when only part of a file is parsed.</param>
     /// <param name="sourceUri">Optional filepath or URL of the source, recorded as the <see cref="RangePosition.SourceUri"/> of every range in the result and in the logged problems.</param>
+    /// <param name="language">
+    /// The INTERLIS language version the input is parsed as, or <see langword="null"/> to take it from the
+    /// <c>INTERLIS x.y;</c> header of the input (see <see cref="ReadVersion"/>); an input without a header, such as
+    /// a fragment of a file, is then parsed as INTERLIS 2.4.
+    /// </param>
     /// <returns>The compiled representation of the <paramref name="textReader"/> input.</returns>
-    public TResult ReadRule<TResult>(TextReader textReader, Func<Interlis24Parser, Interlis24Visitor, TResult> parseRule, int lineOffset = 0, string? sourceUri = null)
+    public TResult ReadRule<TResult>(TextReader textReader, Func<Interlis24Parser, Interlis24Visitor, TResult> parseRule, int lineOffset = 0, string? sourceUri = null, InterlisLanguage? language = null)
     {
         var tokenStream = RunLexer(textReader, lineOffset, sourceUri);
+        language ??= InterlisLanguage.ForVersion(ReadVersion(tokenStream));
         var interlisParser = GetParser(tokenStream);
-        var astCreator = new Interlis24Visitor(loggerFactory, tokenStream);
+        var astCreator = new Interlis24Visitor(loggerFactory, tokenStream, language);
         var result = parseRule(interlisParser, astCreator);
 
         // Require the whole input to be consumed so leftover tokens are reported instead of silently ignored.
@@ -152,6 +159,26 @@ public class InterlisReader
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Reads the version number of the <c>INTERLIS x.y;</c> header (RefHB 2.4 3.3-1, RefHB 2.3 2.3-1) from the first
+    /// tokens of a lexed input. The version is needed before parsing, because it decides how the tokens are parsed
+    /// and checked (see <see cref="InterlisLanguage"/>). Comments and whitespace before the header are hidden tokens
+    /// and skipped.
+    /// </summary>
+    /// <param name="tokenStream">A filled token stream (see <see cref="RunLexer"/>).</param>
+    /// <returns>The version number, or <see langword="null"/> if the input does not start with <c>INTERLIS</c> followed by a number.</returns>
+    public static double? ReadVersion(CommonTokenStream tokenStream)
+    {
+        var header = tokenStream.GetTokens().Where(token => token.Channel == TokenConstants.DefaultChannel).Take(2).ToList();
+        if (header is not [{ Type: Interlis24Lexer.INTERLIS }, { } versionToken]
+            || versionToken.Type is not (Interlis24Lexer.POS_NUMBER or Interlis24Lexer.DECIMAL_NUMBER or Interlis24Lexer.SIGNED_NUMBER or Interlis24Lexer.EXP_NUMBER))
+        {
+            return null;
+        }
+
+        return double.TryParse(versionToken.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var version) ? version : null;
     }
 
     /// <summary>

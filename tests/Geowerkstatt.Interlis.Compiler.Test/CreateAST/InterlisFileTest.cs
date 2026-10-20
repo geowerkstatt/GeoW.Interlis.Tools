@@ -16,9 +16,17 @@ public class InterlisFileTest
             Expected: new InterlisEnvironment { Version = 2.4, Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } } }));
 
         yield return FullFile(new(
-            "Unsupported version is rejected",
+            "INTERLIS 2.3 is supported",
             "INTERLIS 2.3;",
-            ExpectedWarnings: ["Unsupported INTERLIS version 2.3 at 1:9-1:12. Only version 2.4 is supported."],
+            Description: "RefHB 2.3 2.3-1 (RefHB 2.4 3.3-1): the header names the language version; 2.3 is understood like 2.4, without a warning.",
+            RefHB: "3.3-1",
+            Expected: new InterlisEnvironment { Version = 2.3, Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } } }));
+
+        yield return FullFile(new(
+            "Unsupported version is flagged",
+            "INTERLIS 2.2;",
+            Description: "Only the versions 2.3 (RefHB 2.3 2.3-1) and 2.4 (RefHB 2.4 3.3-1) are known; another version is flagged and the file is read with the 2.4 semantics.",
+            ExpectedWarnings: ["Unsupported INTERLIS version 2.2 at 1:9-1:12. Only versions 2.3 and 2.4 are supported."],
             RefHB: "3.3-1",
             AssertOutput: false));
 
@@ -29,7 +37,7 @@ public class InterlisFileTest
             END ModelName.
             """,
             ExpectedErrors: ["Compile error at 1:0-1:5 mismatched input 'MODEL' expecting 'INTERLIS'."],
-            ExpectedWarnings: ["Unsupported INTERLIS version (null) at 1:0-1:5. Only version 2.4 is supported."],
+            ExpectedWarnings: ["Unsupported INTERLIS version (null) at 1:0-1:5. Only versions 2.3 and 2.4 are supported."],
             RefHB: "3.3-4",
             AssertOutput: false));
 

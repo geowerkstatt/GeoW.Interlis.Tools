@@ -84,12 +84,15 @@ var reader = new InterlisReader(loggerFactory);
 // token stream from Lexer
 var tokenStream = reader.RunLexer(new StringReader("INTERLIS 2.4;"));
 
+// INTERLIS version from the header
+var language = InterlisLanguage.ForVersion(InterlisReader.ReadVersion(tokenStream));
+
 // parse tree from parser
 var interlisParser = reader.GetParser(tokenStream);
 var parseTree = interlisParser.interlis();
 
 // create abstract syntax tree
-var astCreator = new Interlis24Visitor(loggerFactory, tokenStream);
+var astCreator = new Interlis24Visitor(loggerFactory, tokenStream, language);
 var abstractSyntaxTree = (InterlisEnvironment)parseTree.Accept(astCreator);
 
 // resolve references

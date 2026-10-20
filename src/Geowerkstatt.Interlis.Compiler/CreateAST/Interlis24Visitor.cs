@@ -22,13 +22,22 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
 
     /// <param name="loggerFactory">The Factory to create logger instances.</param>
     /// <param name="tokenStream">The <see cref="CommonTokenStream"/> to access hidden tokens.</param>
-    public Interlis24Visitor(ILoggerFactory loggerFactory, CommonTokenStream tokenStream)
+    /// <param name="language">The INTERLIS language version the input is read as (see <see cref="Language"/>).</param>
+    public Interlis24Visitor(ILoggerFactory loggerFactory, CommonTokenStream tokenStream, InterlisLanguage language)
         : base(loggerFactory)
     {
         logger = loggerFactory.CreateLogger<Interlis24Visitor>();
         this.loggerFactory = loggerFactory;
         this.tokenStream = tokenStream;
+        Language = language;
     }
+
+    /// <summary>
+    /// The INTERLIS language version the input is read as: the version of its <c>INTERLIS x.y;</c> header
+    /// (<see cref="InterlisReader.ReadVersion"/>), or the one the caller of <see cref="InterlisReader.ReadRule{TResult}"/>
+    /// chose for a fragment. Version-dependent rules read its flags, never the version number.
+    /// </summary>
+    public InterlisLanguage Language { get; }
 
     private Scope<IInterlisDefinitionContainer> CurrentScope = new Scope<IInterlisDefinitionContainer>();
 
@@ -262,10 +271,13 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
             Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } },
         };
 
-        if (version != 2.4)
+        // RefHB 2.4 3.3-1 / RefHB 2.3 2.3-1: the header states the language version of the file. The compiler knows
+        // 2.3 and 2.4 (see InterlisLanguage); any other version, and a missing header, is flagged and the file is
+        // still compiled (with the 2.4 semantics, see InterlisLanguage.ForVersion), so the rest of it gets diagnostics.
+        if (InterlisLanguage.FindVersion(version) is null)
         {
             var range = context.numeric() is { } versionContext ? versionContext.ToRange() : context.Start.ToRange();
-            logger.LogWarning("Unsupported INTERLIS version {Version} at {Range}. Only version 2.4 is supported.", version, range);
+            logger.LogWarning("Unsupported INTERLIS version {Version} at {Range}. Only versions 2.3 and 2.4 are supported.", version, range);
         }
 
         SetContentDictionary(interlisFile, null, context.Start, context.modelDef().Select(VisitModelDef));
