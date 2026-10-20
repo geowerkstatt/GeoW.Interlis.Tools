@@ -71,6 +71,8 @@ public class ContextTest
                 parameter Unit (NUMERIC) is allowed, modelled as an AXIS-like structure parameter.
                 """,
             RefHB: "3.10.2.1-1",
+            RefHB23: "2.10.2.1-1",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -91,6 +93,8 @@ public class ContextTest
                 modelled as IsMetaObject with no explicit target — like the predefined SIGN class's own Sign parameter.
                 """,
             RefHB: "3.10.2.2-4",
+            RefHB23: "2.10.2.2-4",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -111,6 +115,8 @@ public class ContextTest
                 ParameterDef: signature parameter referencing another meta-object (METAOBJECT OF MetaObject-ClassRef).
                 """,
             RefHB: "3.10.2.2-4",
+            RefHB23: "2.10.2.2-4",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -130,6 +136,8 @@ public class ContextTest
                 numeric attribute type).
                 """,
             RefHB: "3.10.2.2-2",
+            RefHB23: "2.10.2.2-2",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -150,6 +158,8 @@ public class ContextTest
                 topic). Models the canonical INTERLIS.METAOBJECT definition self-contained.
                 """,
             RefHB: "3.10.3-2",
+            RefHB23: "2.10.3-2",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -169,6 +179,8 @@ public class ContextTest
             """,
             Description: "RefHB 3.10.3-4/-5: AXIS structure with a Unit parameter inside a REFSYSTEM MODEL.",
             RefHB: "3.10.3-4",
+            RefHB23: "2.10.3-3",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -196,6 +208,8 @@ public class ContextTest
                 extends references resolve.
                 """,
             RefHB: "3.10.3-6",
+            RefHB23: "2.10.3-4",
+            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c demands that a unit concretizing the predefined AXIS/SCALSYSTEM parameter (base unit INTERLIS.ANYUNIT) explicitly EXTENDS ANYUNIT and rejects a unit with its own abstract root; RefHB 3.9.1-4 states every unit inherits ANYUNIT implicitly without declaring it, so we accept.",
             AssertOutput: false));
 
@@ -223,6 +237,8 @@ public class ContextTest
                 not extending the predefined COORDSYSTEM).
                 """,
             RefHB: "3.10.3-7",
+            RefHB23: "2.10.3-5",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -245,6 +261,8 @@ public class ContextTest
                 model, so the extends reference resolves.
                 """,
             RefHB: "3.10.3-9",
+            RefHB23: "2.10.3-6",
+            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c demands that a unit concretizing the predefined AXIS/SCALSYSTEM parameter (base unit INTERLIS.ANYUNIT) explicitly EXTENDS ANYUNIT and rejects a unit with its own abstract root; RefHB 3.9.1-4 states every unit inherits ANYUNIT implicitly without declaring it, so we accept.",
             AssertOutput: false));
 
@@ -269,6 +287,8 @@ public class ContextTest
                 predefined INTERLIS.SCALSYSTEM, so both compilers accept it).
                 """,
             RefHB: "3.10.3-10",
+            RefHB23: "2.10.3-6",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -301,6 +321,8 @@ public class ContextTest
                 form and reject the undeclared name.
                 """,
             RefHB: "3.10.1-2",
+            RefHB23: "2.10.1-3",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -326,6 +348,8 @@ public class ContextTest
                 runtime searches the concrete container first, then the inherited ones).
                 """,
             RefHB: "3.10.1-3",
+            RefHB23: "2.10.1-4",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -347,6 +371,8 @@ public class ContextTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Height' at 13:8-13:50: the basket 'Heights' does not declare the meta object 'LFP1'."],
             RefHB: "3.10.1-3",
+            RefHB23: "2.10.1-4",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -374,6 +400,8 @@ public class ContextTest
             """,
             Description: "The meta-object form allows an axis index ({basket.metaObject[n]}).",
             RefHB: "3.8.5-19",
+            RefHB23: "2.8.5-23",
+            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c can not parse the axis index of the meta-object reference-system form (expecting '}', found '[') although RefHB 3.8.5-19 allows it in both RefSys forms, so it rejects what we accept.",
             AssertOutput: false));
 
@@ -412,6 +440,8 @@ public class ContextTest
                 """,
             ExpectedErrors: ["Could not resolve 'reference 'RefModel.CoordSystems.HeightSystem' from Model' at 24:40-24:74"],
             RefHB: "3.10.3-11",
+            RefHB23: "2.10.3-7",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -448,6 +478,8 @@ public class ContextTest
                 """,
             ExpectedErrors: ["Could not resolve 'reference 'RefModel.CoordSystems' from Model' at 24:41-24:62"],
             RefHB: "3.10.3-11",
+            RefHB23: "2.10.3-7",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
     }
 

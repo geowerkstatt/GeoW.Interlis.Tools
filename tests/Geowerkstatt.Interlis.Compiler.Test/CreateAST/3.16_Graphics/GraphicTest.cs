@@ -14,6 +14,8 @@ public class GraphicTest
             "GRAPHIC G BASED ON BaseClass = R : (p := 5); END G;",
             Description: "3.16-9: a graphic BASED ON a viewable.",
             RefHB: "3.16-1",
+            RefHB23: "2.16-1",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -44,6 +46,8 @@ public class GraphicTest
             "GRAPHIC G (ABSTRACT) = END G;",
             Description: "3.16-9: an abstract graphic with no drawing rules.",
             RefHB: "3.16-2",
+            RefHB23: "2.16-3",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -85,6 +89,8 @@ public class GraphicTest
                 ...'.
                 """,
             RefHB: "3.16-2",
+            RefHB23: "2.16-3",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -92,6 +98,8 @@ public class GraphicTest
             "GRAPHIC G = R : WHERE Art == 1 (p := 5); END G;",
             Description: "3.16-13: a conditional signature-parameter assignment guarded by WHERE.",
             RefHB: "3.16-3",
+            RefHB23: "2.16-4",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -146,6 +154,8 @@ public class GraphicTest
                 be defined once a drawing rule is concrete. ili2c demands 'OF' on an abstract rule as well.
                 """,
             RefHB: "3.16-4",
+            RefHB23: "2.16-5",
+            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "RefHB 3.16-4 requires the sign class only once a drawing rule is concrete ('Sobald Zeichnungsregeln konkret sind'), so an ABSTRACT rule may omit 'OF ...'. ili2c rejects it regardless of the ABSTRACT property.",
             AssertOutput: false));
 
@@ -154,6 +164,8 @@ public class GraphicTest
             "GRAPHIC G BASED ON BaseClass = WHERE Attr == 5; R : (p := 5); END G;",
             Description: "3.16-9: a graphic-level selection (WHERE) restricting the objects the graphic applies to.",
             RefHB: "3.16-8",
+            RefHB23: "2.16-10",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -196,6 +208,8 @@ public class GraphicTest
             "GRAPHIC G (FINAL) = R : (p := 5); END G;",
             Description: "3.16-9: a FINAL graphic.",
             RefHB: "3.16-8",
+            RefHB23: "2.16-10",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -226,6 +240,8 @@ public class GraphicTest
             "GRAPHIC G EXTENDS BaseG = R : (p := 5); END G;",
             Description: "3.16-9 / 3.16-11: a graphic that EXTENDS another graphic referenced by its simple name.",
             RefHB: "3.16-8",
+            RefHB23: "2.16-10",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -256,6 +272,8 @@ public class GraphicTest
             "GRAPHIC G EXTENDS ModelN.TopicN.BaseG = R : (p := 5); END G;",
             Description: "3.16-11: a qualified GraphicRef (Model-Name '.' Topic-Name '.' Graphic-Name) after EXTENDS.",
             RefHB: "3.16-9",
+            RefHB23: "2.16-11",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -290,6 +308,8 @@ public class GraphicTest
                 ReadGraphicDef test; the comparison is left red as a known compiler-gap signal.
                 """,
             RefHB: "3.16-10",
+            RefHB23: "2.16-12",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -319,6 +339,8 @@ public class GraphicTest
             "GRAPHIC G = R OF SignClass : (p := 5); END G;",
             Description: "3.16-12: a drawing rule selecting a sign class via OF Sign-ClassRef.",
             RefHB: "3.16-10",
+            RefHB23: "2.16-12",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -349,6 +371,8 @@ public class GraphicTest
             "GRAPHIC G = R (EXTENDED) OF SignClass : (p := 5); END G;",
             Description: "3.16-12: an EXTENDED drawing rule.",
             RefHB: "3.16-10",
+            RefHB23: "2.16-12",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -380,6 +404,8 @@ public class GraphicTest
             "GRAPHIC G = R (ABSTRACT) : (p := 5); END G;",
             Description: "3.16-12: an ABSTRACT drawing rule.",
             RefHB: "3.16-10",
+            RefHB23: "2.16-12",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -410,6 +436,8 @@ public class GraphicTest
             "GRAPHIC G = R1 : (p := 5); R2 : (q := 6); END G;",
             Description: "3.16-12: multiple drawing rules in one graphic.",
             RefHB: "3.16-10",
+            RefHB23: "2.16-12",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -454,6 +482,8 @@ public class GraphicTest
             "GRAPHIC G = R : (p := 5), (q := 6); END G;",
             Description: "3.16-12: a drawing rule with several comma-separated conditional assignment blocks.",
             RefHB: "3.16-10",
+            RefHB23: "2.16-12",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -490,6 +520,8 @@ public class GraphicTest
             "GRAPHIC G = R : (p := 5; q := 6); END G;",
             Description: "3.16-14: several semicolon-separated SignParamAssignments in one block.",
             RefHB: "3.16-11",
+            RefHB23: "2.16-13",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -520,6 +552,8 @@ public class GraphicTest
             "GRAPHIC G = R : (Sign := {Punktsignatur}); END G;",
             Description: "3.16-15: a parameter assigned a meta-object reference ({ MetaObjectRef }).",
             RefHB: "3.16-12",
+            RefHB23: "2.16-14",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -553,6 +587,8 @@ public class GraphicTest
             "GRAPHIC G = R : (Pos := Lage); END G;",
             Description: "3.16-15: a parameter assigned a Factor referencing a base-class attribute.",
             RefHB: "3.16-12",
+            RefHB23: "2.16-14",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -589,6 +625,8 @@ public class GraphicTest
             "GRAPHIC G = R : (Sign := ACCORDING Art ({Quadratsignatur} WHEN IN #Stein)); END G;",
             Description: "3.16-15 / 3.16-17: an ACCORDING assignment with a meta-object for a single enumeration node.",
             RefHB: "3.16-12",
+            RefHB23: "2.16-14",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -633,6 +671,8 @@ public class GraphicTest
             "GRAPHIC G = R : (Sign := ACCORDING Art (5 WHEN IN #Stein, 6 WHEN IN #Bolzen)); END G;",
             Description: "3.16-16: an ACCORDING assignment with several constant-valued enum assignments.",
             RefHB: "3.16-13",
+            RefHB23: "2.16-15",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -682,6 +722,8 @@ public class GraphicTest
             "GRAPHIC G = R : (Sign := ACCORDING Art ({Kreuzsignatur} WHEN IN #Rohr .. #Kreuz)); END G;",
             Description: "3.16-17: an EnumRange interval (EnumerationConst '..' EnumerationConst).",
             RefHB: "3.16-14",
+            RefHB23: "2.16-16",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -727,6 +769,8 @@ public class GraphicTest
             "GRAPHIC G = R : WHERE Art == #Stein.klein (ScaleFactor := 0.5); END G;",
             Description: "3.16-72 / 3.16-73: WHERE comparing an attribute against a qualified enumeration node, with a decimal value.",
             RefHB: "3.16-70",
+            RefHB23: "2.16-65",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "G",
@@ -779,6 +823,8 @@ public class GraphicTest
                 "Type check error in 'Model.Topic.G' at 4:8-6:22: the drawing rule 'R' must specify the class of the graphic signatures it assigns ('OF ...').",
             ],
             RefHB: "3.16-8",
+            RefHB23: "2.16-10",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -861,6 +907,8 @@ public class GraphicTest
                 ('OF ...', a class extending the predefined INTERLIS.SIGN) and assigning a base-class attribute (Factor).
                 """,
             RefHB: "3.16-46",
+            RefHB23: "2.16-41",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -871,6 +919,8 @@ public class GraphicTest
                 (OF Model.Topic.Class) and assigning a meta-object reference (Sign) plus a base-class attribute factor (Pos).
                 """,
             RefHB: "3.16-47",
+            RefHB23: "2.16-42",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "SimplePunktGrafik",
@@ -919,6 +969,8 @@ public class GraphicTest
                 second drawing rule (Text) with three parameter assignments.
                 """,
             RefHB: "3.16-67",
+            RefHB23: "2.16-64",
+            Versions: InterlisLanguage.All,
             Expected: new GraphicDef
             {
                 Name = "PunktGrafikPlus",

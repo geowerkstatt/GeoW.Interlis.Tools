@@ -13,18 +13,24 @@ public class ExpressionTest
             "Numeric constant",
             "123",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new NumericConstant { Value = 123 }));
 
         yield return Rule(new(
             "Numeric constant PI",
             "PI",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new NumericConstant { Value = NumericConstant.PredefinedConstant.Pi }));
 
         yield return Rule(new(
             "Text constant",
             """ "Text Constant \uD83D\uDE0A!" """,
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new TextConstant { Value = "Text Constant \U0001F60A!" }));
 
         yield return Rule(new(
@@ -35,6 +41,8 @@ public class ExpressionTest
                 may still add below the named node (RefHB 3.8.3), so it is carried as a flag, not a path element.
                 """,
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new EnumerationConstant { Path = { new("red"), new("yellow"), new("lightYellow") }, IsOthers = true }));
 
         yield return Rule(new(
@@ -42,12 +50,16 @@ public class ExpressionTest
             "#OTHERS",
             Description: "A bare #OTHERS (RefHB 3.13-1) carries no element path at all — only the OTHERS flag.",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new EnumerationConstant { IsOthers = true }));
 
         yield return Rule(new(
             "Attribute path",
             "THIS->PARENT->class->bag[FIRST]->list[5]",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new PathExpression
             {
                 Reference = new Reference<IInterlisDefinition> { Path =
@@ -65,6 +77,8 @@ public class ExpressionTest
             "Class constant",
             ">Model.Topic.Class",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new ClassConstant
             {
                 Viewable = new Reference<IInterlisDefinition> { Path = { new("Model"), new("Topic"), new("Class") } },
@@ -74,6 +88,8 @@ public class ExpressionTest
             "Attribute path constant",
             ">>Model.Topic.Class->Attribute",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new AttributePathConstant
             {
                 Attribute = new Reference<AttributeDef> { Path = { new("Model"), new("Topic"), new("Class"), new("Attribute") } },
@@ -107,48 +123,64 @@ public class ExpressionTest
             "Boolean: Equals",
             "1 == 2",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Equal, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
 
         yield return Rule(new(
             "Boolean: Not equals",
             "1 != 2",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.NotEqual, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
 
         yield return Rule(new(
             "Boolean: Not equals SQL style",
             "1 <> 2",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.NotEqual, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
 
         yield return Rule(new(
             "Boolean: Greater than",
             "1 > 2",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Greater, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
 
         yield return Rule(new(
             "Boolean: Smaller than",
             "1 < 2",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Less, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
 
         yield return Rule(new(
             "Boolean: Greater than or equal",
             "1 >= 2",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.GreaterOrEqual, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
 
         yield return Rule(new(
             "Boolean: Smaller than or equal",
             "1 <= 2",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.LessOrEqual, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
 
         yield return Rule(new(
             "Boolean: And",
             "(1 == 2) AND (3 == 4)",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new LogicalExpression
             {
                 Operator = LogicalExpression.LogicalOperator.And,
@@ -160,6 +192,8 @@ public class ExpressionTest
             "Boolean: Or",
             "(1 == 2) OR (3 == 4)",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new LogicalExpression
             {
                 Operator = LogicalExpression.LogicalOperator.Or,
@@ -182,18 +216,24 @@ public class ExpressionTest
             "Boolean: Not",
             "NOT (1 == 2)",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new NotExpression { Operand = new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Equal, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } } }));
 
         yield return Rule(new(
             "Boolean: Defined",
             "DEFINED (UNDEFINED)",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new DefinedExpression { Operand = new UndefinedConstant() }));
 
         yield return Rule(new(
             "Function call",
             "len(textAttr)",
             RefHB: "3.13-1",
+            RefHB23: "2.13-1",
+            Versions: InterlisLanguage.All,
             Expected: new FunctionCall
             {
                 FunctionDef = new Reference<FunctionDef> { Path = { new("len") } },
@@ -229,6 +269,8 @@ public class ExpressionTest
             "Boolean: Logical operator precedence (relation before AND before OR)",
             "1 == 2 AND 3 == 4 OR 5 == 6",
             RefHB: "3.13-10",
+            RefHB23: "2.13-10",
+            Versions: InterlisLanguage.All,
             Expected: new LogicalExpression
             {
                 Operator = LogicalExpression.LogicalOperator.Or,
@@ -307,6 +349,8 @@ public class ExpressionTest
             "Boolean: Object equality with UNDEFINED",
             "THIS == UNDEFINED",
             RefHB: "3.13-16",
+            RefHB23: "2.13-20",
+            Versions: InterlisLanguage.All,
             Expected: new ComparisonExpression
             {
                 Operator = ComparisonExpression.ComparisonOperator.Equal,
@@ -318,18 +362,24 @@ public class ExpressionTest
             "Path element THISAREA",
             "THISAREA",
             RefHB: "3.13-28",
+            RefHB23: "2.13-29",
+            Versions: InterlisLanguage.All,
             Expected: new PathExpression { Reference = new Reference<IInterlisDefinition> { Path = { new KeywordPathSegment(PathKeyword.ThisArea) } } }));
 
         yield return Rule(new(
             "Path element THATAREA",
             "THATAREA",
             RefHB: "3.13-28",
+            RefHB23: "2.13-29",
+            Versions: InterlisLanguage.All,
             Expected: new PathExpression { Reference = new Reference<IInterlisDefinition> { Path = { new KeywordPathSegment(PathKeyword.ThatArea) } } }));
 
         yield return Rule(new(
             "Role with association qualifier",
             "role[Assoc]",
             RefHB: "3.13-28",
+            RefHB23: "2.13-29",
+            Versions: InterlisLanguage.All,
             Expected: new PathExpression
             {
                 Reference = new Reference<IInterlisDefinition> { Path =
@@ -343,6 +393,8 @@ public class ExpressionTest
             "\\Assoc",
             ExpectedErrors: ["Compile error at 1:0-1:1 extraneous input '\\' expecting {'(', '>', '>>', '#', 'AGGREGATES', 'AREA', 'DEFINED', 'HALIGNMENT', 'INSPECTION', 'INTERLIS', 'LNBASE', 'METAOBJECT', 'NAME', 'NOT', 'PARAMETER', 'PARENT', 'PI', 'REFSYSTEM', 'SIGN', 'THATAREA', 'THIS', 'THISAREA', 'UNDEFINED', 'URI', 'VALIGNMENT', EXP_NUMBER, DECIMAL_NUMBER, SIGNED_NUMBER, POS_NUMBER, IDENTIFIER, DOUBLE_QUOTE_OPEN, '\\\\'}."],
             RefHB: "3.13-29",
+            RefHB23: "2.13-30",
+            Versions: InterlisLanguage.All,
             Expected: new PathExpression
             {
                 Reference = new Reference<IInterlisDefinition> { Path = { new("Assoc") } },
@@ -352,6 +404,8 @@ public class ExpressionTest
             "Attribute ref index LAST",
             "list[LAST]",
             RefHB: "3.13-30",
+            RefHB23: "2.13-31",
+            Versions: InterlisLanguage.All,
             Expected: new PathExpression
             {
                 Reference = new Reference<IInterlisDefinition> { Path =
@@ -364,12 +418,16 @@ public class ExpressionTest
             "Path element AGGREGATES",
             "AGGREGATES",
             RefHB: "3.13-30",
+            RefHB23: "2.13-31",
+            Versions: InterlisLanguage.All,
             Expected: new PathExpression { Reference = new Reference<IInterlisDefinition> { Path = { new KeywordPathSegment(PathKeyword.Aggregates) } } }));
 
         yield return Rule(new(
             "Qualified function call",
             "Model.Topic.func(THIS)",
             RefHB: "3.13-31",
+            RefHB23: "2.13-32",
+            Versions: InterlisLanguage.All,
             Expected: new FunctionCall
             {
                 FunctionDef = new Reference<FunctionDef> { Path = { new("Model"), new("Topic"), new("func") } },
@@ -389,6 +447,8 @@ public class ExpressionTest
             "Function call with multiple arguments",
             "inside(a, b)",
             RefHB: "3.13-31",
+            RefHB23: "2.13-32",
+            Versions: InterlisLanguage.All,
             Expected: new FunctionCall
             {
                 FunctionDef = new Reference<FunctionDef> { Path = { new("inside") } },
@@ -403,6 +463,8 @@ public class ExpressionTest
             "Function call with ALL argument",
             "count(ALL)",
             RefHB: "3.13-32",
+            RefHB23: "2.13-33",
+            Versions: InterlisLanguage.All,
             Expected: new FunctionCall
             {
                 FunctionDef = new Reference<FunctionDef> { Path = { new("count") } },
@@ -413,6 +475,8 @@ public class ExpressionTest
             "Function call with restricted ALL argument",
             "count(ALL (Model.Topic.ClassA))",
             RefHB: "3.13-32",
+            RefHB23: "2.13-33",
+            Versions: InterlisLanguage.All,
             Expected: new FunctionCall
             {
                 FunctionDef = new Reference<FunctionDef> { Path = { new("count") } },
@@ -429,6 +493,8 @@ public class ExpressionTest
             "Attribute ref index FIRST",
             "list[FIRST]",
             RefHB: "3.13-45",
+            RefHB23: "2.13-53",
+            Versions: InterlisLanguage.All,
             Expected: new PathExpression
             {
                 Reference = new Reference<IInterlisDefinition> { Path =
@@ -445,6 +511,8 @@ public class ExpressionTest
                 written inline or referencing a named inspection view, optionally restricted with 'OF path'.
                 """,
             RefHB: "3.13-48",
+            RefHB23: "2.13-57",
+            Versions: InterlisLanguage.All,
             Expected: new InspectionExpression
             {
                 Source = new InspectionView
@@ -458,6 +526,8 @@ public class ExpressionTest
             "Inline area inspection with renamed base",
             "AREA INSPECTION OF b~Class -> Attr",
             RefHB: "3.13-48",
+            RefHB23: "2.13-57",
+            Versions: InterlisLanguage.All,
             Expected: new InspectionExpression
             {
                 Source = new InspectionView
@@ -472,6 +542,8 @@ public class ExpressionTest
             "Inline inspection restricted with OF",
             "INSPECTION OF Class -> Attr OF Container",
             RefHB: "3.13-48",
+            RefHB23: "2.13-57",
+            Versions: InterlisLanguage.All,
             Expected: new InspectionExpression
             {
                 Source = new InspectionView
@@ -486,6 +558,8 @@ public class ExpressionTest
             "Named inspection view",
             "INSPECTION SubStructures",
             RefHB: "3.13-48",
+            RefHB23: "2.13-57",
+            Versions: InterlisLanguage.All,
             Expected: new InspectionExpression
             {
                 Source = new Reference<IInterlisDefinition> { Path = { new("SubStructures") } },
@@ -495,6 +569,8 @@ public class ExpressionTest
             "Named inspection view restricted with OF",
             "INSPECTION V OF Attr",
             RefHB: "3.13-48",
+            RefHB23: "2.13-57",
+            Versions: InterlisLanguage.All,
             Expected: new InspectionExpression
             {
                 Source = new Reference<IInterlisDefinition> { Path = { new("V") } },
@@ -960,6 +1036,8 @@ public class ExpressionTest
             Description: "Compile-time attribute access: a path element that names no member of a known viewable is an error.",
             ExpectedErrors: ["Could not resolve 'unknown' in 'M.T.C' at 6:41-6:48"],
             RefHB: "3.13",
+            RefHB23: "2.13",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1005,6 +1083,8 @@ public class ExpressionTest
                 """,
             ExpectedErrors: ["Could not resolve 'nonexistent' in 'M.T.A', 'M.T.B' at 11:41-11:56"],
             RefHB: "3.13",
+            RefHB23: "2.13",
+            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1028,6 +1108,8 @@ public class ExpressionTest
             Description: "Missing from only one target: reported for exactly the target that lacks it.",
             ExpectedErrors: ["Could not resolve 'onlyInA' in 'M.T.B' at 12:41-12:52"],
             RefHB: "3.13",
+            RefHB23: "2.13",
+            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c types a multi-target role (A OR B) by its FIRST target only: an attribute existing only in the first target passes while one existing only in the second is rejected as not applicable to the first (verified with mirrored inputs), and a member missing in a later branch's substructure is never seen; we require a path member behind a multi-target role to exist in EVERY target since the object may be of any of them, so we reject what ili2c's first-target view accepts.",
             AssertOutput: false));
 
@@ -1091,6 +1173,8 @@ public class ExpressionTest
                 """,
             ExpectedErrors: ["Could not resolve 'y' in 'M.T.U' at 18:41-18:49"],
             RefHB: "3.13",
+            RefHB23: "2.13",
+            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c types a multi-target role (A OR B) by its FIRST target only: an attribute existing only in the first target passes while one existing only in the second is rejected as not applicable to the first (verified with mirrored inputs), and a member missing in a later branch's substructure is never seen; we require a path member behind a multi-target role to exist in EVERY target since the object may be of any of them, so we reject what ili2c's first-target view accepts.",
             AssertOutput: false));
 
