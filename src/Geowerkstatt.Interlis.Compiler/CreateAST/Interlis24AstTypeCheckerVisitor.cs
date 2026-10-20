@@ -21,6 +21,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// </summary>
     private readonly Dictionary<DomainDef, TypeDef> effectiveTypes = new();
 
+    /// <summary>The INTERLIS language version of the environment being checked; its flags guard the version-dependent rules.</summary>
+    private InterlisLanguage language = InterlisLanguage.Interlis24;
+
     protected internal override bool DefaultResult => true;
 
     protected internal override bool AggregateResult(bool aggregate, bool nextResult) => aggregate && nextResult;
@@ -34,6 +37,12 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     private void ReportError(IInterlisDefinition element, ISourceRange? location, string message)
     {
         logger.LogError("Type check error in '{Name}' at {Range}: {Message}.", element.FullyQualifiedName, location?.SourceRange ?? element.GetNearestSourceRange(), message);
+    }
+
+    public override bool VisitInterlisEnvironment([NotNull] InterlisEnvironment interlisEnvironment)
+    {
+        language = interlisEnvironment.Language;
+        return base.VisitInterlisEnvironment(interlisEnvironment);
     }
 
     public override bool VisitModelDef([NotNull] ModelDef modelDef)

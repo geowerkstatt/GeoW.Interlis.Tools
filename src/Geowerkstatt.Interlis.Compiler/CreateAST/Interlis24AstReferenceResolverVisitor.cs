@@ -13,6 +13,9 @@ public class Interlis24AstReferenceResolverVisitor(ILoggerFactory loggerFactory)
     private readonly ILogger logger = loggerFactory.CreateLogger<Interlis24AstReferenceResolverVisitor>();
     private readonly Scope<InterlisEnvironment> currentEnvironment = new();
 
+    /// <summary>The INTERLIS language version of the environment being resolved; its flags guard the version-dependent rules.</summary>
+    private InterlisLanguage language = InterlisLanguage.Interlis24;
+
     /// <summary>
     /// The running constraint counter per viewable, used to continue the <see cref="ConstraintDef.NameIndex"/>
     /// numbering across all <c>CONSTRAINTS OF</c> blocks attached to the same viewable.
@@ -401,6 +404,7 @@ public class Interlis24AstReferenceResolverVisitor(ILoggerFactory loggerFactory)
     public override bool VisitInterlisEnvironment([NotNull] InterlisEnvironment interlisEnvironment)
     {
         using var scopeFrame = currentEnvironment.NewFrame(interlisEnvironment);
+        language = interlisEnvironment.Language;
 
         // Import (and translation-base) references anchor every cross-model lookup. On-demand base resolution
         // (BasesOf) can descend into a model BEFORE that model's own visit — e.g. resolving a name inside an

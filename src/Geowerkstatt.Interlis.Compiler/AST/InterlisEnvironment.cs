@@ -6,7 +6,17 @@
 /// </summary>
 public sealed class InterlisEnvironment : IVisitable, IContainer<ModelDef>
 {
+    /// <summary>
+    /// The version number of the <c>INTERLIS x.y;</c> header of the file(s) this environment was read from, or
+    /// <see langword="null"/> without a header. Uniform for the whole environment (<see cref="MergeFrom"/>).
+    /// </summary>
     public double? Version { get; init; }
+
+    /// <summary>
+    /// The INTERLIS language version of this environment, derived from <see cref="Version"/> (see
+    /// <see cref="InterlisLanguage.ForVersion"/>): version-dependent rules of the passes over the AST read its flags.
+    /// </summary>
+    public InterlisLanguage Language => InterlisLanguage.ForVersion(Version);
 
     public Dictionary<string, ModelDef> Content { get; } = new Dictionary<string, ModelDef>();
 
