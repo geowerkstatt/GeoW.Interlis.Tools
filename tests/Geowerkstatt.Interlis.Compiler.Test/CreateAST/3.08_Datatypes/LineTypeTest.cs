@@ -548,6 +548,33 @@ public class LineTypeTest
             }));
 
         yield return Rule(new(
+            "Surface with line attributes is rejected",
+            "Attr : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;",
+            Description: """
+                RefHB 2.4 removed line attributes (1.2-23): its LineType ends with the IntersectionDef (3.8.12.2-28).
+                The syntax version check rejects the clause, and the AST is still built completely, so the name can
+                still be navigated.
+                """,
+            ExpectedErrors: ["LINE ATTRIBUTES is not available in INTERLIS 2.4 at 1:71-1:93."],
+            RefHB: "1.2-23",
+            RefHB23: "2.8.12.2-27",
+            Versions: [InterlisLanguage.Interlis24],
+            Expected: new AttributeDef
+            {
+                Name = "Attr",
+                NameLocations = { new RangePosition(0, 0, 0, 4) },
+                TypeDef = new SurfaceType
+                {
+                    VertexType = new Reference<DomainDef> { Path = { new("CoordD") } },
+                    WithoutOverlaps = new WithoutOverlapsDef.Explicit { Tolerance = 0.001 },
+                    LineForms = { new Reference<LineFormTypeDef> { Path = { new("INTERLIS"), new("STRAIGHTS") } } },
+                    LineAttributes = new Reference<ClassDef> { Path = { new("LAttrs") } },
+                    Cardinality = new Cardinality { Min = 0, Max = 1 },
+                    SourceRange = new RangePosition(0, 7, 0, 93),
+                },
+            }));
+
+        yield return Rule(new(
             "Area with line attributes",
             "Attr : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;",
             Description: "LineAttrDef on an area partition: allowed on SURFACE and AREA (RefHB 2.3 2.8.12.2-25).",

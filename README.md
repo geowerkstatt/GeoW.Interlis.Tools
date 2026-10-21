@@ -104,7 +104,7 @@ var pathResolver = new Interlis24AstPathResolverVisitor(loggerFactory);
 abstractSyntaxTree.Accept(pathResolver);
 ```
 
-The final type-checking pass is internal and runs automatically when using `ReadFile` or `ReadModelWithImports`.
+The syntax version check, which rejects constructs of the other INTERLIS version, and the final type-checking pass are internal and run automatically when using `ReadFile` or `ReadModelWithImportsAsync`.
 
 ### Repository Crawler
 

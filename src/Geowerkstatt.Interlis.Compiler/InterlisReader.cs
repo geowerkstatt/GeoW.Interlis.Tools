@@ -146,13 +146,15 @@ public class InterlisReader
     /// <returns>The compiled representation of the <paramref name="textReader"/> input.</returns>
     /// <remarks>
     /// Between lexing and parsing, the keywords the language does not reserve are turned into identifiers
-    /// (see <see cref="RunLexer"/>).
+    /// (see <see cref="RunLexer"/>). The parsed tree is checked for syntax of the other INTERLIS
+    /// version before <paramref name="parseRule"/> builds the AST from it (see <see cref="SyntaxVersionChecker"/>).
     /// </remarks>
     public TResult ReadRule<TResult>(TextReader textReader, Func<Interlis24Parser, Interlis24Visitor, TResult> parseRule, int lineOffset = 0, string? sourceUri = null, InterlisLanguage? language = null)
     {
         var tokenStream = RunLexer(textReader, lineOffset, sourceUri, language);
         language ??= InterlisLanguage.ForVersion(ReadVersion(tokenStream));
         var interlisParser = GetParser(tokenStream);
+        interlisParser.AddParseListener(new SyntaxVersionChecker(loggerFactory, language));
         var astCreator = new Interlis24Visitor(loggerFactory, tokenStream, language);
         var result = parseRule(interlisParser, astCreator);
 

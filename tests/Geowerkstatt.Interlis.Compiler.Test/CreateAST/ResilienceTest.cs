@@ -506,6 +506,26 @@ public class ResilienceTest
             Versions: [InterlisLanguage.Interlis23]));
 
         yield return FullFile(new(
+            "Line attributes without a structure name are rejected",
+            """
+            MODEL M AT "urn:example" VERSION "1" =
+                DOMAIN
+                    C = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC T =
+                    CLASS K =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX C WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES
+            """,
+            Description: "The syntax version check copes with a half-typed LineAttrDef and covers what is written of it (RefHB 2.4 1.2-23).",
+            ExpectedErrors:
+            [
+                "Compile error at 7:93-7:94 mismatched input '<EOF>' expecting {'HALIGNMENT', 'INTERLIS', 'METAOBJECT', 'NAME', 'REFSYSTEM', 'SIGN', 'URI', 'VALIGNMENT', IDENTIFIER}.",
+                "LINE ATTRIBUTES is not available in INTERLIS 2.4 at 7:78-7:93.",
+            ],
+            AssertOutput: false,
+            RefHB: "1.2-23",
+            Versions: [InterlisLanguage.Interlis24]));
+
+        yield return FullFile(new(
             "Line attributes keyword started",
             """
             MODEL M AT "urn:example" VERSION "1" =
