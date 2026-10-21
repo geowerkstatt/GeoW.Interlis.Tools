@@ -1892,6 +1892,13 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
                 ? new WithoutOverlapsDef.Explicit { Tolerance = overlapValue.Item1.Double }
                 : new WithoutOverlapsDef.Implicit();
 
+        // LINE ATTRIBUTES Structure-Name (RefHB 2.3 2.8.12.2-27); in a 2.4 file the syntax version check rejects the
+        // clause, but the reference is still built so the written name can be navigated. The name can still be
+        // missing right after 'ATTRIBUTES' while typing: an empty path is no reference.
+        var lineAttributes = context.lineAttributes != null && VisitDefinitionRef(context.lineAttributes).Any()
+            ? CreateReference<ClassDef>(context.lineAttributes)
+            : null;
+
         if (context.POLYLINE() != null || context.MULTIPOLYLINE() != null)
         {
             return new PolyLineType
@@ -1913,6 +1920,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
                 WithoutOverlaps = withoutOverlaps,
                 LineForms = { lineForms },
                 VertexType = CreateReference<DomainDef>(context.vertexType),
+                LineAttributes = lineAttributes,
                 SourceRange = context.ToRange(),
             };
         }

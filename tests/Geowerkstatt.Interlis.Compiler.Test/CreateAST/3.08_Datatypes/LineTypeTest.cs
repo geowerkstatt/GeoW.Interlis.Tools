@@ -522,6 +522,72 @@ public class LineTypeTest
                 },
             }));
 
+        yield return Rule(new(
+            "Surface with line attributes",
+            "Attr : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;",
+            Description: """
+                LineAttrDef: in INTERLIS 2.3 a SURFACE may name the structure of the attributes its boundary lines carry
+                (RefHB 2.3 2.8.12.2-25, 2.8.13.2-2); the clause follows the IntersectionDef and becomes
+                SurfaceType.LineAttributes, a reference to the structure.
+                """,
+            RefHB23: "2.8.12.2-27",
+            Versions: [InterlisLanguage.Interlis23],
+            Expected: new AttributeDef
+            {
+                Name = "Attr",
+                NameLocations = { new RangePosition(0, 0, 0, 4) },
+                TypeDef = new SurfaceType
+                {
+                    VertexType = new Reference<DomainDef> { Path = { new("CoordD") } },
+                    WithoutOverlaps = new WithoutOverlapsDef.Explicit { Tolerance = 0.001 },
+                    LineForms = { new Reference<LineFormTypeDef> { Path = { new("INTERLIS"), new("STRAIGHTS") } } },
+                    LineAttributes = new Reference<ClassDef> { Path = { new("LAttrs") } },
+                    Cardinality = new Cardinality { Min = 0, Max = 1 },
+                    SourceRange = new RangePosition(0, 7, 0, 93),
+                },
+            }));
+
+        yield return Rule(new(
+            "Area with line attributes",
+            "Attr : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;",
+            Description: "LineAttrDef on an area partition: allowed on SURFACE and AREA (RefHB 2.3 2.8.12.2-25).",
+            RefHB23: "2.8.12.2-27",
+            Versions: [InterlisLanguage.Interlis23],
+            Expected: new AttributeDef
+            {
+                Name = "Attr",
+                NameLocations = { new RangePosition(0, 0, 0, 4) },
+                TypeDef = new SurfaceType
+                {
+                    IsCoverage = true,
+                    VertexType = new Reference<DomainDef> { Path = { new("CoordD") } },
+                    WithoutOverlaps = new WithoutOverlapsDef.Explicit { Tolerance = 0.001 },
+                    LineForms = { new Reference<LineFormTypeDef> { Path = { new("INTERLIS"), new("STRAIGHTS") } } },
+                    LineAttributes = new Reference<ClassDef> { Path = { new("LAttrs") } },
+                    Cardinality = new Cardinality { Min = 0, Max = 1 },
+                    SourceRange = new RangePosition(0, 7, 0, 90),
+                },
+            }));
+
+        yield return FullFile(new(
+            "Line attributes naming an unknown structure are reported",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES Missing;
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "The Structure-Name of a LineAttrDef is resolved like any other name; an unknown one is reported.",
+            ExpectedErrors: ["Could not resolve 'reference 'Missing' from Model.Topic.ClassA' at 7:99-7:106"],
+            RefHB23: "2.8.12.2-27",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
         yield return FullFile(new(
             "Polyline domain on generic coordinate",
             """
@@ -557,14 +623,79 @@ public class LineTypeTest
             RefHB23: "2.8.13.4-3",
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
             AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extension adds line attributes",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS Base =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+                    END Base;
+                    CLASS Sub EXTENDS Base =
+                        Geom (EXTENDED) : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    END Sub;
+                END Topic;
+            END Model.
+            """,
+            Description: "An extended surface or area may add line attributes the base did not have (RefHB 2.3 2.8.13.4-5).",
+            RefHB23: "2.8.13.4-5",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extension extends the inherited line attributes",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                STRUCTURE LAttrs =
+                    LArt : (welldefined, fuzzy);
+                END LAttrs;
+                STRUCTURE MoreLAttrs EXTENDS LAttrs =
+                    Precision : (precise, unprecise);
+                END MoreLAttrs;
+                DOMAIN
+                    Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    Territory EXTENDS Surface = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                TOPIC Topic =
+                    CLASS Base =
+                        Geom : Surface;
+                    END Base;
+                    CLASS Sub EXTENDS Base =
+                        Geom (EXTENDED) : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES MoreLAttrs;
+                    END Sub;
+                    CLASS Inheriting EXTENDS Base =
+                        Geom (EXTENDED) : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+                    END Inheriting;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                An extended surface or area either declares no line attributes, and keeps the inherited ones, or declares
+                a structure that extends (or repeats) the inherited structure (RefHB 2.3 2.8.12.2-25); this adds further
+                line attributes (RefHB 2.3 2.8.13.4-5). Shown for a domain extension and for attribute extensions.
+                """,
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
-    // Define the vertex coordinate domain so both compilers resolve it (ili2c requires VERTEX).
+    // Define the vertex coordinate domain so both compilers resolve it (ili2c requires VERTEX), and a structure for
+    // the INTERLIS 2.3 line attribute cases.
     private static string Wrap(string fragment) => $"""
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             DOMAIN
                 CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
             TOPIC Topic =
+                STRUCTURE LAttrs =
+                    LArt : (welldefined, fuzzy);
+                END LAttrs;
                 CLASS ClassName =
                     {fragment}
                 END ClassName;

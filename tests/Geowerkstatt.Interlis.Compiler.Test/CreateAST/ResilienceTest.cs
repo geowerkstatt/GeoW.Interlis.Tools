@@ -488,6 +488,58 @@ public class ResilienceTest
             ],
             AssertOutput: false,
             RefHB23: "2.15-41"));
+
+        yield return FullFile(new(
+            "Line attributes without a structure name",
+            """
+            MODEL M AT "urn:example" VERSION "1" =
+                DOMAIN
+                    C = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC T =
+                    CLASS K =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX C WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES
+            """,
+            Description: "A LineAttrDef whose structure name is not yet written: no reference is built, the attribute survives.",
+            ExpectedErrors: ["Compile error at 7:93-7:94 mismatched input '<EOF>' expecting {'HALIGNMENT', 'INTERLIS', 'METAOBJECT', 'NAME', 'REFSYSTEM', 'SIGN', 'URI', 'VALIGNMENT', IDENTIFIER}."],
+            AssertOutput: false,
+            RefHB23: "2.8.12.2-27",
+            Versions: [InterlisLanguage.Interlis23]));
+
+        yield return FullFile(new(
+            "Line attributes keyword started",
+            """
+            MODEL M AT "urn:example" VERSION "1" =
+                DOMAIN
+                    C = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC T =
+                    CLASS K =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX C WITHOUT OVERLAPS > 0.001 LINE
+            """,
+            Description: "Only the LINE of a LineAttrDef is written: the parser reports the missing ATTRIBUTES and keeps the surface.",
+            ExpectedErrors: ["Compile error at 7:82-7:83 mismatched input '<EOF>' expecting 'ATTRIBUTES'."],
+            AssertOutput: false,
+            RefHB23: "2.8.12.2-27",
+            Versions: [InterlisLanguage.Interlis23]));
+
+        yield return FullFile(new(
+            "Surface domain followed by a line form definition",
+            """
+            CONTRACTED MODEL M AT "urn:example" VERSION "1" =
+                STRUCTURE Segment EXTENDS INTERLIS.LineSegment =
+                END Segment;
+                DOMAIN
+                    C = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                    S = SURFACE WITH (STRAIGHTS) VERTEX C WITHOUT OVERLAPS > 0.001;
+                LINE FORM
+                    Bezier : Segment;
+            END M.
+            """,
+            Description: """
+                The optional LineAttrDef ends a line type with the keyword LINE, which also starts a LINE FORM definition;
+                after the ';' of the domain the parser must still read LINE FORM as the next definition.
+                """,
+            AssertOutput: false,
+            RefHB23: "2.8.12.2-27"));
     }
 
     public static IEnumerable<TestDataRow<CompilationTestCase>> GetFullFileTestCases()

@@ -121,6 +121,39 @@ public class ReferenceRegistrationTest
     }
 
     [Test]
+    public async Task LineAttributesReferenceIsRegisteredAndResolves()
+    {
+        // LINE ATTRIBUTES Structure-Name (RefHB 2.3 2.8.12.2-27) is a scoped reference written in the attribute's
+        // class: navigation and rename reach the structure through the class's reference list.
+        var environment = await ReadWithoutErrors("""
+            INTERLIS 2.3;
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS LandCover =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    END LandCover;
+                END Topic;
+            END Model.
+            """);
+
+        var topic = (TopicDef)((ModelDef)environment.Content["Model"]).Content["Topic"];
+        var landCover = (ClassDef)topic.Content["LandCover"];
+        var lineAttributes = ((SurfaceType)((AttributeDef)landCover.Content["Geom"]).TypeDef).LineAttributes!;
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(Describe(lineAttributes)).IsEqualTo("LAttrs@10:99-10:105 -> Model.Topic.LAttrs");
+            await Assert.That(lineAttributes.Resolution).IsEqualTo<ReferenceResolution>(ReferenceResolution.Scoped);
+            await Assert.That(landCover.ContainerReferences).Contains(lineAttributes);
+        }
+    }
+
+    [Test]
     public async Task EveryRegisteredReferenceOfAValidModelResolves()
     {
         var environment = await ReadWithoutErrors(MemberReferenceModel);
