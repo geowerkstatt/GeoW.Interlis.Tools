@@ -103,6 +103,101 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
         return VisitChildren(context);
     }
 
+    /// <summary>
+    /// The values after <c>:=</c> of an attribute are expressions only in INTERLIS 2.4 (AttributeDef, RefHB 2.4 3.6.1-3);
+    /// RefHB 2.3 allows only factors (RefHB 2.3 2.6.1-3; Factor 2.13-26).
+    /// </summary>
+    public override object? VisitAttributeDef(Interlis24Parser.AttributeDefContext context)
+    {
+        foreach (var value in context.expression())
+        {
+            CheckAttributeDefault(value);
+        }
+
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// The value after <c>:=</c> of a derived view attribute is an expression only in INTERLIS 2.4 (ViewAttributes,
+    /// RefHB 2.4 3.15-6); RefHB 2.3 allows only a factor (RefHB 2.3 2.15-41; Factor 2.13-26).
+    /// </summary>
+    public override object? VisitDerivedViewAttribute(Interlis24Parser.DerivedViewAttributeContext context)
+    {
+        CheckAttributeDefault(context.expression());
+        return VisitChildren(context);
+    }
+
+    private void CheckAttributeDefault(Interlis24Parser.ExpressionContext? value)
+    {
+        if (!language.ExpressionsAsAttributeDefaults && value is not null and not Interlis24Parser.FactorExpressionContext && value.Start.TokenIndex >= 0)
+        {
+            ReportUnavailable("An expression other than a factor after ':='", value.Start, StopOf(value));
+        }
+    }
+
+    /// <summary>
+    /// A constraint may be named only in INTERLIS 2.4 (<c>[ Constraint-Name ':' ]</c>, RefHB 2.4 3.12-32);
+    /// RefHB 2.3 2.12-27 has no name.
+    /// </summary>
+    public override object? VisitMandatoryConstraint(Interlis24Parser.MandatoryConstraintContext context)
+    {
+        CheckConstraintName(context, context.name);
+        return VisitChildren(context);
+    }
+
+    /// <summary>Like <see cref="VisitMandatoryConstraint"/>: RefHB 2.4 3.12-33 vs RefHB 2.3 2.12-28.</summary>
+    public override object? VisitPlausibilityConstraint(Interlis24Parser.PlausibilityConstraintContext context)
+    {
+        CheckConstraintName(context, context.name);
+        return VisitChildren(context);
+    }
+
+    /// <summary>Like <see cref="VisitMandatoryConstraint"/>: RefHB 2.4 3.12-34 vs RefHB 2.3 2.12-29.</summary>
+    public override object? VisitExistenceConstraint(Interlis24Parser.ExistenceConstraintContext context)
+    {
+        CheckConstraintName(context, context.name);
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// <c>UNIQUE (BASKET)</c> exists only in INTERLIS 2.4 (UniquenessConstraint, RefHB 2.4 3.12-35), and so does a
+    /// constraint name; RefHB 2.3 2.12-30 has neither.
+    /// </summary>
+    public override object? VisitUniquenessConstraint(Interlis24Parser.UniquenessConstraintContext context)
+    {
+        CheckBasket(context, context.UNIQUE(), "UNIQUE (BASKET)");
+        CheckConstraintName(context, context.name);
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// <c>SET CONSTRAINT (BASKET)</c> exists only in INTERLIS 2.4 (SetConstraint, RefHB 2.4 3.12-39), and so does a
+    /// constraint name; RefHB 2.3 2.12-34 has neither.
+    /// </summary>
+    public override object? VisitSetConstraint(Interlis24Parser.SetConstraintContext context)
+    {
+        CheckBasket(context, context.SET(), "SET CONSTRAINT (BASKET)");
+        CheckConstraintName(context, context.name);
+        return VisitChildren(context);
+    }
+
+    private void CheckConstraintName(ParserRuleContext context, IToken? name)
+    {
+        if (!language.ConstraintNames && name is { TokenIndex: >= 0 })
+        {
+            ReportUnavailable("A constraint name", name, NextToken(context, name));
+        }
+    }
+
+    private void CheckBasket(ParserRuleContext context, ITerminalNode? keyword, string construct)
+    {
+        var basket = context.GetToken(Interlis24Lexer.BASKET, 0);
+        if (!language.BasketConstraints && IsPresent(keyword) && IsPresent(basket))
+        {
+            ReportUnavailable(construct, keyword.Symbol, NextToken(context, basket.Symbol) ?? basket.Symbol);
+        }
+    }
+
     private void ReportUnavailable(string construct, IToken start, IToken? stop)
     {
         logger.LogError("{Construct} is not available in {Language} at {Range}.", construct, language.DisplayName, start.ToRange(stop));
@@ -110,6 +205,13 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
 
     /// <summary>The last token of <paramref name="context"/>, or <see langword="null"/> if error recovery left it without one.</summary>
     private static IToken? StopOf(ParserRuleContext context) => context.Stop is { } stop && stop.TokenIndex >= context.Start.TokenIndex ? stop : null;
+
+    /// <summary>The token of the child of <paramref name="context"/> that follows <paramref name="token"/>, if that child is a matched token.</summary>
+    private static IToken? NextToken(ParserRuleContext context, IToken token)
+    {
+        var index = context.children.IndexOf(context.children.OfType<ITerminalNode>().FirstOrDefault(child => child.Symbol == token));
+        return index >= 0 && index + 1 < context.ChildCount && context.GetChild(index + 1) is ITerminalNode next && IsPresent(next) ? next.Symbol : null;
+    }
 
     /// <summary>Whether <paramref name="terminal"/> was matched in the input, rather than missing or conjured up by error recovery.</summary>
     private static bool IsPresent([NotNullWhen(true)] ITerminalNode? terminal) => terminal is not null and not IErrorNode && terminal.Symbol.TokenIndex >= 0;

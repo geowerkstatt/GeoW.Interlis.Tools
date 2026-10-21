@@ -87,6 +87,16 @@ public class ConstraintTest
             }));
 
         yield return Rule(new(
+            "Named mandatory constraint is rejected",
+            "MANDATORY CONSTRAINT Check: 5 > 0;",
+            Description: "The MandatoryConstraint of RefHB 2.3 has no Constraint-Name (2.12-27); RefHB 2.4 added it (3.12-32).",
+            ExpectedErrors: ["A constraint name is not available in INTERLIS 2.3 at 1:21-1:27."],
+            RefHB: "3.12-32",
+            RefHB23: "2.12-27",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
             "Unnamed mandatory constraint",
             "MANDATORY CONSTRAINT 5 > 0;",
             RefHB: "3.12-32",
@@ -200,6 +210,16 @@ public class ConstraintTest
             }));
 
         yield return Rule(new(
+            "Named plausibility constraint is rejected",
+            "CONSTRAINT Check: <= 80% 5 > 0;",
+            Description: "The PlausibilityConstraint of RefHB 2.3 has no Constraint-Name (2.12-28); RefHB 2.4 added it (3.12-33).",
+            ExpectedErrors: ["A constraint name is not available in INTERLIS 2.3 at 1:11-1:17."],
+            RefHB: "3.12-33",
+            RefHB23: "2.12-28",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
             "Existence constraint",
             "EXISTENCE CONSTRAINT a REQUIRED IN Other: b;",
             RefHB: "3.12-34",
@@ -241,6 +261,36 @@ public class ConstraintTest
                 },
                 SourceRange = new RangePosition(0, 0, 0, 56),
             }));
+
+        yield return Rule(new(
+            "Named existence constraint",
+            "EXISTENCE CONSTRAINT Check: a REQUIRED IN Other: b;",
+            RefHB: "3.12-34",
+            Versions: [InterlisLanguage.Interlis24],
+            Expected: new ExistenceConstraint
+            {
+                Name = "Check",
+                AttributePath = new PathExpression { Reference = new Reference<IInterlisDefinition> { Path = { new("a") } } },
+                RequiredIn =
+                {
+                    new ExistenceRequirement
+                    {
+                        Viewable = new Reference<IInterlisDefinition> { Path = { new("Other") } },
+                        AttributePath = new PathExpression { Reference = new Reference<IInterlisDefinition> { Path = { new("b") } } },
+                    },
+                },
+                SourceRange = new RangePosition(0, 0, 0, 51),
+            }));
+
+        yield return Rule(new(
+            "Named existence constraint is rejected",
+            "EXISTENCE CONSTRAINT Check: a REQUIRED IN Other: b;",
+            Description: "The ExistenceConstraint of RefHB 2.3 has no Constraint-Name (2.12-29); RefHB 2.4 added it (3.12-34).",
+            ExpectedErrors: ["A constraint name is not available in INTERLIS 2.3 at 1:21-1:27."],
+            RefHB: "3.12-34",
+            RefHB23: "2.12-29",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
 
         yield return Rule(new(
             "Global uniqueness constraint",
@@ -288,6 +338,26 @@ public class ConstraintTest
                 },
                 SourceRange = new RangePosition(0, 0, 0, 21),
             }));
+
+        yield return Rule(new(
+            "Named global uniqueness constraint is rejected",
+            "UNIQUE Check: a, b;",
+            Description: "The UniquenessConstraint of RefHB 2.3 has no Constraint-Name (2.12-30); RefHB 2.4 added it (3.12-35).",
+            ExpectedErrors: ["A constraint name is not available in INTERLIS 2.3 at 1:7-1:13."],
+            RefHB: "3.12-35",
+            RefHB23: "2.12-30",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Basket uniqueness constraint is rejected",
+            "UNIQUE (BASKET) a, b;",
+            Description: "The UniquenessConstraint of RefHB 2.3 has no (BASKET) (2.12-30); RefHB 2.4 added it (3.12-35).",
+            ExpectedErrors: ["UNIQUE (BASKET) is not available in INTERLIS 2.3 at 1:0-1:15."],
+            RefHB: "3.12-35",
+            RefHB23: "2.12-30",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
 
         yield return FullFile(new(
             "Uniqueness constraint worked example",
@@ -618,6 +688,26 @@ public class ConstraintTest
                 Condition = new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Greater, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 0 } },
                 SourceRange = new RangePosition(0, 0, 0, 30),
             }));
+
+        yield return Rule(new(
+            "Named set constraint is rejected",
+            "SET CONSTRAINT Check: 1 > 0;",
+            Description: "The SetConstraint of RefHB 2.3 has no Constraint-Name (2.12-34); RefHB 2.4 added it (3.12-39).",
+            ExpectedErrors: ["A constraint name is not available in INTERLIS 2.3 at 1:15-1:21."],
+            RefHB: "3.12-39",
+            RefHB23: "2.12-34",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Basket set constraint is rejected",
+            "SET CONSTRAINT (BASKET) 1 > 0;",
+            Description: "The SetConstraint of RefHB 2.3 has no (BASKET) (2.12-34); RefHB 2.4 added it (3.12-39).",
+            ExpectedErrors: ["SET CONSTRAINT (BASKET) is not available in INTERLIS 2.3 at 1:0-1:23."],
+            RefHB: "3.12-39",
+            RefHB23: "2.12-34",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
 
         yield return FullFile(new(
             "Multiple external constraints blocks for the same class, default constraint names",

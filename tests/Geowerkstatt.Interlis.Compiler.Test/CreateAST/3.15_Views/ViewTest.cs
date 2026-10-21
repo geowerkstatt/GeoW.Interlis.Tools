@@ -1814,6 +1814,19 @@ public class ViewTest
             RefHB23: "2.15-33",
             AssertOutput: false));
 
+        yield return Rule(new(
+            "View attribute derived by a comparison expression is rejected",
+            "VIEW V PROJECTION OF base~Class; = ATTRIBUTE NewAttr := base->Attr > 5; END V;",
+            Description: """
+                In RefHB 2.3 a derived view attribute is 'Attribute-Name Properties := Factor' (2.15-41; Factor 2.13-26), so
+                a comparison may not stand after ':='. RefHB 2.4 allows an expression (3.15-6).
+                """,
+            ExpectedErrors: ["An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 1:56-1:70."],
+            RefHB: "3.15-6",
+            RefHB23: "2.15-41",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
         yield return FullFile(new(
             "View over a class of the extended base topic needs no dependency",
             """

@@ -526,6 +526,36 @@ public class AttributeTest
             AssertOutput: false));
 
         yield return FullFile(new(
+            "Boolean attribute with a logical expression value is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Class =
+                        a : BOOLEAN;
+                        b : BOOLEAN;
+                        n : 0 .. 10;
+                        both (TRANSIENT) : BOOLEAN := a AND b;
+                        big (TRANSIENT) : BOOLEAN := n > 5;
+                    END Class;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                In RefHB 2.3 the values after ':=' are factors: ':=' Factor { ',' Factor } (2.6.1-3; Factor 2.13-26), so
+                neither a logical expression nor a comparison may stand there, although both are expressions in 2.3 too.
+                RefHB 2.4 allows expressions (3.6.1-3).
+                """,
+            ExpectedErrors:
+            [
+                "An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 8:42-8:49.",
+                "An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 9:41-9:46.",
+            ],
+            RefHB: "3.6.1-3",
+            RefHB23: "2.6.1-3",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "Overriding constant-fixed attribute",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
