@@ -1739,6 +1739,19 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             }
         }
 
+        // RefHB 2.3 2.5.3-6: "Es ist auch nicht zulässig, Assoziationen zu solchen Klassen zu definieren", that is to
+        // classes defined outside topics (directly in the model). RefHB 2.4 3.5.3-6 dropped the sentence. The
+        // paragraph's first sentence, no reference attributes in such classes, needs no check of its own: a class
+        // has none in 2.3 anyway (2.6.3-1, VisitAttributeDef), and it says classes, so structures are not affected.
+        foreach (var target in roleType.Targets)
+        {
+            if (!language.ModelLevelClassReferences
+                && target.Value is RestrictedRef.DefinitionRef { Reference.Target: ClassDef { IsStructure: false, Parent: ModelDef } modelLevelClass })
+            {
+                ReportError(role, $"an association can not reference the class '{modelLevelClass.Name}' defined outside a topic in {language.DisplayName}");
+            }
+        }
+
         var sourceTopic = FindTopic(role);
         if (sourceTopic == null)
         {

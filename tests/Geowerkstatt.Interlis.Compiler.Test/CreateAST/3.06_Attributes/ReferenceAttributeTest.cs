@@ -876,6 +876,31 @@ public class ReferenceAttributeTest
             Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
+        const string referenceAttributeInModelLevelStructure = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Target =
+                    END Target;
+                END Topic;
+                STRUCTURE Link =
+                    target : REFERENCE TO Model.Topic.Target;
+                END Link;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Reference attribute in a structure defined outside a topic",
+            referenceAttributeInModelLevelStructure,
+            Description: """
+                RefHB 2.3 2.5.3-6 states "Klassen, die ausserhalb von Themen (also direkt im Modell) definiert sind,
+                dürfen keine Referenzattribute enthalten". Read literally it names classes, not structures, and a class
+                has no reference attributes in 2.3 anyway (2.6.3-1), so the structure 'Link' may hold one. RefHB 2.4
+                does not restrict structures defined directly in the model either (3.5.3-6, 3.6.3-1).
+                """,
+            RefHB: "3.5.3-6",
+            RefHB23: "2.5.3-6",
+            AssertOutput: false));
+
     }
 
     private static string Wrap(string fragment) => $"""

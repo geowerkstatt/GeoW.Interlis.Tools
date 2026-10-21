@@ -879,6 +879,48 @@ public class AssociationTest
             Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
+        const string roleTargetingModelLevelClass = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                CLASS Base (ABSTRACT) =
+                END Base;
+                TOPIC Topic =
+                    CLASS Item EXTENDS Model.Base =
+                    END Item;
+                    CLASS Owner =
+                    END Owner;
+                    ASSOCIATION OwnerBase =
+                        owner -- {0..1} Owner;
+                        base -- {0..*} Model.Base;
+                    END OwnerBase;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Role targeting a class defined outside a topic",
+            roleTargetingModelLevelClass,
+            Description: "RefHB 2.4 lets a role target any class (3.7.1-1), also one defined directly in the model (3.5.3-6).",
+            RefHB: "3.5.3-6",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Role targeting a class defined outside a topic is rejected",
+            roleTargetingModelLevelClass,
+            Description: """
+                For classes defined outside topics (directly in the model) RefHB 2.3 states: "Es ist auch nicht
+                zulässig, Assoziationen zu solchen Klassen zu definieren" (2.5.3-6). RefHB 2.4 3.5.3-6 dropped the
+                sentence. The role onto the topic's own class is fine.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.OwnerBase -> base' at 12:12-12:38: an association can not reference the class 'Base' defined outside a topic in INTERLIS 2.3."],
+            RefHB23: "2.5.3-6",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c 2.3 accepts an association role onto a class defined directly in the model; RefHB 2.3 2.5.3-6
+                forbids associations to such classes, so we reject.
+                """,
+            AssertOutput: false));
+
     }
 
     private static string Wrap(string fragment) => $"""

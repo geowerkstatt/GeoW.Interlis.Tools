@@ -106,6 +106,7 @@ public sealed class InterlisLanguage
         contractsRequired: true,
         precisionChangeInExtensions: true,
         referencesToNoOidClasses: true,
+        modelLevelClassReferences: false,
         oidDomainHierarchy: false,
         keywordsUsableAsNames: KeywordsNewInInterlis24);
 
@@ -130,6 +131,7 @@ public sealed class InterlisLanguage
         contractsRequired: false,
         precisionChangeInExtensions: false,
         referencesToNoOidClasses: false,
+        modelLevelClassReferences: true,
         oidDomainHierarchy: true,
         keywordsUsableAsNames: FrozenSet<int>.Empty);
 
@@ -153,6 +155,7 @@ public sealed class InterlisLanguage
         bool contractsRequired,
         bool precisionChangeInExtensions,
         bool referencesToNoOidClasses,
+        bool modelLevelClassReferences,
         bool oidDomainHierarchy,
         IReadOnlySet<int> keywordsUsableAsNames)
     {
@@ -172,6 +175,7 @@ public sealed class InterlisLanguage
         ContractsRequired = contractsRequired;
         PrecisionChangeInExtensions = precisionChangeInExtensions;
         ReferencesToNoOidClasses = referencesToNoOidClasses;
+        ModelLevelClassReferences = modelLevelClassReferences;
         OidDomainHierarchy = oidDomainHierarchy;
         KeywordsUsableAsNames = keywordsUsableAsNames;
         keywordNamesUsableAsNames = keywordsUsableAsNames
@@ -319,6 +323,16 @@ public sealed class InterlisLanguage
     /// 2.5.3-2 introduces <c>NO OID</c> without that consequence, and no other paragraph of RefHB 2.3 states it.
     /// </summary>
     public bool ReferencesToNoOidClasses { get; }
+
+    /// <summary>
+    /// Whether an association role may target a class defined directly in a model (outside every topic). RefHB 2.3
+    /// forbids it: "Es ist auch nicht zulässig, Assoziationen zu solchen Klassen zu definieren" (RefHB 2.3 2.5.3-6);
+    /// RefHB 2.4 3.5.3-6 dropped the sentence. The paragraph's preceding sentence, "Klassen, die ausserhalb von Themen
+    /// (also direkt im Modell) definiert sind, dürfen keine Referenzattribute enthalten", needs no flag: for classes it
+    /// is subsumed by <see cref="ReferenceAttributesInClasses"/> (RefHB 2.3 2.6.3-1), and it does not apply to
+    /// structures, which may contain reference attributes wherever they are defined.
+    /// </summary>
+    public bool ModelLevelClassReferences { get; }
 
     /// <summary>
     /// The predefined <c>INTERLIS</c> model of this version (Anhang A of its manual); every environment of this version
