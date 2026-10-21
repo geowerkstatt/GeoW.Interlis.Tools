@@ -1079,11 +1079,11 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
                 var cardinalityContext = context.cardinality();
                 if (cardinalityContext == null)
                 {
-                    cardinality = new Cardinality { Min = 0, Max = Cardinality.Unbound, Ordered = isOrdered };
+                    cardinality = new Cardinality { Min = 0, Max = Cardinality.Unbound, Ordered = isOrdered, IsCollection = true };
                 }
                 else
                 {
-                    cardinality = VisitCardinality(cardinalityContext) with { Ordered = isOrdered };
+                    cardinality = VisitCardinality(cardinalityContext) with { Ordered = isOrdered, IsCollection = true };
                 }
             }
         }

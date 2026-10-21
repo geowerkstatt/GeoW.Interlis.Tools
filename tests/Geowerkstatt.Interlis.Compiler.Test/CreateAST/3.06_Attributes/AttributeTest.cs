@@ -709,6 +709,51 @@ public class AttributeTest
             Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
+        const string collectionsOfDomains = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Code = TEXT*10;
+                TOPIC Topic =
+                    STRUCTURE Part =
+                        code : Code;
+                    END Part;
+                    CLASS Product =
+                        codes : BAG OF Code;
+                        history : LIST {1..5} OF Model.Code;
+                        flags : BAG OF BOOLEAN;
+                        parts : BAG OF Part;
+                    END Product;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Bag and list of domain attributes",
+            collectionsOfDomains,
+            Description: "RefHB 2.4 allows any attribute type after BAG OF and LIST OF (3.6.1-11), a domain as well as a structure.",
+            RefHB: "3.6.1-11",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Bag and list of domain attributes are rejected",
+            collectionsOfDomains,
+            Description: """
+                In RefHB 2.3 BAG OF and LIST OF take only a structure: 'OF' RestrictedStructureRef (2.6.1-11). A name
+                after OF can denote a domain or a structure, so the type checker rejects it once it resolves to a
+                domain, with the message the syntax version check gives a written type such as BOOLEAN, which it
+                rejects on its own. The structure 'Part' is fine in both versions.
+                """,
+            ExpectedErrors:
+            [
+                "BAG OF a type other than a structure is not available in INTERLIS 2.3 at 12:20-12:34.",
+                "Type check error in 'Model.Topic.Product -> codes' at 10:27-10:31: BAG OF a type other than a structure is not available in INTERLIS 2.3.",
+                "Type check error in 'Model.Topic.Product -> history' at 11:37-11:47: LIST OF a type other than a structure is not available in INTERLIS 2.3.",
+            ],
+            RefHB23: "2.6.1-11",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
         yield return Rule(new(
             "Domain reference as attribute type",
             "Name : MyDomain;",

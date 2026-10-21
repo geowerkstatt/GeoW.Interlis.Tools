@@ -1383,6 +1383,7 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         // RefHB 3.6.1-13/-15/-17: the merged grammar rule for restricted references permits ANYCLASS,
         // ANYSTRUCTURE and RESTRICTION in every context; enforce which of them each context actually allows.
         CheckRestrictedRefContext(attributeDef);
+        CheckCollectionOfStructures(attributeDef, attributeDef.TypeDef);
 
         // RefHB 3.6.1-1: an attribute whose type is abstract must itself be declared ABSTRACT.
         if (!attributeDef.Properties.Contains(Property.Abstract) && IsIncompleteAttributeType(attributeDef))
@@ -1417,6 +1418,32 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         }
 
         return base.VisitAttributeDef(attributeDef);
+    }
+
+    public override bool VisitParameterDef([NotNull] ParameterDef parameterDef)
+    {
+        if (parameterDef.TypeDef is { } type)
+        {
+            CheckCollectionOfStructures(parameterDef, type);
+        }
+
+        return base.VisitParameterDef(parameterDef);
+    }
+
+    /// <summary>
+    /// <c>BAG OF</c> and <c>LIST OF</c> hold only structures in INTERLIS 2.3 (<c>'OF' RestrictedStructureRef</c>,
+    /// RefHB 2.3 2.6.1-11); RefHB 2.4 allows any attribute type (3.6.1-11). The syntax version check rejects a type or
+    /// reference written after <c>OF</c>; a name looks the same for a domain and a structure until it is resolved, so a
+    /// name that turned out to be a domain (a <see cref="TypeRef"/> whose path is written, unlike the implied path of a
+    /// keyword type such as <c>BOOLEAN</c>) is rejected here, with the message of the syntax version check. A class
+    /// or association named there is reported as an attribute type of its own (<see cref="CheckRestrictedRefContext"/>).
+    /// </summary>
+    private void CheckCollectionOfStructures(IInterlisDefinition element, TypeDef type)
+    {
+        if (!language.BagOfAnyType && type is TypeRef { Cardinality: { IsCollection: true } cardinality, Extends.Path: [{ Range: not null }, ..] })
+        {
+            ReportError(element, type, $"{(cardinality.Ordered ? "LIST" : "BAG")} OF a type other than a structure is not available in {language.DisplayName}");
+        }
     }
 
     private void CheckAttributeNarrowing(AttributeDef attribute, AttributeDef baseAttribute)
