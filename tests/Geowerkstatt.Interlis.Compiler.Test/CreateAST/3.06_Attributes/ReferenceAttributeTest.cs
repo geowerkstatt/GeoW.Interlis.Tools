@@ -602,9 +602,7 @@ public class ReferenceAttributeTest
             Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "Reference attribute to a NO OID class",
-            """
+        const string referenceToNoOidClass = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS N =
@@ -615,7 +613,11 @@ public class ReferenceAttributeTest
                     END S;
                 END Topic;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Reference attribute to a NO OID class",
+            referenceToNoOidClass,
             Description: """
                 NO OID declares the class's object identification unstable, and as a consequence no references —
                 relationships or reference attributes — may be defined onto the class (RefHB 3.5.3-2). Only the
@@ -628,6 +630,18 @@ public class ReferenceAttributeTest
                 ili2c accepts references to classes declared with NO OID; RefHB 3.5.3-2 states such references can
                 not be defined, so we reject.
                 """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Reference attribute to a NO OID class is accepted",
+            referenceToNoOidClass,
+            Description: """
+                RefHB 2.3 2.5.3-2 introduces NO OID ("dass keine Objektidentifikationen gefragt sind") without the
+                consequence RefHB 2.4 3.5.3-2 adds, that no relationships or references may be defined onto such a
+                class; no other paragraph of RefHB 2.3 states it, so the reference attribute is accepted.
+                """,
+            RefHB23: "2.5.3-2",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
 

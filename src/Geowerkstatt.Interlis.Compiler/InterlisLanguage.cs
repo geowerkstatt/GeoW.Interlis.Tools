@@ -105,6 +105,7 @@ public sealed class InterlisLanguage
         referenceAttributesInClasses: false,
         contractsRequired: true,
         precisionChangeInExtensions: true,
+        referencesToNoOidClasses: true,
         oidDomainHierarchy: false,
         keywordsUsableAsNames: KeywordsNewInInterlis24);
 
@@ -128,6 +129,7 @@ public sealed class InterlisLanguage
         referenceAttributesInClasses: true,
         contractsRequired: false,
         precisionChangeInExtensions: false,
+        referencesToNoOidClasses: false,
         oidDomainHierarchy: true,
         keywordsUsableAsNames: FrozenSet<int>.Empty);
 
@@ -150,6 +152,7 @@ public sealed class InterlisLanguage
         bool referenceAttributesInClasses,
         bool contractsRequired,
         bool precisionChangeInExtensions,
+        bool referencesToNoOidClasses,
         bool oidDomainHierarchy,
         IReadOnlySet<int> keywordsUsableAsNames)
     {
@@ -168,6 +171,7 @@ public sealed class InterlisLanguage
         ReferenceAttributesInClasses = referenceAttributesInClasses;
         ContractsRequired = contractsRequired;
         PrecisionChangeInExtensions = precisionChangeInExtensions;
+        ReferencesToNoOidClasses = referencesToNoOidClasses;
         OidDomainHierarchy = oidDomainHierarchy;
         KeywordsUsableAsNames = keywordsUsableAsNames;
         keywordNamesUsableAsNames = keywordsUsableAsNames
@@ -307,6 +311,14 @@ public sealed class InterlisLanguage
     /// the same <c>Genau</c> as "falsch, da Stellenzahl grösser" (3.8.5-5).
     /// </summary>
     public bool PrecisionChangeInExtensions { get; }
+
+    /// <summary>
+    /// Whether a reference attribute or an association role may reference a class declared <c>NO OID</c>. RefHB 2.4
+    /// forbids it: "NO OID bedeutet, dass die Objektidentifikation nicht stabil ist. Als Folge ist es weder möglich, …
+    /// noch Referenzen (Beziehungen, Beziehungsattribute) auf diese Klasse zu definieren" (RefHB 2.4 3.5.3-2). RefHB 2.3
+    /// 2.5.3-2 introduces <c>NO OID</c> without that consequence, and no other paragraph of RefHB 2.3 states it.
+    /// </summary>
+    public bool ReferencesToNoOidClasses { get; }
 
     /// <summary>
     /// The predefined <c>INTERLIS</c> model of this version (Anhang A of its manual); every environment of this version

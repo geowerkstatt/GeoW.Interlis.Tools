@@ -1726,12 +1726,13 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     private void CheckRoleAttribute(AttributeDef role, RoleType roleType)
     {
-        // RefHB 3.5.3-2: a class without stable object identification can not be referenced. Structure targets
-        // are not judged here — a structure can not carry an OID at all and is rejected as a role target on its
-        // own account.
+        // RefHB 3.5.3-2: a class without stable object identification can not be referenced (a rule RefHB 2.3
+        // 2.5.3-2 does not have, see InterlisLanguage.ReferencesToNoOidClasses). Structure targets are not judged
+        // here — a structure can not carry an OID at all and is rejected as a role target on its own account.
         foreach (var target in roleType.Targets)
         {
-            if (target.Value is RestrictedRef.DefinitionRef { Reference.Target: ClassDef { IsStructure: false } noOidTarget }
+            if (!language.ReferencesToNoOidClasses
+                && target.Value is RestrictedRef.DefinitionRef { Reference.Target: ClassDef { IsStructure: false } noOidTarget }
                 && LacksStableOid(noOidTarget))
             {
                 ReportError(role, $"can not reference '{noOidTarget.Name}' because it has no stable object identification (NO OID)");
@@ -1771,8 +1772,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             return;
         }
 
-        // RefHB 3.5.3-2: a class without stable object identification can not be referenced.
-        if (LacksStableOid(targetClass))
+        // RefHB 3.5.3-2: a class without stable object identification can not be referenced (a rule RefHB 2.3
+        // 2.5.3-2 does not have, see InterlisLanguage.ReferencesToNoOidClasses).
+        if (!language.ReferencesToNoOidClasses && LacksStableOid(targetClass))
         {
             ReportError(attribute, $"can not reference '{targetClass.Name}' because it has no stable object identification (NO OID)");
         }
