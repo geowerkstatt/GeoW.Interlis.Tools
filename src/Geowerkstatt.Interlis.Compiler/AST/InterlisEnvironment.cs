@@ -22,9 +22,9 @@ public sealed class InterlisEnvironment : IVisitable, IContainer<ModelDef>
 
     /// <summary>
     /// Merges the models of <paramref name="other"/> into this environment. Each model name is added at most once
-    /// (the first definition wins), so a model imported by several files is included only once and the shared
-    /// <see cref="InternalModel.Interlis"/> is de-duplicated. Both environments must be of the same INTERLIS
-    /// <see cref="Version"/>: models of different versions do not belong together.
+    /// (the first definition wins), so a model imported by several files, and the predefined model, is included only
+    /// once. Both environments must be of the same INTERLIS <see cref="Version"/>: models of different versions do not
+    /// belong together.
     /// </summary>
     /// <param name="other">The environment whose models are merged into this one.</param>
     /// <exception cref="InvalidOperationException"><paramref name="other"/> has a different <see cref="Version"/>.</exception>

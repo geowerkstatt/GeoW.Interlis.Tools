@@ -19,11 +19,14 @@ public class InterlisFileTest
         yield return FullFile(new(
             "INTERLIS 2.3 is supported",
             "INTERLIS 2.3;",
-            Description: "RefHB 2.3 2.3-1 (RefHB 2.4 3.3-1): the header names the language version; 2.3 is understood like 2.4, without a warning.",
+            Description: """
+                RefHB 2.3 2.3-1 (RefHB 2.4 3.3-1): the header names the language version; 2.3 is understood without a
+                warning, and the environment holds the predefined model of RefHB 2.3 Anhang A.
+                """,
             RefHB: "3.3-1",
             RefHB23: "2.3-1",
             Versions: AsWritten,
-            Expected: new InterlisEnvironment { Version = 2.3, Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } } }));
+            Expected: new InterlisEnvironment { Version = 2.3, Content = { { InternalModel.Interlis23.Name, InternalModel.Interlis23 } } }));
 
         yield return FullFile(new(
             "Unsupported version is flagged",

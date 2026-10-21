@@ -135,6 +135,18 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
     private static IEnumerable<PathSegment> ImpliedPath(params string[] names) => names.Select(name => new PathSegment { Name = name });
 
     /// <summary>
+    /// The implied reference a <c>NO OID</c> stands for: <c>INTERLIS.NOOID</c>, resolved to the language's
+    /// <see cref="InterlisLanguage.NoOidDomain"/> right away, because in 2.3 no written name reaches that domain.
+    /// </summary>
+    private Reference<DomainDef> CreateNoOidReference()
+    {
+        var reference = CreateReference<DomainDef>(ImpliedPath(Language.PredefinedModel.Name, Language.NoOidDomain.Name));
+        reference.Path[0].Target = Language.PredefinedModel;
+        reference.SetTarget(Language.NoOidDomain);
+        return reference;
+    }
+
+    /// <summary>
     /// Create a <see cref="ReferenceResolution.Member"/> reference from a <c>metaObjectRef</c>
     /// (<c>[ MetaDataBasketRef '.' ] Metaobject-Name</c>, RefHB 3.10.1). The trailing segment names a declared
     /// meta-object, not a definition, so the scoped resolver leaves the whole path alone.
@@ -265,11 +277,10 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
     {
         double? version = (context.numeric()?.Accept(this) as Tuple<ExactNumber, int>)?.Item1.Double;
 
-        var interlisFile = new InterlisEnvironment
-        {
-            Version = version,
-            Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } },
-        };
+        // The environment holds the predefined model of its version (RefHB 2.3 Anhang A, RefHB 2.4 Anhang A).
+        var interlisFile = new InterlisEnvironment { Version = version };
+        var predefinedModel = interlisFile.Language.PredefinedModel;
+        interlisFile.Content.Add(predefinedModel.Name, predefinedModel);
 
         // RefHB 2.4 3.3-1 / RefHB 2.3 2.3-1: the header states the language version of the file. The compiler knows
         // 2.3 and 2.4 (see InterlisLanguage); any other version, and a missing header, is flagged and the file is
@@ -358,7 +369,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         }
 
         // Add default INTERLIS import
-        modelDef.Imports.TryAdd(InternalModel.Interlis.Name, (false, CreateReference<ModelDef>(ImpliedPath(InternalModel.Interlis.Name), resolution: ReferenceResolution.Environment)));
+        modelDef.Imports.TryAdd(Language.PredefinedModel.Name, (false, CreateReference<ModelDef>(ImpliedPath(Language.PredefinedModel.Name), resolution: ReferenceResolution.Environment)));
 
         var elements = context
             .modelContents()
@@ -478,7 +489,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         }
         else if (context.noOid != null)
         {
-            classDef.OidType = CreateReference<DomainDef>(ImpliedPath("INTERLIS", "NOOID"));
+            classDef.OidType = CreateNoOidReference();
         }
 
         using var scopeFrame = CurrentScope.NewFrame(classDef);
@@ -515,7 +526,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         }
         else if (context.noOid != null)
         {
-            associationDef.OidType = CreateReference<DomainDef>(ImpliedPath("INTERLIS", "NOOID"));
+            associationDef.OidType = CreateNoOidReference();
         }
 
         using var scopeFrame = CurrentScope.NewFrame(associationDef);
@@ -1921,7 +1932,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         if (context.STRAIGHTS() != null || context.ARCS() != null)
         {
             // The keyword is the predefined form's own name, so the written token is the segment.
-            return CreateReference<LineFormTypeDef>([new PathSegment { Name = InternalModel.Interlis.Name }, Segment(context.Start)]);
+            return CreateReference<LineFormTypeDef>([new PathSegment { Name = Language.PredefinedModel.Name }, Segment(context.Start)]);
         }
 
         // A custom form is a (possibly model-qualified) reference to a LINE FORM type (RefHB 3.8.12.3). Its name

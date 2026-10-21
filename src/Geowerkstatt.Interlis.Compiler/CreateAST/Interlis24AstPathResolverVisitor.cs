@@ -60,7 +60,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     {
         // The predefined INTERLIS model is hand-built with its path targets already set; do not traverse
         // (and re-resolve) it — its constraints use Annex A forms a parsed model could not resolve.
-        if (modelDef == InternalModel.Interlis)
+        if (modelDef == language.PredefinedModel)
         {
             return DefaultResult;
         }
@@ -427,7 +427,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// structure's; resolving against the elements directly accepts the same models plus an inspection view that
     /// omits the <c>ALL OF</c> (a leniency, not a stricter divergence).
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> InspectionRoots(IInterlisDefinitionContainer? source) =>
+    private IReadOnlyList<IInterlisDefinitionContainer> InspectionRoots(IInterlisDefinitionContainer? source) =>
         EffectiveFormation(source) is InspectionView sourceInspection
             ? InspectedElements(sourceInspection)
             : source == null ? [] : [source];
@@ -435,18 +435,19 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// <summary>
     /// The structure(s) whose elements an inspection yields: the target structure(s) of a substructure tip, the
     /// predefined <c>SurfaceBoundary</c> for a plain inspection of a surface / area attribute (RefHB 3.15-16),
-    /// the predefined <c>SurfaceEdge</c> for an <c>AREA INSPECTION</c> (RefHB 3.15-17). Empty when nothing
+    /// the predefined <c>SurfaceEdge</c> for an <c>AREA INSPECTION</c> (RefHB 3.15-17), both from the predefined
+    /// model of the file's version. Empty when nothing
     /// definite is known: the tip is unresolved or invalid (already reported at the source view), or a polyline —
     /// its elements are the segment structures of its line forms, which is not a single lookup namespace.
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> InspectedElements(InspectionView inspection)
+    private IReadOnlyList<IInterlisDefinitionContainer> InspectedElements(InspectionView inspection)
     {
         var tip = inspection.Path.Target;
         return (tip?.TypeDef.Underlying(), inspection.IsArea) switch
         {
             (ObjectType substructure, false) => DescendTargets(substructure),
-            (SurfaceType { IsMultiGeometry: false }, false) => [(IInterlisDefinitionContainer)InternalModel.Interlis.Content["SurfaceBoundary"]],
-            (SurfaceType { IsCoverage: true, IsMultiGeometry: false }, true) => [(IInterlisDefinitionContainer)InternalModel.Interlis.Content["SurfaceEdge"]],
+            (SurfaceType { IsMultiGeometry: false }, false) => [(IInterlisDefinitionContainer)language.PredefinedModel.Content["SurfaceBoundary"]],
+            (SurfaceType { IsCoverage: true, IsMultiGeometry: false }, true) => [(IInterlisDefinitionContainer)language.PredefinedModel.Content["SurfaceEdge"]],
             _ => [],
         };
     }
@@ -564,7 +565,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// AGGREGATES the aggregated objects of the aggregation's source (RefHB 3.13-43). Empty where the keyword has no
     /// such context — misuse, which <see cref="CheckKeywordContext"/> reports, or an unresolved source.
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> KeywordContext(KeywordPathSegment keyword, IInterlisDefinitionContainer? root) => (keyword.Keyword, EffectiveFormation(root)) switch
+    private IReadOnlyList<IInterlisDefinitionContainer> KeywordContext(KeywordPathSegment keyword, IInterlisDefinitionContainer? root) => (keyword.Keyword, EffectiveFormation(root)) switch
     {
         (PathKeyword.Parent, InspectionView inspection) => InspectedParents(inspection),
         (PathKeyword.ThisArea or PathKeyword.ThatArea, InspectionView { IsArea: true } inspection) => InspectedParents(inspection),
@@ -577,7 +578,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// the elements of a source that is itself an inspection, see <see cref="InspectionRoots"/>), the substructure
     /// the previous step reaches for a longer one. Empty while a step is unresolved.
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> InspectedParents(InspectionView inspection)
+    private IReadOnlyList<IInterlisDefinitionContainer> InspectedParents(InspectionView inspection)
     {
         var steps = inspection.Path.Path;
         return steps.Count switch
@@ -743,7 +744,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// inspected structure elements (see <see cref="InspectedBy"/>) — a class / structure / association / view into
     /// itself.
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> DescendMember(IInterlisDefinition member) => member switch
+    private IReadOnlyList<IInterlisDefinitionContainer> DescendMember(IInterlisDefinition member) => member switch
     {
         AttributeDef attribute => DescendTargets(attribute.TypeDef),
         BaseView baseView when InspectedBy(baseView) is { } inspection => InspectedElements(inspection),

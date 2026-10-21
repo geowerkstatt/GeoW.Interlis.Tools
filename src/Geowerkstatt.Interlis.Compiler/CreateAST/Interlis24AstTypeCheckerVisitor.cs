@@ -48,7 +48,7 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     public override bool VisitModelDef([NotNull] ModelDef modelDef)
     {
         // The predefined INTERLIS model is trusted; do not type-check (and don't traverse) it.
-        if (modelDef == InternalModel.Interlis)
+        if (modelDef == language.PredefinedModel)
         {
             return DefaultResult;
         }
@@ -582,9 +582,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// excluded: RefHB 3.8.12.3-4 demands an extension, and the abstract predefined structure describes no
     /// concrete curve form. Guarded against extension cycles, which are not diagnosed anywhere yet.
     /// </summary>
-    private static bool ExtendsLineSegment(ClassDef structure)
+    private bool ExtendsLineSegment(ClassDef structure)
     {
-        var lineSegment = InternalModel.Interlis.Content["LineSegment"];
+        var lineSegment = language.PredefinedModel.Content["LineSegment"];
         var visited = new HashSet<ClassDef>();
         for (var current = structure.Extends?.Target; current != null && visited.Add(current); current = current.Extends?.Target)
         {
@@ -1047,9 +1047,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// derived from (RefHB 3.9.2-7); composed units referencing several units are not traversed (matching them
     /// against composed abstract units would need a structural comparison).
     /// </summary>
-    private static bool IsOrExtendsUnit(UnitDef unit, UnitDef baseUnit)
+    private bool IsOrExtendsUnit(UnitDef unit, UnitDef baseUnit)
     {
-        if (baseUnit == InternalModel.Interlis.Content["ANYUNIT"])
+        if (baseUnit == language.PredefinedModel.Content["ANYUNIT"])
         {
             return true;
         }

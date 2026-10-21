@@ -107,7 +107,7 @@ public class InterlisReader
         var interlisFile = ReadRule(textReader, (p, v) => v.VisitInterlis(p.interlis()), sourceUri: sourceUri);
         foreach (var model in interlisFile.Content.Values)
         {
-            if (model != InternalModel.Interlis)
+            if (model != interlisFile.Language.PredefinedModel)
             {
                 model.SourceUri = sourceUri;
             }

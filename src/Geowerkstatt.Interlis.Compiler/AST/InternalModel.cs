@@ -4,26 +4,48 @@ using Geowerkstatt.Interlis.Compiler.AST.Types;
 namespace Geowerkstatt.Interlis.Compiler.AST;
 
 /// <summary>
-/// Internal INTERLIS model (RefHB Annex A). The definitions follow the order of the annex.
+/// The predefined <c>INTERLIS</c> model of each INTERLIS version (RefHB 2.4 Annex A, RefHB 2.3 Anhang A), built from
+/// the version and the flags of <see cref="InterlisLanguage"/>. Each language holds its instance
+/// (<see cref="InterlisLanguage.PredefinedModel"/>).
 /// </summary>
 public static class InternalModel
 {
-    public static readonly ModelDef Interlis = Create();
+    /// <summary>The predefined model of INTERLIS 2.4.</summary>
+    public static ModelDef Interlis => InterlisLanguage.Interlis24.PredefinedModel;
 
-    /// <summary>
-    /// Builds the predefined model. Later definitions refer to earlier ones through the model being built
-    /// (<c>interlis.Content[...]</c>), so every instance is self-contained.
-    /// </summary>
-    private static ModelDef Create()
+    /// <summary>The predefined model of INTERLIS 2.3.</summary>
+    public static ModelDef Interlis23 => InterlisLanguage.Interlis23.PredefinedModel;
+
+    /// <summary>Builds the predefined model of <paramref name="language"/> and the domain behind <c>NO OID</c>.</summary>
+    internal static (ModelDef Model, DomainDef NoOid) Create(InterlisLanguage language)
     {
+        // The differences of the two Anhang A that no check reads are content, not language rules, so they follow
+        // the version; the OID hierarchy and SurfaceEdge.LineAttrs follow the flags the checks read too.
+        var annex24 = language.Version >= 2.4;
+
+        // RefHB 2.3 Anhang A-3 declares the model CONTRACTED; the AST has no CONTRACTED yet.
         var interlis = new ModelDef
         {
             Name = "INTERLIS",
             Type = ModelDef.ModelType.Type,
             Language = "en",
             URI = "http://www.interlis.ch/",
-            Version = "2014-07-09",
+            Version = annex24 ? "2014-07-09" : "2005-06-16",
         };
+
+        // RefHB 2.4 Anhang A-7 declares NOOID; in 2.3 the domain stays out of the model's content
+        // (see InterlisLanguage.NoOidDomain).
+        var noOid = new DomainDef
+        {
+            Name = "NOOID",
+            Parent = interlis,
+            TypeDef = new OidType { Value = new OidType.NoOid() },
+        };
+
+        // The digit count of an XML date/time format part: RefHB 2.4 Anhang A-44 fixes every part, RefHB 2.3
+        // Anhang A-28 only Hours/2.
+        int? Digits(int count) => annex24 ? count : null;
+
         interlis.AddContent([
             () => new UnitDef { Name = "ANYUNIT", Term = "ANYUNIT", Properties = { Property.Abstract } },
             () => new UnitDef { Name = "DIMENSIONLESS", Term = "DIMENSIONLESS", Properties = { Property.Abstract } },
@@ -129,18 +151,14 @@ public static class InternalModel
             },
 
             // Predefined OID value domains (RefHB 3.8.9).
-            () => new DomainDef
-            {
-                Name = "NOOID",
-                TypeDef = new OidType { Value = new OidType.NoOid() },
-            },
+            When(language.OidDomainHierarchy, () => noOid),
             () => new DomainDef
             {
                 Name = "ANYOID",
-                Properties = { Property.Abstract },
+                Properties = { language.OidDomainHierarchy ? [Property.Abstract] : [] },
                 TypeDef = new OidType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["NOOID"] },
+                    Extends = OidDomainExtends(language, interlis, "NOOID"),
                     Value = new OidType.AnyOid(),
                 },
             },
@@ -149,7 +167,7 @@ public static class InternalModel
                 Name = "I32OID",
                 TypeDef = new OidType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["ANYOID"] },
+                    Extends = OidDomainExtends(language, interlis, "ANYOID"),
                     Value = new OidType.ValueRange { Type = new DecimalType { Min = 0, Max = 2147483647, Precision = 0 } },
                 },
             },
@@ -158,7 +176,7 @@ public static class InternalModel
                 Name = "STANDARDOID",
                 TypeDef = new OidType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["ANYOID"] },
+                    Extends = OidDomainExtends(language, interlis, "ANYOID"),
                     Value = new OidType.ValueRange { Type = new TextType { Length = 16 } },
                 },
             },
@@ -167,7 +185,7 @@ public static class InternalModel
                 Name = "UUIDOID",
                 TypeDef = new OidType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["ANYOID"] },
+                    Extends = OidDomainExtends(language, interlis, "ANYOID"),
                     Value = new OidType.ValueRange { Type = new TextType { Length = 36 } },
                 },
             },
@@ -308,7 +326,8 @@ public static class InternalModel
                     new FunctionArgument { Name = "from", Type = new NumericType() },
                 },
             },
-            () => new FunctionDef
+            // RefHB 2.4 Anhang A-11; not in RefHB 2.3 Anhang A-8.
+            When(annex24, () => new FunctionDef
             {
                 Name = "length",
                 ReturnType = new NumericType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -316,8 +335,8 @@ public static class InternalModel
                 {
                     new FunctionArgument { Name = "geom", Type = new PolyLineType() },
                 },
-            },
-            () => new FunctionDef
+            }),
+            When(annex24, () => new FunctionDef
             {
                 Name = "multilength",
                 ReturnType = new NumericType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -325,8 +344,8 @@ public static class InternalModel
                 {
                     new FunctionArgument { Name = "geom", Type = new PolyLineType { IsMultiGeometry = true } },
                 },
-            },
-            () => new FunctionDef
+            }),
+            When(annex24, () => new FunctionDef
             {
                 Name = "surface",
                 ReturnType = new NumericType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -334,8 +353,8 @@ public static class InternalModel
                 {
                     new FunctionArgument { Name = "geom", Type = new SurfaceType() },
                 },
-            },
-            () => new FunctionDef
+            }),
+            When(annex24, () => new FunctionDef
             {
                 Name = "multisurface",
                 ReturnType = new NumericType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -343,7 +362,7 @@ public static class InternalModel
                 {
                     new FunctionArgument { Name = "geom", Type = new SurfaceType { IsMultiGeometry = true } },
                 },
-            },
+            }),
             () => new FunctionDef
             {
                 Name = "areAreas",
@@ -380,7 +399,8 @@ public static class InternalModel
                     },
                 },
             },
-            () => new FunctionDef
+            // RefHB 2.4 Anhang A-13/A-14; not in RefHB 2.3 Anhang A-8.
+            When(annex24, () => new FunctionDef
             {
                 Name = "areAreas2",
                 ReturnType = new BooleanType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -390,8 +410,8 @@ public static class InternalModel
                     new FunctionArgument { Name = "SurfaceBag", Type = new TextType { Cardinality = new Cardinality { Min = 0, Max = 1 } } },
                     new FunctionArgument { Name = "SurfaceAttr", Type = new TextType { Cardinality = new Cardinality { Min = 0, Max = 1 } } },
                 },
-            },
-            () => new FunctionDef
+            }),
+            When(annex24, () => new FunctionDef
             {
                 Name = "areAreas3",
                 ReturnType = new BooleanType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -401,7 +421,7 @@ public static class InternalModel
                     new FunctionArgument { Name = "SurfaceBag", Type = new TextType { Cardinality = new Cardinality { Min = 0, Max = 1 } } },
                     new FunctionArgument { Name = "SurfaceAttr", Type = new TextType { Cardinality = new Cardinality { Min = 0, Max = 1 } } },
                 },
-            },
+            }),
 
             // Meta-object base classes (RefHB 3.10). METAOBJECT is the abstract root of every meta object
             // (reference-system objects and symbols); user symbology/refsystem models extend the classes below.
@@ -772,9 +792,9 @@ public static class InternalModel
                         {
                             new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Hours") } }, Position = 2 },
                             new FormatSeparator { Value = ":" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Minutes") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Minutes") } }, Position = Digits(2) },
                             new FormatSeparator { Value = ":" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Seconds") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Seconds") } }, Position = Digits(2) },
                         },
                     },
                 }
@@ -789,11 +809,11 @@ public static class InternalModel
                     {
                         Components =
                         {
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Year") } }, Position = 4 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Year") } }, Position = Digits(4) },
                             new FormatSeparator { Value = "-" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Month") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Month") } }, Position = Digits(2) },
                             new FormatSeparator { Value = "-" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Day") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Day") } }, Position = Digits(2) },
                         },
                     },
                 }
@@ -813,9 +833,9 @@ public static class InternalModel
                             new FormatSeparator { Value = "T" },
                             new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Hours") } }, Position = 2 },
                             new FormatSeparator { Value = ":" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Minutes") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Minutes") } }, Position = Digits(2) },
                             new FormatSeparator { Value = ":" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Seconds") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Seconds") } }, Position = Digits(2) },
                         },
                     },
                 }
@@ -922,6 +942,8 @@ public static class InternalModel
                             },
                         }
                     },
+                    // RefHB 2.3 Anhang A-33; not in RefHB 2.4 Anhang A-52.
+                    { language.LineAttributes ? [CreateLineAttrs()] : [] },
                 },
             },
             () => new ClassDef
@@ -947,7 +969,7 @@ public static class InternalModel
             () => CreateLineGeometry(interlis),
         ]);
 
-        return interlis;
+        return (interlis, noOid);
     }
 
     /// <summary>
@@ -1128,13 +1150,36 @@ public static class InternalModel
         return lineGeometry;
     }
 
-    private static void AddContent(this IInterlisDefinitionContainer container, IEnumerable<Func<IInterlisDefinition>> elements)
+    /// <summary>
+    /// <c>LineAttrs: ANYSTRUCTURE;</c> of <c>SurfaceEdge</c> (RefHB 2.3 Anhang A-33), built like a parsed
+    /// <c>ANYSTRUCTURE</c> attribute.
+    /// </summary>
+    private static KeyValuePair<string, IInterlisDefinition> CreateLineAttrs() => new("LineAttrs", new AttributeDef
+    {
+        Name = "LineAttrs",
+        TypeDef = new ObjectType
+        {
+            Cardinality = new Cardinality { Min = 0, Max = 1 },
+            Targets = [new RestrictedRef { Value = RestrictedRef.AnyKind.Structure }],
+        },
+    });
+
+    /// <summary>The <c>EXTENDS</c> of a predefined OID domain: <paramref name="baseName"/> in 2.4, none in 2.3.</summary>
+    private static Reference<DomainDef>? OidDomainExtends(InterlisLanguage language, ModelDef interlis, string baseName)
+        => language.OidDomainHierarchy ? new Reference<DomainDef> { Target = (DomainDef)interlis.Content[baseName] } : null;
+
+    /// <summary>A definition only one annex has: built where <paramref name="present"/>, skipped otherwise.</summary>
+    private static Func<IInterlisDefinition?> When(bool present, Func<IInterlisDefinition> element) => () => present ? element() : null;
+
+    private static void AddContent(this IInterlisDefinitionContainer container, IEnumerable<Func<IInterlisDefinition?>> elements)
     {
         foreach (var elementSupplier in elements)
         {
-            var element = elementSupplier();
-            element.Parent = container;
-            container.Content.Add(element.Name, element);
+            if (elementSupplier() is { } element)
+            {
+                element.Parent = container;
+                container.Content.Add(element.Name, element);
+            }
         }
     }
 }

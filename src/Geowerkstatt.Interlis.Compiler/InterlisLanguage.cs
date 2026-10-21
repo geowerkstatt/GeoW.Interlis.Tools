@@ -1,4 +1,5 @@
-﻿using System.Collections.Frozen;
+﻿using Geowerkstatt.Interlis.Compiler.AST;
+using System.Collections.Frozen;
 
 namespace Geowerkstatt.Interlis.Compiler;
 
@@ -10,7 +11,8 @@ namespace Geowerkstatt.Interlis.Compiler;
 /// </summary>
 /// <remarks>
 /// Every version-dependent check in the compiler reads one of these flags (<c>if (!language.ReferenceAttributesInClasses) …</c>)
-/// and never compares version numbers: the only place a version number is interpreted is <see cref="ForVersion"/>.
+/// and never compares version numbers: only <see cref="ForVersion"/> interprets a version number, and the builder of
+/// the <see cref="PredefinedModel"/>, whose remaining differences are content of Anhang A rather than rules.
 /// A flag therefore exists only for a difference between the two versions, never for something both allow or both
 /// forbid. The two instances are the only ones: an unknown or missing version keeps the 2.4 semantics
 /// (<see cref="ForVersion"/>), which the reader reports separately.
@@ -102,6 +104,7 @@ public sealed class InterlisLanguage
         lineAttributes: true,
         referenceAttributesInClasses: false,
         contractsRequired: true,
+        oidDomainHierarchy: false,
         keywordsUsableAsNames: KeywordsNewInInterlis24);
 
     /// <summary>
@@ -123,6 +126,7 @@ public sealed class InterlisLanguage
         lineAttributes: false,
         referenceAttributesInClasses: true,
         contractsRequired: false,
+        oidDomainHierarchy: true,
         keywordsUsableAsNames: FrozenSet<int>.Empty);
 
     /// <summary>All supported language versions, oldest first.</summary>
@@ -143,6 +147,7 @@ public sealed class InterlisLanguage
         bool lineAttributes,
         bool referenceAttributesInClasses,
         bool contractsRequired,
+        bool oidDomainHierarchy,
         IReadOnlySet<int> keywordsUsableAsNames)
     {
         Version = version;
@@ -159,10 +164,14 @@ public sealed class InterlisLanguage
         LineAttributes = lineAttributes;
         ReferenceAttributesInClasses = referenceAttributesInClasses;
         ContractsRequired = contractsRequired;
+        OidDomainHierarchy = oidDomainHierarchy;
         KeywordsUsableAsNames = keywordsUsableAsNames;
         keywordNamesUsableAsNames = keywordsUsableAsNames
             .Select(tokenType => Interlis24Lexer.DefaultVocabulary.GetLiteralName(tokenType).Trim('\''))
             .ToFrozenSet(StringComparer.Ordinal);
+
+        // Built last: the builder reads the flags above.
+        (PredefinedModel, NoOidDomain) = InternalModel.Create(this);
     }
 
     /// <summary>The <see cref="KeywordsUsableAsNames"/> as written, for checks that see names rather than tokens.</summary>
@@ -281,6 +290,26 @@ public sealed class InterlisLanguage
     /// <c>CONTRACTED</c> has no function anymore (RefHB 2.4 3.5.1-12).
     /// </summary>
     public bool ContractsRequired { get; }
+
+    /// <summary>
+    /// The predefined <c>INTERLIS</c> model of this version (Anhang A of its manual); every environment of this version
+    /// holds this instance.
+    /// </summary>
+    public ModelDef PredefinedModel { get; }
+
+    /// <summary>
+    /// The domain an unwritten <c>NO OID</c> stands for, <c>INTERLIS.NOOID</c>, so a <c>NO OID</c> has the same AST in
+    /// both versions. Only RefHB 2.4 declares <c>NOOID</c> (Anhang A-7); in 2.3 the domain is not in the model's
+    /// content, so a written <c>INTERLIS.NOOID</c> does not resolve.
+    /// </summary>
+    public DomainDef NoOidDomain { get; }
+
+    /// <summary>
+    /// Whether the predefined OID domains form the hierarchy <c>NOOID</c> ← <c>ANYOID</c> (abstract) ←
+    /// <c>I32OID</c>, <c>STANDARDOID</c>, <c>UUIDOID</c> (RefHB 2.4 Anhang A-7/A-8). RefHB 2.3 Anhang A-7 has no
+    /// <c>NOOID</c>, a concrete <c>ANYOID</c>, and the other three extend nothing.
+    /// </summary>
+    public bool OidDomainHierarchy { get; }
 
     /// <summary>
     /// The lexer token types the lexer (which knows the reserved words of INTERLIS 2.4) tokenizes as keywords, but
