@@ -549,11 +549,14 @@ public class ConstraintTest
                 lead through a collection attribute or a role reaching several links (ili2c agrees: "unexpected
                 cardinality of attribute ..."; real-world case: AdministrativeUnits_V2.CountryNamesTranslation declares
                 UNIQUE Entries->Code over a LIST). The (LOCAL) form exists for exactly that — its structure path is
-                exempt (see 'Local uniqueness over defined structure members is accepted').
+                exempt (see 'Local uniqueness over defined structure members is accepted'). RefHB 2.4 states it in
+                3.12-15 ("Strukturattribute sind als Attribut einer Eindeutigkeitsbedingung nicht zulässig"); RefHB 2.3
+                has no such sentence, but provides uniqueness over the attributes of BAG OF and LIST OF substructures
+                only as LOCAL uniqueness (2.12-12), so the global form can not reach into them either.
                 """,
             ExpectedErrors: ["The attribute 'Model.Topic.ClassName -> sub' at 9:19-9:27 can not be used in a UNIQUE constraint because its maximum cardinality is above 1"],
             RefHB: "3.12-15",
-            RefHB23: "2.12-15",
+            RefHB23: "2.12-12",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -580,10 +583,12 @@ public class ConstraintTest
                 The role cases declare the UNIQUE in a CONSTRAINTS OF block after the association: ili2c binds a
                 class's association accesses when the ASSOCIATION is parsed, so a class-inline UNIQUE over a role of a
                 later association fails in ili2c with "not applicable" before its cardinality rule is even evaluated.
+                A role that reaches several links denotes "die Menge der über die Rolle verbundenen Zielobjekte"
+                (RefHB 2.3 2.13-60, RefHB 3.13-51), no single value a uniqueness constraint could compare.
                 """,
             ExpectedErrors: ["The role 'Model.Topic.Ownership -> OwnerRole' at 14:19-14:36 can not be used in a UNIQUE constraint because its maximum cardinality is above 1"],
             RefHB: "3.12-15",
-            RefHB23: "2.12-15",
+            RefHB23: "2.13-60",
             AssertOutput: false));
 
         yield return FullFile(new(
