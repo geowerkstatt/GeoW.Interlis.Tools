@@ -222,7 +222,8 @@ public sealed class InterlisLanguage
     /// <summary>
     /// Whether <c>BAG OF</c> and <c>LIST OF</c> accept any attribute type (RefHB 2.4 3.6.1-11, AttrTypeDef:
     /// <c>'OF' AttrType</c>). RefHB 2.3 allows only a structure: <c>'OF' RestrictedStructureRef</c>
-    /// (RefHB 2.3 2.6.1-11). Checked by the type checker, because a domain and a structure look alike in the parse tree.
+    /// (RefHB 2.3 2.6.1-11). The syntax version check rejects a written type or reference after <c>OF</c>; a name, which
+    /// may denote a domain or a structure, is left to the type checker, because both look alike in the parse tree.
     /// </summary>
     public bool BagOfAnyType { get; }
 

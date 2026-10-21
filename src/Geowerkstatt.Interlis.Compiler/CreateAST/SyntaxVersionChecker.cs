@@ -20,11 +20,11 @@ namespace Geowerkstatt.Interlis.Compiler.CreateAST;
 /// </para>
 /// <para>
 /// The diagnostics of a tree are reported in source order, once the whole tree is visited. A diagnostic covers the
-/// written tokens its construct names, never the whole definition around them: a clause the
-/// other version lacks from its first keyword to its end (<c>LINE ATTRIBUTES Name</c>, <c>CONSTRAINTS name: …</c> of a
-/// domain, <c>UNIQUE (BASKET)</c>, a constraint's <c>Name :</c>), a keyword (<c>DATE</c>) or operator (<c>+</c>) on its
-/// own, and a form the other version restricts as a whole (<c>WITHOUT OVERLAPS</c> without its tolerance,
-/// <c>BAG OF</c> with its type, the expression after <c>:=</c>, a function name with its empty parentheses).
+/// written tokens its construct names, never the whole definition around them: a clause the other version lacks from
+/// its first keyword to its end (<c>LINE ATTRIBUTES Name</c>, <c>CONSTRAINTS name: …</c> of a domain,
+/// <c>UNIQUE (BASKET)</c>, a constraint's <c>Name :</c>), a keyword (<c>DATE</c>) or operator (<c>+</c>) on its own, and
+/// a form the other version restricts as a whole (<c>WITHOUT OVERLAPS</c> without its tolerance, <c>BAG OF</c> with its
+/// type, the expression after <c>:=</c>, a function name with its empty parentheses).
 /// </para>
 /// <para>
 /// The 14 keywords new in INTERLIS 2.4 (<c>MULTISURFACE</c>, <c>CONTEXT</c>, …) never reach this check in a 2.3 file:
