@@ -76,4 +76,16 @@ public class InterlisLanguageTest
             await Assert.That(InterlisLanguage.KeywordsNewInInterlis24).DoesNotContain(Interlis24Lexer.DATE);
         }
     }
+
+    [Test]
+    public async Task IsKeywordUsableAsNameMatchesTheSpelling()
+    {
+        using (Assert.Multiple())
+        {
+            await Assert.That(InterlisLanguage.Interlis23.IsKeywordUsableAsName("MULTISURFACE")).IsTrue();
+            await Assert.That(InterlisLanguage.Interlis23.IsKeywordUsableAsName("Multisurface")).IsFalse();
+            await Assert.That(InterlisLanguage.Interlis23.IsKeywordUsableAsName("DATE")).IsFalse();
+            await Assert.That(InterlisLanguage.Interlis24.IsKeywordUsableAsName("MULTISURFACE")).IsFalse();
+        }
+    }
 }

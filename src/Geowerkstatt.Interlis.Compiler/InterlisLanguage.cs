@@ -160,7 +160,13 @@ public sealed class InterlisLanguage
         ReferenceAttributesInClasses = referenceAttributesInClasses;
         ContractsRequired = contractsRequired;
         KeywordsUsableAsNames = keywordsUsableAsNames;
+        keywordNamesUsableAsNames = keywordsUsableAsNames
+            .Select(tokenType => Interlis24Lexer.DefaultVocabulary.GetLiteralName(tokenType).Trim('\''))
+            .ToFrozenSet(StringComparer.Ordinal);
     }
+
+    /// <summary>The <see cref="KeywordsUsableAsNames"/> as written, for checks that see names rather than tokens.</summary>
+    private readonly FrozenSet<string> keywordNamesUsableAsNames;
 
     /// <summary>
     /// The language of the version number written in the <c>INTERLIS x.y;</c> header (<see cref="AST.InterlisEnvironment.Version"/>):
@@ -282,6 +288,14 @@ public sealed class InterlisLanguage
     /// <see cref="KeywordsNewInInterlis24"/> (RefHB 2.3 2.2.7-3 lacks them), in 2.4 none.
     /// </summary>
     public IReadOnlySet<int> KeywordsUsableAsNames { get; }
+
+    /// <summary>
+    /// Whether <paramref name="name"/> is spelled like one of the <see cref="KeywordsUsableAsNames"/>: a keyword of
+    /// INTERLIS 2.4 that this version does not reserve. A check that works on names rather than tokens, such as the
+    /// reference resolver, uses it to tell a 2.4 construct written in a 2.3 file (<c>Geom: MULTISURFACE …</c>, where
+    /// the reader turned the keyword into a name) from a plain unknown name.
+    /// </summary>
+    public bool IsKeywordUsableAsName(string name) => keywordNamesUsableAsNames.Contains(name);
 
     public override string ToString() => DisplayName;
 }

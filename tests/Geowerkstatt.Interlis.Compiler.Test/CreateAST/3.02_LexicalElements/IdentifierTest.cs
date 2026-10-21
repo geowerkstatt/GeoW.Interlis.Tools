@@ -222,6 +222,65 @@ public class IdentifierTest
             Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
+        yield return FullFile(new(
+            "INTERLIS 2.4 line type in an INTERLIS 2.3 model",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Coord = COORD 0.000 .. 100.000, 0.000 .. 100.000;
+                TOPIC Topic =
+                    CLASS Shape =
+                        Geom : MULTISURFACE WITH (STRAIGHTS) VERTEX Coord WITHOUT OVERLAPS > 0.001;
+                    END Shape;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                MULTISURFACE is a name in INTERLIS 2.3 (RefHB 2.3 Tabelle 1, 2.2.7-3, lacks it), so the INTERLIS 2.4 line
+                type reads as a reference to an unknown domain followed by a syntax error, not as a construct of the
+                wrong version. The unresolved reference therefore says that the word is an INTERLIS 2.4 keyword.
+                """,
+            ExpectedErrors: [
+                "Compile error at 7:32-7:36 mismatched input 'WITH' expecting {';', ':='}.",
+                "Compile error at 7:62-7:69 mismatched input 'WITHOUT' expecting {':', '('}.",
+                "Could not resolve 'reference 'MULTISURFACE' from Model.Topic.Shape' at 7:19-7:31; 'MULTISURFACE' is a keyword in INTERLIS 2.4, which INTERLIS 2.3 does not have",
+            ],
+            ExpectedInfo: ["'MULTISURFACE' at 7:19-7:31 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB23: "2.2.7-3",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Unknown member of a container named like an INTERLIS 2.4 keyword",
+            """
+            MODEL CONTEXT AT "http://example.com" VERSION "1.0.0" =
+                TOPIC GENERIC =
+                    DOMAIN
+                        D = TEXT*10;
+                    CLASS C =
+                        A : CONTEXT.GENERIC.Dx;
+                    END C;
+                END GENERIC;
+            END CONTEXT.
+            """,
+            Description: """
+                CONTEXT and GENERIC are names in INTERLIS 2.3 (RefHB 2.3 Tabelle 1, 2.2.7-3, lacks them) and here name a
+                declared model and topic, so they resolve; the name that is missing is Dx. The unresolved reference
+                therefore keeps the plain message and does not blame the keyword-spelled segments.
+                """,
+            ExpectedErrors: ["Could not resolve 'reference 'CONTEXT.GENERIC.Dx' from CONTEXT.GENERIC.C' at 7:16-7:34"],
+            ExpectedInfo: [
+                "'CONTEXT' at 2:6-2:13 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'GENERIC' at 3:10-3:17 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'CONTEXT' at 7:16-7:23 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'GENERIC' at 7:24-7:31 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'GENERIC' at 9:8-9:15 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'CONTEXT' at 10:4-10:11 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+            ],
+            RefHB23: "2.2.7-3",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
         yield return Rule(new(
             "DATE rejected as a name in INTERLIS 2.3",
             """

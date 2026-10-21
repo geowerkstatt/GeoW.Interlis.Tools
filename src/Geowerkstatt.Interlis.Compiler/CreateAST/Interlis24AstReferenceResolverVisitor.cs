@@ -78,7 +78,7 @@ public class Interlis24AstReferenceResolverVisitor(ILoggerFactory loggerFactory)
             switch (candidates.Count)
             {
                 case 0:
-                    logger.LogError("Could not resolve '{Reference}' at {Range}", reference, reference.GetRange());
+                    ReportUnresolved(reference);
                     failed.Add(reference);
                     return false;
 
@@ -102,6 +102,28 @@ public class Interlis24AstReferenceResolverVisitor(ILoggerFactory loggerFactory)
         finally
         {
             resolving.Remove(reference);
+        }
+    }
+
+    /// <summary>
+    /// Logs a reference no candidate matched. In an INTERLIS 2.3 file the 14 keywords new in INTERLIS 2.4 are names
+    /// (RefHB 2.3 Tabelle 1, 2.2.7-3, lacks them; the reader turns their tokens into identifiers, see
+    /// <see cref="InterlisReader.RunLexer"/>), so a 2.4 construct such as <c>Geom: MULTISURFACE …</c>
+    /// arrives here as a reference to an unknown name instead of failing a version check. The message then names the
+    /// version the word belongs to, so the author sees the actual mistake. The hint is limited to a single-name
+    /// reference: only there is the keyword-spelled name certainly the one that failed; in a qualified path such as
+    /// <c>CONTEXT.Topic.Dx</c> a keyword-spelled segment may well be a declared model or topic.
+    /// </summary>
+    private void ReportUnresolved(IReference reference)
+    {
+        var keyword = reference.Path is [var single] && language.IsKeywordUsableAsName(single.Name) ? single.Name : null;
+        if (keyword is null)
+        {
+            logger.LogError("Could not resolve '{Reference}' at {Range}", reference, reference.GetRange());
+        }
+        else
+        {
+            logger.LogError("Could not resolve '{Reference}' at {Range}; '{Keyword}' is a keyword in INTERLIS 2.4, which {Language} does not have", reference, reference.GetRange(), keyword, language.DisplayName);
         }
     }
 
