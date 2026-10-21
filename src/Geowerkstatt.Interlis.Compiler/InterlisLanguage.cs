@@ -351,6 +351,14 @@ public sealed class InterlisLanguage
     /// Whether the predefined OID domains form the hierarchy <c>NOOID</c> ← <c>ANYOID</c> (abstract) ←
     /// <c>I32OID</c>, <c>STANDARDOID</c>, <c>UUIDOID</c> (RefHB 2.4 Anhang A-7/A-8). RefHB 2.3 Anhang A-7 has no
     /// <c>NOOID</c>, a concrete <c>ANYOID</c>, and the other three extend nothing.
+    /// <para>
+    /// In 2.4 the hierarchy is also the only way OID definitions may be refined: an OID domain extends only along
+    /// <c>NOOID</c> → <c>ANYOID</c> → a concrete definition (RefHB 2.4 3.8.9-13), and a class replaces an inherited
+    /// <c>NO OID</c> by <c>ANY</c> and an inherited <c>ANY</c> by a concrete definition (RefHB 2.4 3.5.3-2). RefHB 2.3
+    /// has neither the domain rule nor the <c>NO OID</c> step: an OID domain extends like any other domain (2.8-5),
+    /// and a class may only replace an inherited <c>ANY</c> by a concrete definition (RefHB 2.3 2.5.3-2), so an
+    /// inherited <c>NO OID</c> stays.
+    /// </para>
     /// </summary>
     public bool OidDomainHierarchy { get; }
 

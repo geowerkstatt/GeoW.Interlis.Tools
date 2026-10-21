@@ -722,16 +722,18 @@ public class DomainTest
             RefHB23: "2.8.1-3",
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "OID definitions extended outside the predefined ladder",
-            """
+        const string oidDomainExtensions = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Oid8 = OID TEXT*8;
                     Oid6 EXTENDS Oid8 = OID TEXT*6;
                     StillAny EXTENDS INTERLIS.ANYOID = OID ANY;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "OID definitions extended outside the predefined ladder",
+            oidDomainExtensions,
             Description: """
                 RefHB 3.8.9-13: an OID definition can not be extended, except that NOOID may be extended by ANYOID
                 and an OID ANY definition by a concrete one (not OID ANY). A concrete OID definition is final —
@@ -748,6 +750,71 @@ public class DomainTest
                 ili2c accepts any OID domain extension (concrete over concrete, OID ANY over ANYOID); RefHB
                 3.8.9-13 only allows the NOOID -> ANYOID -> concrete ladder, so we reject.
                 """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "OID definitions extended like other domains",
+            oidDomainExtensions,
+            Description: """
+                RefHB 2.3 has no counterpart of RefHB 2.4 3.8.9-13: its OID domains form no hierarchy (Anhang A-7) and
+                extend like any other domain, by restricting the base (2.8-5). OID TEXT*6 restricts OID TEXT*8, and
+                OID ANY repeats the base.
+                """,
+            RefHB23: "2.8-5",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "OID definitions widened in an extension are rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Oid8 = OID TEXT*8;
+                    Oid10 EXTENDS Oid8 = OID TEXT*10;
+                    Num = OID 0 .. 100;
+                    NumWide EXTENDS Num = OID 0 .. 100000;
+            END Model.
+            """,
+            Description: """
+                An OID domain extends like any other domain in RefHB 2.3, so the extension must restrict its base
+                (2.8-5): the value range (OID TEXT or a numeric range, 2.8.9-3) is checked like a text or numeric
+                domain and must not grow.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Oid10' at 5:8-5:41: the text length must not exceed the inherited length.",
+                "Type check error in 'Model.NumWide' at 7:8-7:46: the value range must not be wider than the inherited range.",
+            ],
+            RefHB23: "2.8-5",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c 2.3 accepts a longer OID TEXT and a wider numeric OID range in an extension; RefHB 2.3 2.8-5 allows
+                only restricting extensions, so we reject.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "OID definitions changing their kind in an extension are rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Oid8 = OID TEXT*8;
+                    OidNum EXTENDS Oid8 = OID 0 .. 100;
+                    OidAny EXTENDS Oid8 = OID ANY;
+            END Model.
+            """,
+            Description: """
+                An extension must restrict its base (RefHB 2.3 2.8-5): a numeric value range is no restriction of an
+                OID TEXT, and OID ANY, which leaves the value range open again, can not extend a concrete OID
+                definition. ili2c rejects both too.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.OidNum' at 5:8-5:43: the domain must be of the same kind as its base 'Oid8'.",
+                "Type check error in 'Model.OidAny' at 6:8-6:38: an OID ANY definition can not extend a concrete OID definition.",
+            ],
+            RefHB23: "2.8-5",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
 

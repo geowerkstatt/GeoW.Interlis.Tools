@@ -185,9 +185,7 @@ public class ClassTest
             Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "Extend No OID with ANYOID",
-            """
+        const string noOidExtendedWithAnyOid = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic (ABSTRACT) =
                     CLASS BaseClass =
@@ -198,10 +196,27 @@ public class ClassTest
                     END SubClass;
                 END Topic;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Extend No OID with ANYOID",
+            noOidExtendedWithAnyOid,
             ExpectedErrors: [],
             RefHB: "3.5.3-2",
             Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extend No OID with ANYOID is rejected",
+            noOidExtendedWithAnyOid,
+            Description: """
+                RefHB 2.3 2.5.3-2 allows only one replacement of an inherited OID definition, "dass ein geerbtes ANY durch
+                eine konkrete Definition ersetzt wird"; the step from NO OID to ANY is new in RefHB 2.4 3.5.3-2.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.SubClass' at 7:8-9:21: the inherited NO OID can not be replaced by 'ANYOID' in INTERLIS 2.3."],
+            RefHB23: "2.5.3-2",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c does not check OID redefinitions; RefHB 2.3 2.5.3-2 allows replacing only an inherited ANY, so we reject the replacement of NO OID.",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -951,9 +966,7 @@ public class ClassTest
             AssertOutput: false));
 
 
-        yield return FullFile(new(
-            "OID definitions concretized along the predefined ladder",
-            """
+        const string oidLadder = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A =
@@ -970,7 +983,11 @@ public class ClassTest
                     END D;
                 END Topic;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "OID definitions concretized along the predefined ladder",
+            oidLadder,
             Description: """
                 RefHB 3.5.3-2: an inherited NO OID may be replaced by ANYOID and an inherited ANYOID by a concrete
                 definition — the ladder is the predefined domain hierarchy NOOID <- ANYOID <- STANDARDOID
@@ -978,6 +995,19 @@ public class ClassTest
                 """,
             RefHB: "3.5.3-2",
             Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "OID definitions concretized from NO OID are rejected",
+            oidLadder,
+            Description: """
+                In RefHB 2.3 an inherited NO OID stays (2.5.3-2 allows replacing only an inherited ANY), so 'B' may not
+                assign ANYOID; replacing the ANYOID of 'B' by STANDARDOID and repeating it are fine.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.B' at 7:8-9:14: the inherited NO OID can not be replaced by 'ANYOID' in INTERLIS 2.3."],
+            RefHB23: "2.5.3-2",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c does not check OID redefinitions; RefHB 2.3 2.5.3-2 allows replacing only an inherited ANY, so we reject the replacement of NO OID.",
             AssertOutput: false));
 
         yield return FullFile(new(

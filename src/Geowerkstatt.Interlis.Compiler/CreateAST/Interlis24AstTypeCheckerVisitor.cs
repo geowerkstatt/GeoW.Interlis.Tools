@@ -959,6 +959,16 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             return;
         }
 
+        CheckTypeRestriction(domainDef, type, baseType, baseDomain);
+    }
+
+    /// <summary>
+    /// Checks that the domain's own <paramref name="type"/> restricts the effective <paramref name="baseType"/> of
+    /// <paramref name="baseDomain"/> (see <see cref="CheckDomainExtension"/>). In INTERLIS 2.3 also applied to the
+    /// value ranges of two concrete OID definitions.
+    /// </summary>
+    private void CheckTypeRestriction(DomainDef domainDef, TypeDef type, TypeDef baseType, DomainDef baseDomain)
+    {
         // A bound-less NUMERIC (a plain NumericType, no notation subtype) declares neither bounds nor notation,
         // so it does not clash with either notation as a kind (a base is concretized in either notation; an
         // extension REMOVING the bounds is rejected below with the more precise message); every other extension
@@ -1032,13 +1042,30 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             // definition is therefore final: narrowing an identity value range would invalidate identities
             // existing objects already carry. ili2c does not enforce the rule. A parse-broken value (null) is
             // left unchecked.
-            if (baseOidType.Value is OidType.ValueRange)
+            if (language.OidDomainHierarchy)
             {
-                ReportError(domainDef, "a concrete OID definition can not be extended");
+                if (baseOidType.Value is OidType.ValueRange)
+                {
+                    ReportError(domainDef, "a concrete OID definition can not be extended");
+                }
+                else if (baseOidType.Value is OidType.AnyOid && oidType.Value is OidType.AnyOid)
+                {
+                    ReportError(domainDef, "an OID ANY definition can only be extended by a concrete OID definition (not OID ANY)");
+                }
             }
-            else if (baseOidType.Value is OidType.AnyOid && oidType.Value is OidType.AnyOid)
+
+            // RefHB 2.3 has no counterpart of RefHB 3.8.9-13 (see InterlisLanguage.OidDomainHierarchy): an OID domain
+            // extends like any other domain there, by restricting its base (RefHB 2.3 2.8-5). A concrete value range
+            // (OID TEXT or a numeric one, RefHB 2.3 2.8.9-3) is checked like a domain of that type: same kind, no
+            // longer text, no wider range. OID ANY leaves the value range open, so it restricts nothing concrete,
+            // while it may repeat an OID ANY base or be concretized by any value range.
+            else if (oidType.Value is OidType.ValueRange range && baseOidType.Value is OidType.ValueRange baseRange)
             {
-                ReportError(domainDef, "an OID ANY definition can only be extended by a concrete OID definition (not OID ANY)");
+                CheckTypeRestriction(domainDef, range.Type, baseRange.Type, baseDomain);
+            }
+            else if (oidType.Value is OidType.AnyOid && baseOidType.Value is OidType.ValueRange)
+            {
+                ReportError(domainDef, "an OID ANY definition can not extend a concrete OID definition");
             }
         }
     }
@@ -1299,7 +1326,8 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// NO OID durch ANY, und ein geerbtes ANY durch eine konkrete Definition" — never backwards. The ladder is
     /// judged on the states (the <see cref="OidType.Target"/> of the effective types), not on the domains'
     /// extension chains: any "konkrete Definition" may replace an inherited ANY, whether or not its domain
-    /// extends the inherited one (domain extensions are policed separately by the RefHB 3.8.9-13 rule).
+    /// extends the inherited one (domain extensions are policed separately, by the RefHB 3.8.9-13 rule in INTERLIS
+    /// 2.4 and as restrictions in INTERLIS 2.3, RefHB 2.3 2.8-5).
     /// Repeating a definition, or replacing one with a definition in the same state, is no replacement. An
     /// unresolved or non-OID side is left unchecked (the kind check reports the latter); ili2c does not enforce
     /// the rule at all.
@@ -1315,8 +1343,11 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// <summary>
     /// Reports a replacement that leaves the RefHB 3.5.3-2 state ladder (see <see cref="CheckOidRedefinition{T}"/>):
     /// a concrete inherited definition is final — RefHB 3.8.9-13 makes it inextensible, so no compliant
-    /// replacement exists — and an inherited open definition can not fall back to <c>NO OID</c> ("Ein geerbtes
-    /// ANY kann jedoch nicht durch NO OID ersetzt werden").
+    /// replacement exists; in INTERLIS 2.3, where OID domains extend like other domains, the class rule says so
+    /// itself: "Es ist nicht möglich, eine bereits gemachte OID-Definition zu erweitern, ausser dass ein geerbtes ANY
+    /// durch eine konkrete Definition ersetzt wird" (RefHB 2.3 2.5.3-2) — and an inherited open definition can not
+    /// fall back to <c>NO OID</c> ("Ein geerbtes ANY kann jedoch nicht durch NO OID ersetzt werden", in both
+    /// manuals). In INTERLIS 2.3 an inherited <c>NO OID</c> can not be replaced either (RefHB 2.3 2.5.3-2).
     /// </summary>
     private void ReportOidRedefinition(IInterlisDefinition element, string kind, DomainDef newDomain, DomainDef inherited)
     {
@@ -1328,6 +1359,12 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
             case OidType { Value: OidType.AnyOid } when EffectiveTypeOf(newDomain) is OidType { Value: OidType.NoOid }:
                 ReportError(element, $"the inherited {kind} definition '{inherited.Name}' can not be replaced by NO OID");
+                break;
+
+            // RefHB 2.3 2.5.3-2 allows only "dass ein geerbtes ANY durch eine konkrete Definition ersetzt wird"; the
+            // step from NO OID to ANY is RefHB 2.4 3.5.3-2 only (see InterlisLanguage.OidDomainHierarchy).
+            case OidType { Value: OidType.NoOid } when !language.OidDomainHierarchy && EffectiveTypeOf(newDomain) is not OidType { Value: OidType.NoOid }:
+                ReportError(element, $"the inherited NO OID can not be replaced by '{newDomain.Name}' in {language.DisplayName}");
                 break;
         }
     }
