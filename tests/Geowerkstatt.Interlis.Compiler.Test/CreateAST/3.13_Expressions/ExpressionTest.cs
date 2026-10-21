@@ -102,11 +102,39 @@ public class ExpressionTest
             Expected: new ArithmeticExpression { Operator = ArithmeticExpression.ArithmeticOperator.Subtraction, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
 
         yield return Rule(new(
+            "Numeric: Addition and subtraction are rejected",
+            "1 + 2 - 3",
+            Description: "RefHB 2.3 combines terms with OR only (Term, 2.13-4); RefHB 2.4 added '+' and '-' (Term0, 3.13-4). Each operator is reported.",
+            ExpectedErrors:
+            [
+                "The operator '+' is not available in INTERLIS 2.3 at 1:2-1:3.",
+                "The operator '-' is not available in INTERLIS 2.3 at 1:6-1:7.",
+            ],
+            RefHB: "3.13-4",
+            RefHB23: "2.13-4",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
             "Numeric: Multiplication",
             "1 * 2",
             RefHB: "3.13-1",
             Versions: [InterlisLanguage.Interlis24],
             Expected: new ArithmeticExpression { Operator = ArithmeticExpression.ArithmeticOperator.Multiplication, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } }));
+
+        yield return Rule(new(
+            "Numeric: Multiplication and division are rejected",
+            "1 * 2 / 3",
+            Description: "RefHB 2.3 combines terms with AND only (Term1, 2.13-5); RefHB 2.4 added '*' and '/' (Term1, 3.13-5). Each operator is reported.",
+            ExpectedErrors:
+            [
+                "The operator '*' is not available in INTERLIS 2.3 at 1:2-1:3.",
+                "The operator '/' is not available in INTERLIS 2.3 at 1:6-1:7.",
+            ],
+            RefHB: "3.13-5",
+            RefHB23: "2.13-5",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
 
         yield return Rule(new(
             "Numeric: Division",
@@ -193,6 +221,21 @@ public class ExpressionTest
             "(1 == 2) => (3 == 4)",
             RefHB: "3.13-1",
             Versions: [InterlisLanguage.Interlis24],
+            Expected: new LogicalExpression
+            {
+                Operator = LogicalExpression.LogicalOperator.Implication,
+                FirstOperand = new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Equal, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 2 } },
+                SecondOperand = new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Equal, FirstOperand = new NumericConstant { Value = 3 }, SecondOperand = new NumericConstant { Value = 4 } },
+            }));
+
+        yield return Rule(new(
+            "Boolean: Implication is rejected",
+            "(1 == 2) => (3 == 4)",
+            Description: "In RefHB 2.3 an expression is a single Term (2.13-3); RefHB 2.4 added the implication 'Term0 => Term0' (3.13-3). The AST is still built.",
+            ExpectedErrors: ["The operator '=>' is not available in INTERLIS 2.3 at 1:9-1:11."],
+            RefHB: "3.13-3",
+            RefHB23: "2.13-3",
+            Versions: [InterlisLanguage.Interlis23],
             Expected: new LogicalExpression
             {
                 Operator = LogicalExpression.LogicalOperator.Implication,
@@ -417,6 +460,19 @@ public class ExpressionTest
             "now()",
             RefHB: "3.13-31",
             Versions: [InterlisLanguage.Interlis24],
+            Expected: new FunctionCall
+            {
+                FunctionDef = new Reference<FunctionDef> { Path = { new("now") } },
+            }));
+
+        yield return Rule(new(
+            "Function call without arguments is rejected",
+            "now()",
+            Description: "The FunctionCall of RefHB 2.3 requires at least one argument (2.13-32); RefHB 2.4 made the list optional (3.13-31). The AST is still built.",
+            ExpectedErrors: ["A function call without arguments is not available in INTERLIS 2.3 at 1:0-1:5."],
+            RefHB: "3.13-31",
+            RefHB23: "2.13-32",
+            Versions: [InterlisLanguage.Interlis23],
             Expected: new FunctionCall
             {
                 FunctionDef = new Reference<FunctionDef> { Path = { new("now") } },

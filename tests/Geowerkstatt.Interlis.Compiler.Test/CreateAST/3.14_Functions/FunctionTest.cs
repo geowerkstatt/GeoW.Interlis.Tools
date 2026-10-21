@@ -48,6 +48,25 @@ public class FunctionTest
             }));
 
         yield return Rule(new(
+            "Function without arguments is rejected",
+            "FUNCTION f (): TEXT;",
+            Description: "The FunctionDef of RefHB 2.3 requires at least one argument (2.14-16); RefHB 2.4 made the list optional (3.14-10). The AST is still built.",
+            ExpectedErrors: ["A function definition without arguments is not available in INTERLIS 2.3 at 1:9-1:13."],
+            RefHB: "3.14-10",
+            RefHB23: "2.14-16",
+            Versions: [InterlisLanguage.Interlis23],
+            Expected: new FunctionDef
+            {
+                Name = "f",
+                NameLocations = { new RangePosition(0, 9, 0, 10) },
+                ReturnType = new TextType
+                {
+                    Cardinality = new Cardinality { Min = 0, Max = 1 },
+                    SourceRange = new RangePosition(0, 15, 0, 19),
+                },
+            }));
+
+        yield return Rule(new(
             "Function argument OBJECT OF ANYCLASS",
             "FUNCTION f (o: OBJECT OF ANYCLASS): BOOLEAN;",
             Description: "ArgumentType: 'OBJECT' 'OF' RestrictedClassOrAssRef (singular).",

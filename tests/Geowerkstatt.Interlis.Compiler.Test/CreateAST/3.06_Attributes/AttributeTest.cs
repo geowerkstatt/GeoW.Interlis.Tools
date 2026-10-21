@@ -500,6 +500,41 @@ public class AttributeTest
                 },
             }));
 
+        yield return Rule(new(
+            "Attribute with an expression value is rejected",
+            "Name : 0 .. 100 := 1 + 2;",
+            Description: """
+                In RefHB 2.3 the values after ':=' are factors (2.6.1-3; Factor 2.13-26), and '+' is no operator of a
+                2.3 expression either (Expression 2.13-3 … 2.13-5 combine terms with OR and AND only), so '1 + 2' breaks
+                two rules: both errors are reported. RefHB 2.4 allows both (3.6.1-3, 3.13-4).
+                """,
+            ExpectedErrors:
+            [
+                "An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 1:19-1:24.",
+                "The operator '+' is not available in INTERLIS 2.3 at 1:21-1:22.",
+            ],
+            RefHB: "3.6.1-3",
+            RefHB23: "2.6.1-3",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Attribute with factor and expression values is rejected",
+            "Name : 0 .. 100 := 50, 1 + 2;",
+            Description: """
+                RefHB 2.3 2.6.1-3: ':=' Factor { ',' Factor }. Each value is checked on its own, so only the second value
+                is rejected (together with its '+', 2.13-4) and the factor 50 stays valid.
+                """,
+            ExpectedErrors:
+            [
+                "An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 1:23-1:28.",
+                "The operator '+' is not available in INTERLIS 2.3 at 1:25-1:26.",
+            ],
+            RefHB: "3.6.1-3",
+            RefHB23: "2.6.1-3",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
         yield return FullFile(new(
             "Boolean attribute with a logical expression value",
             """

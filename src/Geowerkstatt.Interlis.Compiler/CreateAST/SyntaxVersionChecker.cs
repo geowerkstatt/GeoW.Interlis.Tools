@@ -35,6 +35,9 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
 {
     private readonly ILogger logger = loggerFactory.CreateLogger<SyntaxVersionChecker>();
 
+    /// <summary>The tree visited last, which a later outermost tree may contain (see <see cref="VisitChildren"/>).</summary>
+    private IParseTree? checkedTree;
+
     /// <summary>
     /// <c>DATE</c>, <c>TIMEOFDAY</c> and <c>DATETIME</c> are types only in INTERLIS 2.4 (DateTimeType, RefHB 2.4 3.8.7-3).
     /// The BaseType of RefHB 2.3 has no date type (RefHB 2.3 2.8-13), and <c>DATE</c> is only a reserved word kept from
@@ -198,6 +201,63 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
         }
     }
 
+    /// <summary>
+    /// The arithmetic operators and the implication exist only in INTERLIS 2.4 (RefHB 2.4 3.13-3 to 3.13-5). RefHB 2.3
+    /// expressions combine terms with <c>OR</c> (Term, 2.13-4) and <c>AND</c> (Term1, 2.13-5) only, and an expression is
+    /// a single term (2.13-3). The <c>*</c> and <c>/</c> of unit definitions are no expressions and allowed in both.
+    /// </summary>
+    public override object? VisitBinaryExpression(Interlis24Parser.BinaryExpressionContext context)
+    {
+        if (!language.ArithmeticAndImplicationOperators && context.binOp is { TokenIndex: >= 0 } binOp)
+        {
+            if (binOp.Type is Interlis24Lexer.PLUS or Interlis24Lexer.HYPHEN or Interlis24Lexer.ASTERISK or Interlis24Lexer.SLASH or Interlis24Lexer.FAT_ARROW)
+            {
+                ReportUnavailable($"The operator '{binOp.Text}'", binOp, binOp);
+            }
+        }
+
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// A function may be defined with an empty argument list only in INTERLIS 2.4 (FunctionDef, RefHB 2.4 3.14-10);
+    /// RefHB 2.3 requires at least one argument (RefHB 2.3 2.14-16).
+    /// </summary>
+    public override object? VisitFunctionDef(Interlis24Parser.FunctionDefContext context)
+    {
+        if (!language.FunctionsWithoutArguments && context.name is { TokenIndex: >= 0 } name && EmptyParentheses(context) is { } close)
+        {
+            ReportUnavailable("A function definition without arguments", name, close);
+        }
+
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// A function may be called with an empty argument list only in INTERLIS 2.4 (FunctionCall, RefHB 2.4 3.13-31);
+    /// RefHB 2.3 requires at least one argument (RefHB 2.3 2.13-32).
+    /// </summary>
+    public override object? VisitFunctionCall(Interlis24Parser.FunctionCallContext context)
+    {
+        if (!language.FunctionsWithoutArguments && context.definitionRef() is { Start.TokenIndex: >= 0 } function && EmptyParentheses(context) is { } close)
+        {
+            ReportUnavailable("A function call without arguments", function.Start, close);
+        }
+
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// The closing parenthesis of the argument list of <paramref name="context"/> if the list is written and empty:
+    /// <c>(</c> directly followed by <c>)</c>, with nothing in between, not even tokens error recovery skipped.
+    /// </summary>
+    private static IToken? EmptyParentheses(ParserRuleContext context)
+    {
+        var open = context.GetToken(Interlis24Lexer.L_PAREN, 0);
+        var close = context.GetToken(Interlis24Lexer.R_PAREN, 0);
+        return IsPresent(open) && IsPresent(close) && context.children.IndexOf(close) == context.children.IndexOf(open) + 1 ? close.Symbol : null;
+    }
+
     private void ReportUnavailable(string construct, IToken start, IToken? stop)
     {
         logger.LogError("{Construct} is not available in {Language} at {Range}.", construct, language.DisplayName, start.ToRange(stop));
@@ -216,12 +276,32 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
     /// <summary>Whether <paramref name="terminal"/> was matched in the input, rather than missing or conjured up by error recovery.</summary>
     private static bool IsPresent([NotNullWhen(true)] ITerminalNode? terminal) => terminal is not null and not IErrorNode && terminal.Symbol.TokenIndex >= 0;
 
+    /// <summary>
+    /// Visits the children of <paramref name="node"/> except the tree visited last. A left-recursive rule parsed as the
+    /// outermost rule (an <c>expression</c> fragment such as <c>1 + 2 - 3</c>) exits once per operator, and each time
+    /// the tree that exited before becomes the first child of the next one; it has been checked already.
+    /// </summary>
+    public override object? VisitChildren(IRuleNode node)
+    {
+        for (var i = 0; i < node.ChildCount; i++)
+        {
+            var child = node.GetChild(i);
+            if (!ReferenceEquals(child, checkedTree))
+            {
+                child.Accept(this);
+            }
+        }
+
+        return DefaultResult;
+    }
+
     /// <summary>Visits the tree of the rule the reader parses once it is complete: the outermost rule, which has no parent.</summary>
     void IParseTreeListener.ExitEveryRule(ParserRuleContext ctx)
     {
         if (ctx.Parent is null)
         {
             Visit(ctx);
+            checkedTree = ctx;
         }
     }
 

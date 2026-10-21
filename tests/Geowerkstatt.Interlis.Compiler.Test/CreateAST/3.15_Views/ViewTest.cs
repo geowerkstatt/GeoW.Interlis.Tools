@@ -1884,6 +1884,40 @@ public class ViewTest
             AssertOutput: false));
 
         yield return FullFile(new(
+            "View derived attribute with an arithmetic expression is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Class =
+                        attr : 0 .. 10;
+                    END Class;
+
+                    VIEW V
+                        PROJECTION OF Class;
+                        =
+                        ATTRIBUTE
+                            ALL OF Class;
+                            newAttr := Class -> attr + 1;
+                    END V;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                In RefHB 2.3 a derived view attribute is 'Attribute-Name Properties := Factor' (2.15-41; Factor 2.13-26),
+                and '+' is no operator of a 2.3 expression (2.13-4), so both errors are reported. RefHB 2.4 allows the
+                expression (3.15-6).
+                """,
+            ExpectedErrors:
+            [
+                "An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 13:27-13:44.",
+                "The operator '+' is not available in INTERLIS 2.3 at 13:41-13:42.",
+            ],
+            RefHB: "3.15-6",
+            RefHB23: "2.15-41",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "View with a plain non-derived attribute",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
