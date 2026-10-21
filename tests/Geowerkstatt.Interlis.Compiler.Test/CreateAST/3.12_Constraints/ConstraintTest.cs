@@ -499,6 +499,60 @@ public class ConstraintTest
             RefHB23: "2.12-33",
             AssertOutput: false));
 
+        yield return FullFile(new(
+            "Local uniqueness over line attributes is accepted",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                STRUCTURE LAttrs =
+                    LineId : TEXT*10;
+                END LAttrs;
+                TOPIC Topic =
+                    CLASS ClassName =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                        UNIQUE (LOCAL) Geom: LineId;
+                    END ClassName;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                In INTERLIS 2.3 the structure elements of a (LOCAL) uniqueness may also be the boundary lines of a
+                SURFACE or AREA with line attributes (RefHB 2.3 2.12-12): the surface attribute is the step, the listed
+                attributes are members of the line attribute structure.
+                """,
+            RefHB23: "2.12-12",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c rejects a surface attribute as the structure attribute of a (LOCAL) uniqueness (it accepts only
+                BAG/LIST OF structure attributes); RefHB 2.3 2.12-12 names the line attributes of SURFACE and AREA
+                explicitly, so we accept.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Local uniqueness over an unknown line attribute is reported",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                STRUCTURE LAttrs =
+                    LineId : TEXT*10;
+                END LAttrs;
+                TOPIC Topic =
+                    CLASS ClassName =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                        UNIQUE (LOCAL) Geom: Missing;
+                    END ClassName;
+                END Topic;
+            END Model.
+            """,
+            Description: "The listed attributes of a (LOCAL) uniqueness over line attributes are members of the line attribute structure (RefHB 2.3 2.12-12).",
+            ExpectedErrors: ["Could not resolve 'Missing' in 'Model.LAttrs' at 11:33-11:40"],
+            RefHB23: "2.12-12",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
         yield return Rule(new(
             "Local uniqueness constraint",
             "UNIQUE (LOCAL) sub: a, b;",

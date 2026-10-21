@@ -1214,6 +1214,188 @@ public class ViewTest
             AssertOutput: false));
 
         yield return FullFile(new(
+            "Area inspection reaches the declared line attributes",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Kind := a -> LineAttrs -> LArt;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                The boundary lines of an area with LINE ATTRIBUTES carry them (RefHB 2.3 2.8.13.2-2); the inspection
+                yields them as SurfaceEdge.LineAttrs (RefHB 2.3 2.15-14 to 2.15-16), whose ANYSTRUCTURE stands for the
+                declared structure, so a path continues into its attributes.
+                """,
+            RefHB23: "2.15-16",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Unknown line attribute of an inspected boundary line is reported",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Kind := a -> LineAttrs -> Missing;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: "A path through SurfaceEdge.LineAttrs continues in the declared line attribute structure (RefHB 2.3 2.15-16), so an unknown attribute is reported.",
+            ExpectedErrors: ["Could not resolve 'Missing' in 'Model.Topic.LAttrs' at 17:24-17:49"],
+            RefHB23: "2.15-16",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Inspection of boundary lines reaches the line attributes",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    END ClassA;
+
+                    VIEW Boundaries
+                        INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ALL OF a;
+                    END Boundaries;
+
+                    VIEW BoundaryLines
+                        INSPECTION OF b~Boundaries -> Lines;
+                        =
+                        ATTRIBUTE
+                            Kind := b -> LineAttrs -> LArt;
+                    END BoundaryLines;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                The Anhang C-106 pattern (RefHB 2.3): a plain inspection yields the boundaries (SurfaceBoundary), an
+                inspection of their Lines the boundary lines (SurfaceEdge, RefHB 2.3 2.15-14), whose LineAttrs stands
+                for the declared line attribute structure.
+                """,
+            RefHB23: "2.15-14",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Area inspection reaches inherited line attributes",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS Base =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    END Base;
+                    CLASS Sub EXTENDS Base =
+                        Geom (EXTENDED) : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                    END Sub;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~Sub -> Geom;
+                        =
+                        ATTRIBUTE
+                            Kind := a -> LineAttrs -> LArt;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                An extended surface or area that declares no line attributes keeps the inherited ones
+                (RefHB 2.3 2.8.12.2-25; omitted definition parts are inherited, 2.8-5), so the boundary lines of the
+                extended area still carry them (RefHB 2.3 2.15-16).
+                """,
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c does not carry the line attributes of the base attribute into an extended area that omits
+                LINE ATTRIBUTES ("Name LArt is not applicable to STRUCTURE"); RefHB 2.3 2.8.12.2-25 allows the extension
+                to declare none, which keeps the inherited ones like any omitted definition part (2.8-5), so we accept.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Area inspection reaches line attributes inherited through a domain extension",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                STRUCTURE LAttrs =
+                    LArt : (welldefined, fuzzy);
+                END LAttrs;
+                DOMAIN
+                    Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    Territory EXTENDS Surface = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : Territory;
+                        UNIQUE (LOCAL) Geom: LArt;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Kind := a -> LineAttrs -> LArt;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                A domain extension that declares no line attributes keeps those of its base domain (RefHB 2.3
+                2.8.12.2-25; omitted definition parts are inherited, 2.8-5), so the boundary lines of an attribute typed
+                by it carry them: an inspection reaches them (RefHB 2.3 2.15-16), and so does a (LOCAL) uniqueness
+                (RefHB 2.3 2.12-12).
+                """,
+            RefHB23: "2.15-16",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c does not carry the line attributes of a base domain into a domain extension that omits
+                LINE ATTRIBUTES, and accepts no surface attribute in a (LOCAL) uniqueness; RefHB 2.3 2.8.12.2-25 (with
+                2.8-5) keeps the inherited line attributes and 2.12-12 names the line attributes of SURFACE and AREA, so
+                we accept.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "AREA INSPECTION of a surface attribute is rejected",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
