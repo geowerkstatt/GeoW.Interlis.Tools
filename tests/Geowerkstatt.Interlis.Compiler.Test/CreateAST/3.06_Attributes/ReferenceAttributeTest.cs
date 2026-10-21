@@ -705,6 +705,163 @@ public class ReferenceAttributeTest
             RefHB23: "2.5.3-2",
             AssertOutput: false));
 
+        const string referenceAttributeInClass = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Target =
+                    END Target;
+                    CLASS Source =
+                        target : REFERENCE TO Target;
+                    END Source;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Reference attribute in a class",
+            referenceAttributeInClass,
+            Description: "RefHB 2.4 allows reference attributes in classes as well as in structures (3.6.3-1).",
+            RefHB: "3.6.3-1",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Reference attribute in a class is rejected",
+            referenceAttributeInClass,
+            Description: """
+                RefHB 2.3 allows reference attributes only in structures ("Referenzattribute sind nur innerhalb von
+                Strukturen zulässig", 2.6.3-1); relationships between independent objects are associations. RefHB 2.4
+                dropped the sentence (3.6.3-1).
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.Source -> target' at 7:12-7:41: a reference attribute is only allowed in a structure in INTERLIS 2.3."],
+            RefHB23: "2.6.3-1",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Reference attribute in a structure",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Target =
+                    END Target;
+                    STRUCTURE Link =
+                        target : REFERENCE TO Target;
+                    END Link;
+                    CLASS Source =
+                        links : BAG OF Link;
+                    END Source;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                A structure is the place for a reference attribute in both versions (RefHB 2.3 2.6.3-1), and a class
+                may hold the structure as a substructure.
+                """,
+            RefHB: "3.6.3-1",
+            RefHB23: "2.6.3-1",
+            AssertOutput: false));
+
+        const string structureWithReferenceExtendedToClass = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Target =
+                    END Target;
+                    STRUCTURE Link =
+                        target : REFERENCE TO Target;
+                    END Link;
+                    CLASS Source EXTENDS Link =
+                    END Source;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Structure with a reference attribute extended to a class",
+            structureWithReferenceExtendedToClass,
+            Description: "RefHB 2.4 lets a class extend any structure (3.5.3-4), whatever its attributes are.",
+            RefHB: "3.6.3-1",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Structure with a reference attribute extended to a class is rejected",
+            structureWithReferenceExtendedToClass,
+            Description: """
+                A structure that contains reference attributes "darf darum nicht zu einer Klasse erweitert werden"
+                (RefHB 2.3 2.6.3-1): the class would have the reference attribute through inheritance.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.Source' at 9:8-10:19: the structure 'Link' contains reference attributes and can not be extended to a class in INTERLIS 2.3."],
+            RefHB23: "2.6.3-1",
+            Ili2cDivergenceReason: """
+                ili2c 2.3 rejects a reference attribute declared in a class but accepts a class that extends a
+                structure with reference attributes; RefHB 2.3 2.6.3-1 forbids that extension, so we reject.
+                """,
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        const string structureWithIndirectReferenceExtendedToClass = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Target =
+                    END Target;
+                    STRUCTURE Link =
+                        target : REFERENCE TO Target;
+                    END Link;
+                    STRUCTURE Assembly =
+                        parts : LIST OF Link;
+                    END Assembly;
+                    STRUCTURE SpecialLink EXTENDS Link =
+                    END SpecialLink;
+                    STRUCTURE Plain =
+                        name : TEXT*20;
+                    END Plain;
+                    CLASS Product EXTENDS Assembly =
+                    END Product;
+                    CLASS Special EXTENDS SpecialLink =
+                    END Special;
+                    CLASS Named EXTENDS Plain =
+                    END Named;
+                    STRUCTURE Holder =
+                        items : BAG OF ANYSTRUCTURE RESTRICTION (Link);
+                    END Holder;
+                    CLASS Container EXTENDS Holder =
+                    END Container;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Structures with indirect reference attributes extended to classes",
+            structureWithIndirectReferenceExtendedToClass,
+            Description: "RefHB 2.4 lets a class extend any structure (3.5.3-4), whatever its substructures are.",
+            RefHB: "3.6.3-1",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Structures with indirect reference attributes extended to classes are rejected",
+            structureWithIndirectReferenceExtendedToClass,
+            Description: """
+                RefHB 2.3 2.6.3-1 forbids extending a structure to a class that contains reference attributes
+                "direkt oder indirekt (über Unterstrukturen)": 'Assembly' holds them through its substructure
+                attribute, 'SpecialLink' inherits one, and 'Holder' holds them through an ANYSTRUCTURE whose
+                RESTRICTION admits only 'Link'. A structure without any, like 'Plain', may still become a class.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Topic.Product' at 17:8-18:20: the structure 'Assembly' contains reference attributes and can not be extended to a class in INTERLIS 2.3.",
+                "Type check error in 'Model.Topic.Special' at 19:8-20:20: the structure 'SpecialLink' contains reference attributes and can not be extended to a class in INTERLIS 2.3.",
+                "Type check error in 'Model.Topic.Container' at 26:8-27:22: the structure 'Holder' contains reference attributes and can not be extended to a class in INTERLIS 2.3.",
+            ],
+            RefHB23: "2.6.3-1",
+            Ili2cDivergenceReason: """
+                ili2c 2.3 rejects a reference attribute declared in a class but accepts a class that extends a
+                structure with reference attributes; RefHB 2.3 2.6.3-1 forbids that extension, so we reject.
+                """,
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
     }
 
     private static string Wrap(string fragment) => $"""

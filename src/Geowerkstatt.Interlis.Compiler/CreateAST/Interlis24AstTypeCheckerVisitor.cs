@@ -251,10 +251,56 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             {
                 ReportError(classDef, "a structure can not extend a class");
             }
+
+            // RefHB 2.3 2.6.3-1: since a class may not have reference attributes in INTERLIS 2.3, "eine Struktur, die
+            // direkt oder indirekt (über Unterstrukturen) Referenzattribute enthält, darf darum nicht zu einer Klasse
+            // erweitert werden". RefHB 2.4 3.6.3-1 dropped the rule along with the first one (see VisitAttributeDef).
+            if (!language.ReferenceAttributesInClasses && !classDef.IsStructure && baseClass.IsStructure
+                && ContainsReferenceAttributes(baseClass, new HashSet<ClassDef>()))
+            {
+                ReportError(classDef, $"the structure '{baseClass.Name}' contains reference attributes and can not be extended to a class in {language.DisplayName}");
+            }
         }
 
         return base.VisitClassDef(classDef);
     }
+
+    /// <summary>
+    /// Whether the structure contains reference attributes directly or indirectly (RefHB 2.3 2.6.3-1): an attribute
+    /// of the structure or of a structure it extends is a reference attribute, or is typed by a structure
+    /// (<c>Part</c>, <c>BAG OF Part</c>, <c>LIST OF Part</c>) that contains reference attributes. A substructure
+    /// attribute counts by the structures its elements can be: those listed in its <c>RESTRICTION</c>, otherwise its
+    /// declared structure, not the extensions an instance of it might have; an unrestricted <c>ANYSTRUCTURE</c>
+    /// contains nothing known. Guarded against cycles through extensions and substructures.
+    /// </summary>
+    private static bool ContainsReferenceAttributes(ClassDef structure, HashSet<ClassDef> visited)
+    {
+        for (var current = structure; current != null && visited.Add(current); current = current.Extends?.Target)
+        {
+            foreach (var attribute in current.Content.Values.OfType<AttributeDef>())
+            {
+                if (attribute.TypeDef is ReferenceType
+                    || (attribute.TypeDef is ObjectType substructure
+                        && ElementStructures(substructure).Any(element => ContainsReferenceAttributes(element, visited))))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The structures the elements of a substructure attribute can be: the resolved structures of its
+    /// <c>RESTRICTION</c>, or its declared structure when it has none (<see cref="ContainsReferenceAttributes"/>).
+    /// </summary>
+    private static IEnumerable<ClassDef> ElementStructures(ObjectType substructure) => substructure.Targets
+        .SelectMany(target => target.Restrictions.Count > 0
+            ? target.Restrictions.Select(restriction => restriction.Target)
+            : [(target.Value as RestrictedRef.DefinitionRef)?.Reference.Target])
+        .OfType<ClassDef>()
+        .Where(element => element.IsStructure);
 
     public override bool VisitTopicDef([NotNull] TopicDef topicDef)
     {
@@ -1317,6 +1363,15 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         if (attributeDef.TypeDef is ReferenceType reference && reference.Target.Value is RestrictedRef.DefinitionRef { Reference.Target: { } target })
         {
             CheckReferenceAttribute(attributeDef, reference, target);
+        }
+
+        // RefHB 2.3 2.6.3-1: "Referenzattribute sind nur innerhalb von Strukturen zulässig"; relationships between
+        // independent objects are associations (RefHB 2.3 2.7). RefHB 2.4 3.6.3-1 allows them in classes too. The
+        // second half of the rule, a structure with reference attributes extended to a class, is checked in
+        // VisitClassDef.
+        if (!language.ReferenceAttributesInClasses && attributeDef.TypeDef is ReferenceType && attributeDef.Parent is not ClassDef { IsStructure: true })
+        {
+            ReportError(attributeDef, $"a reference attribute is only allowed in a structure in {language.DisplayName}");
         }
 
         // RefHB 3.7.4: an association role targeting a class in another topic requires a topic dependency.
