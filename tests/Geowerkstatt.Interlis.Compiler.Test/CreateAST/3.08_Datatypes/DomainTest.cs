@@ -374,16 +374,18 @@ public class DomainTest
             Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "Domain extension reducing precision is rejected",
-            """
+        const string reducingPrecision = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     precise = 0.000 .. 1000000.000;
                     normal EXTENDS precise = 0 .. 1000000;
                     lenient EXTENDS normal = 0.0000E7 .. 0.1000E7;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Domain extension reducing precision is rejected",
+            reducingPrecision,
             Description: "Domain extension legality (RefHB 3.8.1): an extension must restrict its base.",
             ExpectedErrors:
             [
@@ -393,6 +395,20 @@ public class DomainTest
             RefHB: "3.8.5",
             Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c does not enforce the precision rule and accepts the coarser precision (and the notation change to mantissa form); RefHB 3.8.5-4 states the precision (Stellenzahl) may not be changed in an extension, so we reject.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Domain extension reducing precision",
+            reducingPrecision,
+            Description: """
+                RefHB 2.3 lets an extension change the precision as long as the rounded bounds stay inside the inherited
+                range (2.8.5-5/-6), so 'normal' is fine. 'lenient' still changes the notation to mantissa form, in which
+                values are transferred (2.8.5-4): a different kind of range, not a restriction of the base (2.8-5).
+                """,
+            ExpectedErrors: ["Type check error in 'Model.lenient' at 6:8-6:54: the domain must be of the same kind as its base 'normal'."],
+            RefHB23: "2.8.5-6",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c accepts the notation change from decimal to mantissa form; a float range is transferred in mantissa notation (RefHB 2.3 2.8.5-4) and is therefore no restriction of the decimal base (2.8-5), so we reject.",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -534,9 +550,7 @@ public class DomainTest
             RefHB23: "2.8.1",
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "Domain extension refining precision is rejected",
-            """
+        const string refiningPrecision = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     countryPopulation = 0.1E7 .. 0.1E10;
@@ -544,7 +558,11 @@ public class DomainTest
                     number = 5 .. 10;
                     precisionNumber EXTENDS number = 4.501 .. 10.499;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Domain extension refining precision is rejected",
+            refiningPrecision,
             Description: """
                 The precision may not be changed in either direction — refining is as invalid as reducing
                 (the RefHB 3.8.5-5 example marks the refined 'Genau' as "falsch, da Stellenzahl grösser").
@@ -559,8 +577,19 @@ public class DomainTest
             AssertOutput: false));
 
         yield return FullFile(new(
-            "Extension of a bound-less middle domain is checked against the inherited range",
-            """
+            "Domain extension refining precision",
+            refiningPrecision,
+            Description: """
+                RefHB 2.3 lets an extension change the precision and judges its bounds rounded to the inherited one
+                (2.8.5-5/-6): 4.501 .. 10.499 rounds to 5 .. 10 and stays inside 'number', while 0.501E6 rounds to 0.5E6
+                with the single mantissa digit of 'countryPopulation' and falls below its minimum 0.1E7.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.cityPopulation' at 5:8-5:70: the value range rounded to the inherited precision must not be wider than the inherited range."],
+            RefHB23: "2.8.5-6",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        const string boundLessMiddleDomain = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     size = 0 .. 100;
@@ -570,7 +599,11 @@ public class DomainTest
                     fineSize EXTENDS anySize = 0.00 .. 50.00;
                     floatSize EXTENDS anySize = 0.10E1 .. 0.90E2;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Extension of a bound-less middle domain is checked against the inherited range",
+            boundLessMiddleDomain,
             Description: """
                 The bound-less middle domain is itself illegal ('Bound-less extension of a concrete numeric domain is
                 rejected'), but it still INHERITS its base's bounds, precision and notation into its effective type, so
@@ -587,6 +620,24 @@ public class DomainTest
             ],
             RefHB: "3.8-4/3.8.5-4",
             Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extension of a bound-less middle domain is checked against the inherited range with its precision",
+            boundLessMiddleDomain,
+            Description: """
+                As in INTERLIS 2.4, the extensions of the illegal bound-less middle domain are checked against the range
+                it inherits, but RefHB 2.3 lets them change the precision (2.8.5-5/-6): 'fineSize', rounded to whole
+                numbers, lies inside 0 .. 100.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.anySize' at 5:8-5:50: an abstract NUMERIC can not extend a concrete numeric range.",
+                "Type check error in 'Model.wideSize' at 7:8-7:44: the value range must not be wider than the inherited range.",
+                "Type check error in 'Model.floatSize' at 9:8-9:53: the domain must be of the same kind as its base 'anySize'.",
+            ],
+            RefHB23: "2.8.5-6",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
         yield return FullFile(new(

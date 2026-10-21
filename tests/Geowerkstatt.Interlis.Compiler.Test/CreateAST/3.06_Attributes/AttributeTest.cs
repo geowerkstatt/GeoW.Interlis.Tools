@@ -709,6 +709,69 @@ public class AttributeTest
             Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
+        const string extendedAttributeChangingPrecision = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Base =
+                        value : 0.00 .. 7.99;
+                    END Base;
+                    CLASS Extension EXTENDS Base =
+                        value (EXTENDED) : 0.0000 .. 7.9949;
+                    END Extension;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Extended attribute changing the precision is rejected",
+            extendedAttributeChangingPrecision,
+            Description: "An extended attribute may only narrow its numeric range, without changing the precision (RefHB 3.6.1, 3.8.5-4).",
+            ExpectedErrors: ["Type check error in 'Model.Topic.Extension -> value' at 8:12-8:48: the precision must match the inherited precision."],
+            RefHB: "3.8.5-4",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: "ili2c does not enforce the precision rule for attribute extensions; RefHB 3.8.5-4 states the precision (Stellenzahl) may not be changed in an extension, so we reject.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extended attribute changing the precision",
+            extendedAttributeChangingPrecision,
+            Description: """
+                RefHB 2.3 lets an extension change the precision as long as the bounds, rounded to the inherited
+                precision, stay inside the inherited range (2.8.5-5/-6): 0.0000 .. 7.9949 rounds to 0.00 .. 7.99.
+                """,
+            RefHB23: "2.8.5-6",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extended attribute changing the notation is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Base =
+                        value : 0.00 .. 7.99;
+                    END Base;
+                    CLASS Extension EXTENDS Base =
+                        value (EXTENDED) : 0.100E1 .. 0.700E1;
+                    END Extension;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                A float range is transferred in mantissa notation (RefHB 3.8.5-3, RefHB 2.3 2.8.5-4), so a decimal
+                range retyped as a float range is no restriction (RefHB 3.8-4, RefHB 2.3 2.8-5), as for a domain
+                extension. This holds in 2.3 too, where an extension may change the precision (2.8.5-6).
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.Extension -> value' at 8:12-8:50: the type must be of the same kind as the inherited type."],
+            RefHB: "3.8.5-3",
+            RefHB23: "2.8.5-4",
+            Ili2cDivergenceReason: """
+                ili2c accepts an extended attribute that changes a decimal range to mantissa notation; the notation
+                is part of the value range (RefHB 3.8.5-3, RefHB 2.3 2.8.5-4), so the change is no restriction and we
+                reject it.
+                """,
+            AssertOutput: false));
+
         const string collectionsOfDomains = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN

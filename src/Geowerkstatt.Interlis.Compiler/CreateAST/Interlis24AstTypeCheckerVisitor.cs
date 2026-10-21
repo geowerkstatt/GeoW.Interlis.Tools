@@ -3,6 +3,7 @@ using Geowerkstatt.Interlis.Compiler.AST.Expression;
 using Geowerkstatt.Interlis.Compiler.AST.Types;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 
 namespace Geowerkstatt.Interlis.Compiler.CreateAST;
 
@@ -987,15 +988,12 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             // RefHB 3.8.5-4: the precision (Stellenzahl) may not be changed in an extension — in either direction
             // (the RefHB 3.8.5-5 example marks the refined 'Genau' as invalid). A changed precision also puts the
             // bounds on a different grid, so the range comparison is only meaningful when the precisions match.
-            // A notation change (DecimalType vs FloatType) is already rejected as a kind change above.
-            else if (IsPrecisionChanged(numeric, baseNumeric))
+            // A notation change (DecimalType vs FloatType) is already rejected as a kind change above. RefHB 2.3
+            // allows a changed precision and compares the rounded bounds instead (RefHB 2.3 2.8.5-6, see CheckNumericRange).
+            else
             {
-                ReportError(domainDef, "the precision must match the inherited precision");
-            }
-            else if (IsRangeWider(numeric, baseNumeric))
-            {
-                // RefHB 3.8.5-4: the bounds may only be narrowed.
-                ReportError(domainDef, "the value range must not be wider than the inherited range");
+                // RefHB 3.8.5-4 / RefHB 2.3 2.8.5-5: the bounds may only be narrowed.
+                CheckNumericRange(domainDef, numeric, baseNumeric);
             }
 
             CheckNumericUnitExtension(domainDef, numeric, baseNumeric);
@@ -1212,26 +1210,69 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     /// <summary>
     /// Whether the extension changes the precision (Stellenzahl) of its numeric base (RefHB 3.8.5-4): the step of a
-    /// decimal range, the mantissa length of a float range — and a notation change, which replaces the base's grid
-    /// altogether. Bound-less <c>NUMERIC</c> bases or extensions (plain <see cref="NumericType"/>) are not compared.
+    /// decimal range, the mantissa length of a float range. A notation change (decimal against float) is a kind
+    /// change, which both callers reject before; bound-less <c>NUMERIC</c> bases or extensions (plain
+    /// <see cref="NumericType"/>) are not compared.
     /// </summary>
     private static bool IsPrecisionChanged(NumericType type, NumericType baseType) => (type, baseType) switch
     {
         (DecimalType extension, DecimalType baseDecimal) => extension.Precision != baseDecimal.Precision,
         (FloatType extension, FloatType baseFloat) => extension.MantissaLength != baseFloat.MantissaLength,
-        (DecimalType, FloatType) or (FloatType, DecimalType) => true,
         _ => false,
     };
 
     /// <summary>
-    /// Whether the extending numeric range is wider than the inherited one. The bounds are compared exactly, so
-    /// 9007199254740993 is wider than 9007199254740992, which is the same double. Open (unbounded) ranges on either
-    /// side are not compared.
+    /// Checks the range of a numeric extension against the inherited range: it may only be narrowed (RefHB 3.8.5-4,
+    /// RefHB 2.3 2.8.5-5). In INTERLIS 2.4 the precision may not change either (RefHB 3.8.5-4), so the bounds lie on
+    /// the inherited grid and are compared exactly. INTERLIS 2.3 lets the precision change and compares the bounds
+    /// rounded to the inherited precision (<see cref="InterlisLanguage.PrecisionChangeInExtensions"/>, RefHB 2.3
+    /// 2.8.5-6: <c>0.0000 .. 7.9949</c> is "auch Normal darstellbar" over <c>0.00 .. 7.99</c>, <c>0.0000 .. 7.9999</c> is
+    /// "gerundet ausserhalb Normal"). Open (unbounded) ranges on either side are not compared.
     /// </summary>
-    private static bool IsRangeWider(NumericType type, NumericType baseType) =>
-        type.Min is { } min && type.Max is { } max
-        && baseType.Min is { } baseMin && baseType.Max is { } baseMax
-        && (min < baseMin || max > baseMax);
+    private void CheckNumericRange(IInterlisDefinition element, NumericType type, NumericType baseType)
+    {
+        var precisionChanged = IsPrecisionChanged(type, baseType);
+        if (precisionChanged && !language.PrecisionChangeInExtensions)
+        {
+            ReportError(element, "the precision must match the inherited precision");
+        }
+        else if (type.Min is { } min && type.Max is { } max && baseType.Min is { } baseMin && baseType.Max is { } baseMax
+            && (RoundToPrecisionOf(min, baseType) < baseMin || RoundToPrecisionOf(max, baseType) > baseMax))
+        {
+            ReportError(element, precisionChanged
+                ? "the value range rounded to the inherited precision must not be wider than the inherited range"
+                : "the value range must not be wider than the inherited range");
+        }
+    }
+
+    /// <summary>
+    /// <paramref name="value"/> rounded to the precision of <paramref name="baseType"/> (RefHB 2.3 2.8.5-6), half away
+    /// from zero: to the step of a decimal range, to the mantissa length of a float range as significant digits. The
+    /// rounding is exact, so a value on the base's grid stays as it is.
+    /// </summary>
+    private static ExactNumber RoundToPrecisionOf(ExactNumber value, NumericType baseType)
+    {
+        int? exponent = baseType switch
+        {
+            DecimalType decimalType => decimalType.Precision,
+            FloatType { MantissaLength: > 0 } floatType when !value.Unscaled.IsZero => (int)(value.Magnitude - floatType.MantissaLength),
+            _ => null,
+        };
+
+        if (exponent is not { } targetExponent || value.Exponent >= targetExponent)
+        {
+            return value;
+        }
+
+        var divisor = BigInteger.Pow(10, targetExponent - value.Exponent);
+        var quotient = BigInteger.DivRem(BigInteger.Abs(value.Unscaled), divisor, out var remainder);
+        if (remainder * 2 >= divisor)
+        {
+            quotient++;
+        }
+
+        return new ExactNumber(value.Unscaled.Sign * quotient, targetExponent);
+    }
 
     /// <summary>
     /// Reports a definition whose <c>EXTENDS</c> chain leads back to itself: the definition is transitively its
@@ -1564,15 +1605,19 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
                 ReportError(attribute, "an abstract NUMERIC can not extend a concrete numeric range");
             }
 
-            // RefHB 3.6.1/3.8.5-4: the precision may not be changed in an extension; the range comparison is only
-            // meaningful when the precisions match (same grid).
-            else if (IsPrecisionChanged(numeric, baseNumeric))
+            // A decimal and a mantissa (float) range are different kinds, as for domain extensions: a float is
+            // transferred in mantissa notation (RefHB 3.8.5-3, RefHB 2.3 2.8.5-4), so a changed notation is no
+            // restriction (RefHB 3.8-4, RefHB 2.3 2.8-5) — even where the precision may change.
+            else if (numeric is DecimalType or FloatType && baseNumeric is DecimalType or FloatType && numeric.GetType() != baseNumeric.GetType())
             {
-                ReportError(attribute, "the precision must match the inherited precision");
+                ReportError(attribute, "the type must be of the same kind as the inherited type");
             }
-            else if (IsRangeWider(numeric, baseNumeric))
+
+            // RefHB 3.6.1/3.8.5-4: the precision may not be changed in an extension, and the range only narrowed,
+            // as for domain extensions (RefHB 2.3 2.8.5-5/-6 allows a changed precision, see CheckNumericRange).
+            else
             {
-                ReportError(attribute, "the value range must not be wider than the inherited range");
+                CheckNumericRange(attribute, numeric, baseNumeric);
             }
 
             CheckNumericUnitExtension(attribute, numeric, baseNumeric);

@@ -491,6 +491,29 @@ public class NumericTypeTest
             AssertOutput: false));
 
         yield return FullFile(new(
+            "Extension range narrowing and precision example of INTERLIS 2.3",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Normal = 0.00 .. 7.99;
+                    Genau EXTENDS Normal = 0.0000 .. 7.9949;
+                    Gerundet EXTENDS Normal = 0.0000 .. 7.9999;
+                    Eingeschraenkt EXTENDS Normal = 1.00 .. 6.99;
+            END Model.
+            """,
+            Description: """
+                Worked example RefHB 2.3 2.8.5-5/-6: an extension may only narrow the range, but may change the
+                precision. 'Genau' is "richtig, da auch Normal darstellbar" — rounded to two digits it is 0.00 .. 7.99 —
+                and 'Gerundet' (the example's second 'Genau') "falsch, da gerundet ausserhalb Normal", since 7.9999
+                rounds to 8.00.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Gerundet' at 6:8-6:51: the value range rounded to the inherited precision must not be wider than the inherited range."],
+            RefHB23: "2.8.5-6",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c accepts 'Gerundet', although the RefHB 2.3 2.8.5-6 example itself marks it as invalid (falsch, da gerundet ausserhalb Normal); we reject.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "Extension unit compatibility example",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =

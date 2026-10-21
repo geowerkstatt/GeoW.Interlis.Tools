@@ -104,6 +104,7 @@ public sealed class InterlisLanguage
         lineAttributes: true,
         referenceAttributesInClasses: false,
         contractsRequired: true,
+        precisionChangeInExtensions: true,
         oidDomainHierarchy: false,
         keywordsUsableAsNames: KeywordsNewInInterlis24);
 
@@ -126,6 +127,7 @@ public sealed class InterlisLanguage
         lineAttributes: false,
         referenceAttributesInClasses: true,
         contractsRequired: false,
+        precisionChangeInExtensions: false,
         oidDomainHierarchy: true,
         keywordsUsableAsNames: FrozenSet<int>.Empty);
 
@@ -147,6 +149,7 @@ public sealed class InterlisLanguage
         bool lineAttributes,
         bool referenceAttributesInClasses,
         bool contractsRequired,
+        bool precisionChangeInExtensions,
         bool oidDomainHierarchy,
         IReadOnlySet<int> keywordsUsableAsNames)
     {
@@ -164,6 +167,7 @@ public sealed class InterlisLanguage
         LineAttributes = lineAttributes;
         ReferenceAttributesInClasses = referenceAttributesInClasses;
         ContractsRequired = contractsRequired;
+        PrecisionChangeInExtensions = precisionChangeInExtensions;
         OidDomainHierarchy = oidDomainHierarchy;
         KeywordsUsableAsNames = keywordsUsableAsNames;
         keywordNamesUsableAsNames = keywordsUsableAsNames
@@ -293,6 +297,16 @@ public sealed class InterlisLanguage
     /// (RefHB 2.3 2.5.1-10). In 2.4, <c>CONTRACTED</c> has no function anymore (RefHB 2.4 3.5.1-12).
     /// </summary>
     public bool ContractsRequired { get; }
+
+    /// <summary>
+    /// Whether the extension of a numeric range may change the precision (Stellenzahl). RefHB 2.3 only demands that
+    /// the bounds be narrowed (2.8.5-5) and judges an extension with more digits by its bounds rounded to the inherited
+    /// precision: <c>Genau EXTENDS Normal = 0.0000 .. 7.9949</c> over <c>Normal = 0.00 .. 7.99</c> is "richtig, da auch
+    /// Normal darstellbar", <c>0.0000 .. 7.9999</c> "falsch, da gerundet ausserhalb Normal" (2.8.5-6). RefHB 2.4 forbids
+    /// changing the precision at all ("Die Genauigkeit (Stellenzahl) darf nicht verändert werden", 3.8.5-4) and marks
+    /// the same <c>Genau</c> as "falsch, da Stellenzahl grösser" (3.8.5-5).
+    /// </summary>
+    public bool PrecisionChangeInExtensions { get; }
 
     /// <summary>
     /// The predefined <c>INTERLIS</c> model of this version (Anhang A of its manual); every environment of this version
