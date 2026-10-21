@@ -879,6 +879,92 @@ public class FunctionTest
                     },
                 },
             }));
+
+        yield return FullFile(new(
+            "Predefined function length is called",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Line : POLYLINE WITH (STRAIGHTS) VERTEX CoordD;
+                        MANDATORY CONSTRAINT INTERLIS.length(Line) > 1.0;
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "RefHB 2.4 Anhang A-11 declares length, multilength, surface and multisurface.",
+            RefHB: "3.14-33",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: """
+                ili2c's predefined 2.4 model lacks the length function RefHB 2.4 Anhang A-11 (3.14-33) declares, so it
+                rejects the call ("There is no FUNCTION length in MODEL INTERLIS"); we accept it.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Predefined function length is unknown",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Line : POLYLINE WITH (STRAIGHTS) VERTEX CoordD;
+                        MANDATORY CONSTRAINT INTERLIS.length(Line) > 1.0;
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "RefHB 2.3 Anhang A-8 has no length (nor multilength, surface or multisurface), so the call does not resolve.",
+            RefHB23: "anhang-A-8",
+            Versions: [InterlisLanguage.Interlis23],
+            ExpectedErrors: ["Could not resolve 'reference 'INTERLIS.length' from Model.Topic.ClassA' at 8:33-8:48"],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Predefined function areAreas3 is called",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                        SET CONSTRAINT INTERLIS.areAreas3(ALL, UNDEFINED, "Geom");
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "RefHB 2.4 Anhang A-13/A-14 declares areAreas2 and areAreas3, which take the attributes by name (UNDEFINED for a surface directly in the class, RefHB 3.14-42).",
+            RefHB: "anhang-A-14",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: """
+                ili2c's predefined 2.4 model lacks the areAreas3 function RefHB 2.4 Anhang A-14 declares, so it rejects
+                the call ("There is no FUNCTION areAreas3 in MODEL INTERLIS"); we accept it.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Predefined function areAreas3 is unknown",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                        SET CONSTRAINT INTERLIS.areAreas3(ALL, UNDEFINED, "Geom");
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "RefHB 2.3 Anhang A-8 has only areAreas, so the call of areAreas3 does not resolve.",
+            RefHB23: "anhang-A-8",
+            Versions: [InterlisLanguage.Interlis23],
+            ExpectedErrors: ["Could not resolve 'reference 'INTERLIS.areAreas3' from Model.Topic.ClassA' at 8:27-8:45"],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""

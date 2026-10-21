@@ -1152,6 +1152,68 @@ public class ViewTest
             AssertOutput: false));
 
         yield return FullFile(new(
+            "Area inspection reaches the line attributes of the boundary lines",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Attrs := a -> LineAttrs;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                An AREA INSPECTION yields the boundary lines as the predefined SurfaceEdge structure (RefHB 2.3 2.15-15),
+                which in INTERLIS 2.3 carries their line attributes as 'LineAttrs: ANYSTRUCTURE' (RefHB 2.3 2.15-16,
+                Anhang A-33).
+                """,
+            RefHB23: "2.15-16",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Area inspection has no line attributes of the boundary lines",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Attrs := a -> LineAttrs;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.4 removed line attributes (RefHB 2.4 1.2-23), and its SurfaceEdge structure has only the
+                Geometry (RefHB 2.4 Anhang A-52), so 'LineAttrs' is not a member of the inspected elements.
+                """,
+            RefHB: "anhang-A-52",
+            Versions: [InterlisLanguage.Interlis24],
+            ExpectedErrors: ["Could not resolve 'LineAttrs' in 'INTERLIS.SurfaceEdge' at 14:25-14:39"],
+            Ili2cDivergenceReason: """
+                ili2c accepts 'LineAttrs' on the elements of an area inspection in a 2.4 model; RefHB 2.4 Anhang A-52
+                gives SurfaceEdge only the Geometry (line attributes were removed, RefHB 2.4 1.2-23), so we reject.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "AREA INSPECTION of a surface attribute is rejected",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =

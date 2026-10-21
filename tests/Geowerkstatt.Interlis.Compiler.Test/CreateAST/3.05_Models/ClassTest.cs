@@ -218,9 +218,10 @@ public class ClassTest
                 END Topic;
             END Model.
             """,
+            Description: "RefHB 2.3 2.5.3-2 allows the same replacement: \"ausser dass ein geerbtes ANY durch eine konkrete Definition ersetzt wird\".",
             ExpectedErrors: [],
             RefHB: "3.5.3-2",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.3-2",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -239,11 +240,11 @@ public class ClassTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.SubClass' at 7:8-9:21: the inherited OID definition 'ANYOID' can not be replaced by NO OID."],
             Ili2cDivergenceReason: """
-                ili2c does not check OID redefinitions; RefHB 3.5.3-2 states an inherited ANYOID can not be
-                replaced by NO OID, so we reject.
+                ili2c does not check OID redefinitions; RefHB 3.5.3-2 (RefHB 2.3 2.5.3-2) states an inherited
+                ANYOID can not be replaced by NO OID, so we reject.
                 """,
             RefHB: "3.5.3-2",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.3-2",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -995,14 +996,14 @@ public class ClassTest
             """,
             Description: """
                 A concrete OID definition can not be replaced by a different concrete one — I32OID does not extend
-                the inherited STANDARDOID.
+                the inherited STANDARDOID. RefHB 2.3 2.5.3-2 allows only an inherited ANY to be replaced.
                 """,
             RefHB: "3.5.3-2",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.3-2",
             ExpectedErrors: ["Type check error in 'Model.Topic.D' at 7:8-9:14: the inherited OID definition 'STANDARDOID' is concrete and can not be changed."],
             Ili2cDivergenceReason: """
-                ili2c does not check OID redefinitions at all; RefHB 3.5.3-2 and 3.8.9-13 only allow replacing an
-                inherited definition by an extension of it, so we reject.
+                ili2c does not check OID redefinitions at all; RefHB 3.5.3-2 (RefHB 2.3 2.5.3-2) and 3.8.9-13 only
+                allow replacing an inherited definition by an extension of it, so we reject.
                 """,
             AssertOutput: false));
 
@@ -1020,11 +1021,12 @@ public class ClassTest
             """,
             Description: """
                 An ANYOID assignment declares that identifications are expected while their exact definition is
-                still open — only an abstract class can leave that undecided (RefHB 3.8.9-14). NO OID needs no
-                abstractness: it declares the identification unstable, not undecided.
+                still open — only an abstract class can leave that undecided (RefHB 3.8.9-14, RefHB 2.3 2.8.9-7). NO OID
+                needs no abstractness: it declares the identification unstable, not undecided. The rule reads the
+                OID state, so it holds for the concrete 'ANYOID = OID ANY' of RefHB 2.3 Anhang A-7 as well.
                 """,
             RefHB: "3.8.9-14",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.9-7",
             ExpectedErrors: ["Type check error in 'Model.Topic.A' at 4:8-6:14: must be declared ABSTRACT because its OID definition 'ANYOID' is still open."],
             Ili2cDivergenceReason: """
                 ili2c accepts ANYOID assignments on concrete classes and topics; RefHB 3.8.9-14 reserves ANYOID
@@ -1033,6 +1035,48 @@ public class ClassTest
                 """,
             AssertOutput: false));
 
+        yield return FullFile(new(
+            "Written NOOID assignment",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS A =
+                        OID AS INTERLIS.NOOID;
+                    END A;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.4 Anhang A-7 declares NOOID (RefHB 3.8.9-6), so it can be assigned like any OID domain; it
+                means the same as NO OID.
+                """,
+            RefHB: "3.8.9-6",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: """
+                ili2c's predefined model does not contain the NOOID domain RefHB 2.4 Anhang A-7 declares, so it
+                rejects the reference; we accept it.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Written NOOID assignment is unknown",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS A =
+                        OID AS INTERLIS.NOOID;
+                    END A;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.3 Anhang A-7 (2.8.9-6) declares no NOOID; INTERLIS 2.3 has only the keyword NO OID
+                (RefHB 2.3 2.5.3-2), which still works (see "Class with NO OID").
+                """,
+            RefHB23: "2.8.9-6",
+            Versions: [InterlisLanguage.Interlis23],
+            ExpectedErrors: ["Could not resolve 'reference 'INTERLIS.NOOID' from Model.Topic' at 5:19-5:33"],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""

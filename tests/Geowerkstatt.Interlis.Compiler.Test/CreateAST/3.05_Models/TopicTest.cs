@@ -1347,10 +1347,12 @@ public class TopicTest
                 and concretizing an inherited ANYOID assignment are all fine: RefHB 3.5.2-16 forbids changing an
                 inherited assignment, read in harmony with the RefHB 3.5.3-2 / 3.8.9-13 replacement ladder — an
                 ANYOID assignment is explicitly "noch offen" (RefHB 3.8.9-14), and for the BASKET OID no
-                class-level concretization exists, so the topic extension is the only place to close it.
+                class-level concretization exists, so the topic extension is the only place to close it. RefHB 2.3
+                says the same: an assignment "kann in Erweiterungen nicht mehr geändert werden" (2.5.2-14), an
+                inherited ANY may be replaced by a concrete definition (2.5.3-2), and ANYOID is open (2.8.9-7).
                 """,
             RefHB: "3.5.2-16",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.2-14",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1440,10 +1442,11 @@ public class TopicTest
             """,
             Description: """
                 An ANYOID assignment declares that identifications are expected while their exact definition is
-                still open — only an abstract topic can leave that undecided (RefHB 3.8.9-14).
+                still open — only an abstract topic can leave that undecided (RefHB 3.8.9-14, RefHB 2.3 2.8.9-7, also
+                for the concrete 'ANYOID = OID ANY' of RefHB 2.3 Anhang A-7).
                 """,
             RefHB: "3.8.9-14",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.9-7",
             ExpectedErrors:
             [
                 "Type check error in 'Model.Topic' at 3:4-6:14: must be declared ABSTRACT because its OID definition 'ANYOID' is still open.",

@@ -191,8 +191,12 @@ public class DomainTest
         yield return Rule(new(
             "OID any domain",
             "NOOID = OID ANY;",
+            Description: """
+                The NOOID declaration of RefHB 2.4 Anhang A-7 as a domain of a user model: the OID type syntax, the
+                same in both versions (RefHB 2.3 2.8.9-3); InternalModelTest covers the predefined model itself.
+                """,
             RefHB: "3.8.9-6",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "NOOID",
@@ -208,8 +212,12 @@ public class DomainTest
         yield return Rule(new(
             "Abstract OID any extends",
             "ANYOID (ABSTRACT) EXTENDS NOOID = OID ANY;",
+            Description: """
+                The ANYOID declaration of RefHB 2.4 Anhang A-7 as a domain of a user model. In the ili2c comparison
+                the wrapping model has no domain NOOID, so both compilers reject the file.
+                """,
             RefHB: "3.8.9-8",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "ANYOID",
@@ -227,8 +235,12 @@ public class DomainTest
         yield return Rule(new(
             "OID numeric range domain",
             "I32OID EXTENDS ANYOID = OID 0 .. 2147483647;",
+            Description: """
+                The I32OID declaration of RefHB 2.4 Anhang A-8 as a domain of a user model. In the ili2c comparison
+                the wrapping model has no domain ANYOID, so both compilers reject the file.
+                """,
             RefHB: "3.8.9-9",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "I32OID",
@@ -254,8 +266,12 @@ public class DomainTest
         yield return Rule(new(
             "OID text domain",
             "STANDARDOID EXTENDS ANYOID = OID TEXT*16;",
+            Description: """
+                The STANDARDOID declaration of RefHB 2.4 Anhang A-8 as a domain of a user model. In the ili2c
+                comparison the wrapping model has no domain ANYOID, so both compilers reject the file.
+                """,
             RefHB: "3.8.9-10",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "STANDARDOID",
@@ -279,8 +295,12 @@ public class DomainTest
         yield return Rule(new(
             "OID UUID text domain",
             "UUIDOID EXTENDS ANYOID = OID TEXT*36;",
+            Description: """
+                The UUIDOID declaration of RefHB 2.4 Anhang A-8 as a domain of a user model. In the ili2c comparison
+                the wrapping model has no domain ANYOID, so both compilers reject the file.
+                """,
             RefHB: "3.8.9-12",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "UUIDOID",
@@ -408,7 +428,8 @@ public class DomainTest
             Description: """
                 An incomplete value-range definition must be declared ABSTRACT — a bound-less NUMERIC counts as abstract
                 (RefHB 3.8.5-1), and a pure alias of an abstract domain concretizes nothing. Only coordinate ranges have
-                the GENERIC alternative (see the accepted "Generic coordinate domain" case).
+                the GENERIC alternative (see the accepted "Generic coordinate domain" case). RefHB 2.3 states the same
+                (2.8-3, 2.8.5-1).
                 """,
             ExpectedErrors:
             [
@@ -416,7 +437,7 @@ public class DomainTest
                 "Type check error in 'Model.width' at 6:8-6:41: must be declared ABSTRACT because its type is not fully defined.",
             ],
             RefHB: "3.8-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8-3",
             AssertOutput: false));
 
         yield return FullFile(new(
