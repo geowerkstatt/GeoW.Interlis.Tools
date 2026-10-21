@@ -589,6 +589,89 @@ public class LineTypeTest
             AssertOutput: false));
 
         yield return FullFile(new(
+            "Line attributes naming a class are rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    END ClassA;
+                    DOMAIN
+                        Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                The line attributes are defined by a structure (RefHB 2.3 2.8.12.2-25), so a class is rejected, in an
+                attribute and in a domain.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Topic.ClassA -> Geom' at 10:99-10:105: the line attributes 'LAttrs' must be a structure, not a class.",
+                "Type check error in 'Model.Topic.Surface' at 13:102-13:108: the line attributes 'LAttrs' must be a structure, not a class.",
+            ],
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Line attributes with non-local attributes are rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS Target =
+                    END Target;
+                    STRUCTURE Part =
+                        Name : TEXT*10;
+                    END Part;
+                    STRUCTURE BaseLAttrs =
+                        Axis : POLYLINE WITH (STRAIGHTS) VERTEX CoordD;
+                    END BaseLAttrs;
+                    STRUCTURE LAttrs EXTENDS BaseLAttrs =
+                        LArt : (welldefined, fuzzy);
+                        Parts : BAG OF Part;
+                        Owner : REFERENCE TO Target;
+                    END LAttrs;
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                The structure of line attributes "darf nur lokale Attribute und Funktionsaufrufe aufweisen" (RefHB 2.3
+                2.8.12.2-25). The manual does not define local attributes; read like the ili2c message catalogue, an
+                attribute held by the boundary line itself: neither a line geometry of its own nor a substructure nor a
+                reference to another object (RefHB 2.3 2.6.3-1). Inherited attributes of the structure count too.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Topic.ClassA -> Geom' at 20:99-20:105: the line attributes 'LAttrs' may have only local attributes and function calls, but 'Parts' is a structure attribute.",
+                "Type check error in 'Model.Topic.ClassA -> Geom' at 20:99-20:105: the line attributes 'LAttrs' may have only local attributes and function calls, but 'Owner' is a reference attribute.",
+                "Type check error in 'Model.Topic.ClassA -> Geom' at 20:99-20:105: the line attributes 'LAttrs' may have only local attributes and function calls, but 'Axis' is a POLYLINE, SURFACE or AREA attribute.",
+            ],
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c 5.6.8 accepts line attributes with line geometries, substructures and references (its messages err_lineType_inLineTable, err_lineType_compositionLineAttr and err_lineType_aggregateLineAttr exist but are never raised); RefHB 2.3 2.8.12.2-25 allows only local attributes and function calls, so we reject.",
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Polyline with line attributes is rejected",
+            "Attr : POLYLINE WITH (STRAIGHTS) VERTEX CoordD LINE ATTRIBUTES LAttrs;",
+            Description: "The rule LineAttrDef is allowed only on SURFACE and AREA (RefHB 2.3 2.8.12.2-25), not on a POLYLINE.",
+            ExpectedErrors: ["Compile error at 1:47-1:51 LINE ATTRIBUTES are only allowed on SURFACE and AREA, not on POLYLINE."],
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "Polyline domain on generic coordinate",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
@@ -681,6 +764,135 @@ public class LineTypeTest
                 a structure that extends (or repeats) the inherited structure (RefHB 2.3 2.8.12.2-25); this adds further
                 line attributes (RefHB 2.3 2.8.13.4-5). Shown for a domain extension and for attribute extensions.
                 """,
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extension with unrelated line attributes is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                STRUCTURE LAttrs =
+                    LArt : (welldefined, fuzzy);
+                END LAttrs;
+                STRUCTURE OtherLAttrs =
+                    Precision : (precise, unprecise);
+                END OtherLAttrs;
+                DOMAIN
+                    Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    Territory EXTENDS Surface = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES OtherLAttrs;
+                    Other = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES OtherLAttrs;
+                TOPIC Topic =
+                    CLASS Base =
+                        Geom : Surface;
+                    END Base;
+                    CLASS Sub EXTENDS Base =
+                        Geom (EXTENDED) : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES OtherLAttrs;
+                    END Sub;
+                    CLASS ByDomain EXTENDS Base =
+                        Geom (EXTENDED) : Other;
+                    END ByDomain;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                The line attributes of an extended surface or area must extend the inherited structure
+                (RefHB 2.3 2.8.12.2-25); an unrelated structure is rejected in a domain extension and in an attribute
+                extension, inline or through a domain (then reported at the attribute, since the clause is written in
+                the domain).
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Territory' at 13:113-13:124: the line attributes 'OtherLAttrs' must be an extension of the inherited line attributes 'LAttrs'.",
+                "Type check error in 'Model.Topic.Sub -> Geom' at 20:110-20:121: the line attributes 'OtherLAttrs' must be an extension of the inherited line attributes 'LAttrs'.",
+                "Type check error in 'Model.Topic.ByDomain -> Geom' at 23:12-23:36: the line attributes 'OtherLAttrs' must be an extension of the inherited line attributes 'LAttrs'.",
+            ],
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Line attributes are inherited across an extension that omits them",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                STRUCTURE LAttrs =
+                    LArt : (welldefined, fuzzy);
+                END LAttrs;
+                STRUCTURE OtherLAttrs =
+                    Precision : (precise, unprecise);
+                END OtherLAttrs;
+                DOMAIN
+                    S1 = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    S2 EXTENDS S1 = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+                    S3 EXTENDS S2 = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES OtherLAttrs;
+                TOPIC Topic =
+                    CLASS Base =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    END Base;
+                    CLASS Mid EXTENDS Base =
+                        Geom (EXTENDED) : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+                    END Mid;
+                    CLASS Sub EXTENDS Mid =
+                        Geom (EXTENDED) : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES OtherLAttrs;
+                    END Sub;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                An extension that declares no line attributes keeps the inherited ones (RefHB 2.3 2.8.12.2-25, read with
+                2.8-5: omitted definition parts are inherited, and 2.8.13.4-5 only lets an extension add line
+                attributes), in a domain extension (S2) as in an attribute extension (Mid). A later extension must
+                therefore still extend the line attributes of the first level.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.S3' at 14:101-14:112: the line attributes 'OtherLAttrs' must be an extension of the inherited line attributes 'LAttrs'.",
+                "Type check error in 'Model.Topic.Sub -> Geom' at 23:107-23:118: the line attributes 'OtherLAttrs' must be an extension of the inherited line attributes 'LAttrs'.",
+            ],
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c 5.6.8 accepts: an extension without LINE ATTRIBUTES drops the inherited line attributes there, so the next level may name any structure; we keep them per RefHB 2.3 2.8.12.2-25 (an extension either declares none or extends the base structure) and 2.8.13.4-5 (line attributes can only be added), so the unrelated structure is rejected.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Line attributes are inherited across an extension typed by a domain without them",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                STRUCTURE LAttrs =
+                    LArt : (welldefined, fuzzy);
+                END LAttrs;
+                STRUCTURE OtherLAttrs =
+                    Precision : (precise, unprecise);
+                END OtherLAttrs;
+                DOMAIN
+                    Plain = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+                TOPIC Topic =
+                    CLASS Base =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;
+                    END Base;
+                    CLASS Mid EXTENDS Base =
+                        Geom (EXTENDED) : Plain;
+                    END Mid;
+                    CLASS Sub EXTENDS Mid =
+                        Geom (EXTENDED) : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES OtherLAttrs;
+                    END Sub;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                An attribute extension typed by a domain without line attributes declares none either, so it keeps the
+                inherited ones (RefHB 2.3 2.8.12.2-25) although the domain otherwise replaces the inherited type; a later
+                extension must still extend them. Inspections see the same line attributes on Mid. ili2c rejects the
+                file too, for another reason: it does not accept a domain as the type of an extended attribute whose
+                base type is written inline ("has a type, that is not extending the type of").
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.Sub -> Geom' at 21:107-21:118: the line attributes 'OtherLAttrs' must be an extension of the inherited line attributes 'LAttrs'."],
             RefHB23: "2.8.12.2-25",
             Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));

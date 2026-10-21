@@ -1901,6 +1901,14 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
 
         if (context.POLYLINE() != null || context.MULTIPOLYLINE() != null)
         {
+            // RefHB 2.3 2.8.12.2-25: the rule LineAttrDef is allowed only on SURFACE and AREA, so a polyline has no
+            // place for the reference (built above for navigation only). In a 2.4 file the syntax version check
+            // rejects the clause as a whole.
+            if (Language.LineAttributes && IsValidToken(context.LINE()?.Symbol))
+            {
+                ReportError(context.LINE().Symbol, "LINE ATTRIBUTES are only allowed on SURFACE and AREA, not on POLYLINE");
+            }
+
             return new PolyLineType
             {
                 IsMultiGeometry = context.MULTIPOLYLINE() != null,

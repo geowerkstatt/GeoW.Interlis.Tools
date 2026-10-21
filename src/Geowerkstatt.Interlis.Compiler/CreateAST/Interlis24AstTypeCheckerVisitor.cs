@@ -628,6 +628,7 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
         CheckFormattedRangeHasFormat(domainDef, domainDef.TypeDef);
         CheckRefSystems(domainDef, domainDef.TypeDef);
+        CheckLineAttributesStructure(domainDef, domainDef.TypeDef);
         CheckDomainConstraints(domainDef);
 
         return base.VisitDomainDef(domainDef);
@@ -897,6 +898,11 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         if (type is EnumerationType enumeration && baseType is EnumerationType baseEnumeration)
         {
             CheckEnumerationExtension(domainDef, enumeration, baseEnumeration);
+        }
+
+        if (type is SurfaceType surface && baseType is SurfaceType baseSurface)
+        {
+            CheckLineAttributesExtension(domainDef, surface.LineAttributes, baseSurface.LineAttributes?.Target, surface.LineAttributes);
         }
 
         if (type is OidType oidType && baseType is OidType baseOidType)
@@ -1339,9 +1345,10 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
         CheckFormattedRangeHasFormat(attributeDef, attributeDef.TypeDef);
         CheckRefSystems(attributeDef, attributeDef.TypeDef);
+        CheckLineAttributesStructure(attributeDef, attributeDef.TypeDef);
 
         // RefHB 3.6.1/3.6.4: an extended attribute may only narrow its base attribute.
-        if (attributeDef.Properties.Contains(Property.Extended) && FindBaseAttribute(attributeDef) is { } baseAttribute)
+        if (attributeDef.Properties.Contains(Property.Extended) && AttributeInheritance.FindBaseAttribute(attributeDef) is { } baseAttribute)
         {
             CheckAttributeNarrowing(attributeDef, baseAttribute);
         }
@@ -1413,6 +1420,75 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         {
             CheckEnumerationExtension(attribute, enumeration, baseEnumeration);
         }
+
+        // The line attributes the extended attribute's type declares itself (inline or through its domain) against
+        // those the base attribute ends up with, found as the path resolver finds them: an intermediate extension
+        // that declares none keeps the inherited ones even when it is typed by a domain, which otherwise replaces
+        // the inherited type (EffectiveTypeOf). Reported at the clause if it is written in the attribute.
+        var lineAttributes = AttributeInheritance.DeclaredLineAttributes(attribute.TypeDef);
+        CheckLineAttributesExtension(attribute, lineAttributes, AttributeInheritance.LineAttributesOf(baseAttribute),
+            lineAttributes == (attribute.TypeDef as SurfaceType)?.LineAttributes ? lineAttributes : null);
+    }
+
+    /// <summary>
+    /// RefHB 2.3 2.8.12.2-25: the line attributes of a surface or area are defined by a structure
+    /// (<c>LINE ATTRIBUTES Structure-Name</c>, RefHB 2.3 2.8.12.2-27), so a class is rejected, "die aber nur lokale
+    /// Attribute und Funktionsaufrufe aufweisen darf". The manual does not define local attributes; read like the
+    /// ili2c message catalogue (err_lineType_inLineTable, err_lineType_compositionLineAttr,
+    /// err_lineType_aggregateLineAttr): a value held by the boundary line itself, so neither a line geometry of its
+    /// own nor a substructure or a reference to another object. Inherited attributes of the structure count too.
+    /// An unresolved name is already reported by the resolver.
+    /// </summary>
+    private void CheckLineAttributesStructure(IInterlisDefinition element, TypeDef type)
+    {
+        if (type is not SurfaceType { LineAttributes: { Target: { } lineAttributes } reference })
+        {
+            return;
+        }
+
+        if (!lineAttributes.IsStructure)
+        {
+            ReportError(element, reference, $"the line attributes '{lineAttributes.Name}' must be a structure, not a class");
+            return;
+        }
+
+        var visited = new HashSet<ClassDef>();
+        for (var structure = lineAttributes; structure != null && visited.Add(structure); structure = structure.Extends?.Target)
+        {
+            foreach (var attribute in structure.InDeclarationOrder().OfType<AttributeDef>())
+            {
+                var kind = attribute.TypeDef.Underlying() switch
+                {
+                    ILineType => "a POLYLINE, SURFACE or AREA attribute",
+                    ObjectType => "a structure attribute",
+                    ReferenceType => "a reference attribute",
+                    _ => null,
+                };
+                if (kind != null)
+                {
+                    ReportError(element, reference, $"the line attributes '{lineAttributes.Name}' may have only local attributes and function calls, but '{attribute.Name}' is {kind}");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// RefHB 2.3 2.8.12.2-25: an extended surface or area either declares no line attributes, and keeps the inherited
+    /// ones (<see cref="SurfaceType.MergeWithBase"/> for domains, <see cref="AttributeInheritance.LineAttributesOf"/> for
+    /// attributes), or declares a structure that is an extension of the inherited
+    /// structure; this is how an extension adds further line attributes (RefHB 2.3 2.8.13.4-5). Repeating the
+    /// inherited structure is allowed, as repeating any unchanged definition part is (RefHB 2.3 2.8-5). Line
+    /// attributes added to a surface without any are always allowed.
+    /// </summary>
+    private void CheckLineAttributesExtension(IInterlisDefinition element, Reference<ClassDef>? declared, ClassDef? inherited, ISourceRange? location)
+    {
+        if (declared?.Target is { } lineAttributes
+            && inherited != null
+            && lineAttributes != inherited
+            && !ExtendsTransitively(lineAttributes, inherited))
+        {
+            ReportError(element, location, $"the line attributes '{lineAttributes.Name}' must be an extension of the inherited line attributes '{inherited.Name}'");
+        }
     }
 
     /// <summary>
@@ -1430,38 +1506,12 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         if (attribute.Properties.Contains(Property.Extended)
             && attribute.TypeDef.Extends == null
             && (visited ??= new HashSet<AttributeDef>()).Add(attribute)
-            && FindBaseAttribute(attribute) is { } baseAttribute)
+            && AttributeInheritance.FindBaseAttribute(attribute) is { } baseAttribute)
         {
             return attribute.TypeDef.MergeWithBase(EffectiveTypeOf(baseAttribute, visited));
         }
 
         return EffectiveTypeOf(attribute.TypeDef);
-    }
-
-    private static AttributeDef? FindBaseAttribute(AttributeDef attribute) => attribute.Parent switch
-    {
-        ClassDef classDef => FindBaseAttribute(classDef, attribute.Name),
-        AssociationDef associationDef => FindBaseAttribute(associationDef, attribute.Name),
-        _ => null,
-    };
-
-    /// <summary>
-    /// The nearest attribute (or role) of the given name inherited through the container's <c>EXTENDS</c> chain.
-    /// Guarded against an extension cycle (reported by <see cref="CheckExtendsCycle"/>), which would otherwise
-    /// loop this walk forever.
-    /// </summary>
-    private static AttributeDef? FindBaseAttribute<T>(T container, string name) where T : class, IInterlisDefinitionContainer, IExtending<T>
-    {
-        var visited = new HashSet<T>();
-        for (var baseContainer = container.Extends?.Target; baseContainer != null && visited.Add(baseContainer); baseContainer = baseContainer.Extends?.Target)
-        {
-            if (baseContainer.Content.TryGetValue(name, out var element) && element is AttributeDef baseAttribute)
-            {
-                return baseAttribute;
-            }
-        }
-
-        return null;
     }
 
     private void CheckRoleAttribute(AttributeDef role, RoleType roleType)
