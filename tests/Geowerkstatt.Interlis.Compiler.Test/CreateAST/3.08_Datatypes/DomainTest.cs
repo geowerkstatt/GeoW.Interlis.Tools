@@ -744,6 +744,24 @@ public class DomainTest
             AssertOutput: false));
 
         yield return FullFile(new(
+            "Domain constraints are rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Percent = 0 .. 100 CONSTRAINTS aboveHalf: THIS > 50, notFull: THIS < 100;
+            END Model.
+            """,
+            Description: """
+                The DomainDef of RefHB 2.3 ends with the type (2.8-10); domain constraints came with RefHB 2.4 (3.8-10).
+                The syntax version check covers the whole CONSTRAINTS clause.
+                """,
+            ExpectedErrors: ["CONSTRAINTS in a domain definition is not available in INTERLIS 2.3 at 4:27-4:80."],
+            RefHB: "3.8-10",
+            RefHB23: "2.8-10",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "Unknown name in a domain constraint is rejected",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =

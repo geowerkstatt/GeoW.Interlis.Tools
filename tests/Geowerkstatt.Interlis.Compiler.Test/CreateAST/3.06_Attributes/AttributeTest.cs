@@ -577,6 +577,29 @@ public class AttributeTest
             }));
 
         yield return Rule(new(
+            "Bag of type attribute is rejected",
+            "Name : BAG OF TEXT;",
+            Description: """
+                In RefHB 2.3 BAG OF and LIST OF take only a structure: 'OF' RestrictedStructureRef (2.6.1-11); RefHB 2.4
+                allows any AttrType (3.6.1-11). A written type is certainly no structure, so the syntax version check
+                rejects it; the AST is still built as in INTERLIS 2.4.
+                """,
+            ExpectedErrors: ["BAG OF a type other than a structure is not available in INTERLIS 2.3 at 1:7-1:18."],
+            RefHB: "3.6.1-11",
+            RefHB23: "2.6.1-11",
+            Versions: [InterlisLanguage.Interlis23],
+            Expected: new AttributeDef
+            {
+                Name = "Name",
+                NameLocations = { new RangePosition(0, 0, 0, 4) },
+                TypeDef = new TextType
+                {
+                    Cardinality = new Cardinality { Min = 0, Max = Cardinality.Unbound },
+                    SourceRange = new RangePosition(0, 14, 0, 18),
+                },
+            }));
+
+        yield return Rule(new(
             "List of type attribute",
             "Name : LIST OF TEXT;",
             RefHB: "3.6.1-11",
@@ -607,6 +630,19 @@ public class AttributeTest
                     SourceRange = new RangePosition(0, 21, 0, 25),
                 },
             }));
+
+        yield return Rule(new(
+            "List of reference attribute with cardinality is rejected",
+            "Name : LIST {1..5} OF REFERENCE TO Other;",
+            Description: """
+                A reference is no RestrictedStructureRef either (RefHB 2.3 2.6.1-11), so LIST OF with a reference is
+                rejected like one with a type; the diagnostic covers the collection keyword up to the end of the type.
+                """,
+            ExpectedErrors: ["LIST OF a type other than a structure is not available in INTERLIS 2.3 at 1:7-1:40."],
+            RefHB: "3.6.1-11",
+            RefHB23: "2.6.1-11",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
 
         yield return Rule(new(
             "Domain reference as attribute type",

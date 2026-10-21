@@ -1,6 +1,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Geowerkstatt.Interlis.Compiler.CreateAST;
 
@@ -17,8 +18,17 @@ namespace Geowerkstatt.Interlis.Compiler.CreateAST;
 /// the AST visitor sees it. The tree may come from error recovery, so every token and label is checked for presence.
 /// </para>
 /// <para>
-/// A diagnostic covers the tokens of the construct: from its first keyword to the end of what the keywords introduce
-/// (e.g. <c>LINE ATTRIBUTES Name</c>).
+/// A diagnostic covers the written tokens its construct names, never the whole definition around them: a clause the
+/// other version lacks from its first keyword to its end (<c>LINE ATTRIBUTES Name</c>, <c>CONSTRAINTS name: …</c> of a
+/// domain, <c>UNIQUE (BASKET)</c>, a constraint's <c>Name :</c>), a keyword (<c>DATE</c>) or operator (<c>+</c>) on its
+/// own, and a form the other version restricts as a whole (<c>WITHOUT OVERLAPS</c> without its tolerance,
+/// <c>BAG OF</c> with its type, the expression after <c>:=</c>, a function name with its empty parentheses).
+/// </para>
+/// <para>
+/// The 14 keywords new in INTERLIS 2.4 (<c>MULTISURFACE</c>, <c>CONTEXT</c>, …) never reach this check in a 2.3 file:
+/// the reader turns them into names (<see cref="InterlisReader.RunLexer"/>), so the parser
+/// reports their constructs as syntax errors. The syntax differences that need resolved names (<c>BAG OF</c> a domain,
+/// <c>CONSTRAINTS OF</c> a view) are left to the type checker.
 /// </para>
 /// </summary>
 internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, InterlisLanguage language) : Interlis24ParserBaseVisitor<object?>, IParseTreeListener
@@ -26,14 +36,68 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
     private readonly ILogger logger = loggerFactory.CreateLogger<SyntaxVersionChecker>();
 
     /// <summary>
+    /// <c>DATE</c>, <c>TIMEOFDAY</c> and <c>DATETIME</c> are types only in INTERLIS 2.4 (DateTimeType, RefHB 2.4 3.8.7-3).
+    /// The BaseType of RefHB 2.3 has no date type (RefHB 2.3 2.8-13), and <c>DATE</c> is only a reserved word kept from
+    /// INTERLIS 1 (RefHB 2.3 2.2.7-2); the other two are names in a 2.3 file and never get here.
+    /// </summary>
+    public override object? VisitDateTimeType(Interlis24Parser.DateTimeTypeContext context)
+    {
+        if (!language.DateTimeTypes && context.kind is { TokenIndex: >= 0 } kind)
+        {
+            ReportUnavailable(kind.Text, kind, kind);
+        }
+
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// A domain may end in <c>CONSTRAINTS Name: Logical-Expression, …</c> only in INTERLIS 2.4 (DomainDef, RefHB 2.4 3.8-10);
+    /// the DomainDef of RefHB 2.3 ends with the type (RefHB 2.3 2.8-10).
+    /// </summary>
+    public override object? VisitDomainTypeDef(Interlis24Parser.DomainTypeDefContext context)
+    {
+        if (!language.DomainConstraints && IsPresent(context.CONSTRAINTS()))
+        {
+            var constraints = context.domainConstraint();
+            ReportUnavailable("CONSTRAINTS in a domain definition", context.CONSTRAINTS().Symbol, constraints.Length > 0 ? StopOf(constraints[^1]) : null);
+        }
+
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// <c>WITHOUT OVERLAPS</c> may stand without a tolerance only in INTERLIS 2.4 (IntersectionDef, RefHB 2.4 3.8.12.2-32:
+    /// <c>[ '&gt;' Dec ]</c>); RefHB 2.3 requires <c>'&gt;' Dec</c> (RefHB 2.3 2.8.12.2-24).
     /// <c>LINE ATTRIBUTES Structure-Name</c> exists only in INTERLIS 2.3 (LineAttrDef, RefHB 2.3 2.8.12.2-27); RefHB 2.4
     /// removed line attributes (RefHB 2.4 1.2-23).
     /// </summary>
     public override object? VisitLineType(Interlis24Parser.LineTypeContext context)
     {
+        if (!language.OverlapsWithoutTolerance && IsPresent(context.WITHOUT()) && IsPresent(context.OVERLAPS()) && context.GREATER() is null)
+        {
+            ReportUnavailable("WITHOUT OVERLAPS without a tolerance", context.WITHOUT().Symbol, context.OVERLAPS().Symbol);
+        }
+
         if (!language.LineAttributes && IsPresent(context.LINE()) && IsPresent(context.ATTRIBUTES()))
         {
             ReportUnavailable("LINE ATTRIBUTES", context.LINE().Symbol, context.lineAttributes?.Stop ?? context.ATTRIBUTES().Symbol);
+        }
+
+        return VisitChildren(context);
+    }
+
+    /// <summary>
+    /// <c>BAG OF</c> and <c>LIST OF</c> take any attribute type only in INTERLIS 2.4 (AttrTypeDef, RefHB 2.4 3.6.1-11:
+    /// <c>'OF' AttrType</c>); RefHB 2.3 allows only a structure (<c>'OF' RestrictedStructureRef</c>, RefHB 2.3 2.6.1-11).
+    /// Only a written type or reference is certainly no structure here; a name may denote a domain or a structure, which
+    /// the type checker tells apart once it is resolved.
+    /// </summary>
+    public override object? VisitAttrTypeDef(Interlis24Parser.AttrTypeDefContext context)
+    {
+        var collection = context.BAG() ?? context.LIST();
+        if (!language.BagOfAnyType && IsPresent(collection) && IsPresent(context.OF()) && context.attrType() is { } attrType && (attrType.type() is not null || attrType.referenceAttr() is not null))
+        {
+            ReportUnavailable($"{collection.GetText()} OF a type other than a structure", collection.Symbol, StopOf(attrType));
         }
 
         return VisitChildren(context);
@@ -44,8 +108,11 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
         logger.LogError("{Construct} is not available in {Language} at {Range}.", construct, language.DisplayName, start.ToRange(stop));
     }
 
+    /// <summary>The last token of <paramref name="context"/>, or <see langword="null"/> if error recovery left it without one.</summary>
+    private static IToken? StopOf(ParserRuleContext context) => context.Stop is { } stop && stop.TokenIndex >= context.Start.TokenIndex ? stop : null;
+
     /// <summary>Whether <paramref name="terminal"/> was matched in the input, rather than missing or conjured up by error recovery.</summary>
-    private static bool IsPresent(ITerminalNode? terminal) => terminal is not null and not IErrorNode && terminal.Symbol.TokenIndex >= 0;
+    private static bool IsPresent([NotNullWhen(true)] ITerminalNode? terminal) => terminal is not null and not IErrorNode && terminal.Symbol.TokenIndex >= 0;
 
     /// <summary>Visits the tree of the rule the reader parses once it is complete: the outermost rule, which has no parent.</summary>
     void IParseTreeListener.ExitEveryRule(ParserRuleContext ctx)

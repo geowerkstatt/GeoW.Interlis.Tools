@@ -523,6 +523,30 @@ public class LineTypeTest
             }));
 
         yield return Rule(new(
+            "Surface without overlaps without explicit tolerance is rejected",
+            "Attr : SURFACE VERTEX CoordD WITHOUT OVERLAPS;",
+            Description: """
+                The IntersectionDef of RefHB 2.3 requires the tolerance: 'WITHOUT' 'OVERLAPS' '>' Dec (2.8.12.2-24); RefHB 2.4
+                made it optional (3.8.12.2-32). The AST is still built as in INTERLIS 2.4.
+                """,
+            ExpectedErrors: ["WITHOUT OVERLAPS without a tolerance is not available in INTERLIS 2.3 at 1:29-1:45."],
+            RefHB: "3.8.12.2-32",
+            RefHB23: "2.8.12.2-24",
+            Versions: [InterlisLanguage.Interlis23],
+            Expected: new AttributeDef
+            {
+                Name = "Attr",
+                NameLocations = { new RangePosition(0, 0, 0, 4) },
+                TypeDef = new SurfaceType
+                {
+                    VertexType = new Reference<DomainDef> { Path = { new("CoordD") } },
+                    WithoutOverlaps = new WithoutOverlapsDef.Implicit(),
+                    Cardinality = new Cardinality { Min = 0, Max = 1 },
+                    SourceRange = new RangePosition(0, 7, 0, 45),
+                },
+            }));
+
+        yield return Rule(new(
             "Surface with line attributes",
             "Attr : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001 LINE ATTRIBUTES LAttrs;",
             Description: """
