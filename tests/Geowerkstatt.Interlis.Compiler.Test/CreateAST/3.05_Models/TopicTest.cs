@@ -1459,6 +1459,29 @@ public class TopicTest
                 """,
             AssertOutput: false));
 
+
+        yield return Rule(new(
+            "Deferred generics in an INTERLIS 2.3 model",
+            """
+            TOPIC TestA =
+                DEFERRED GENERICS Coord;
+            END TestA;
+            """,
+            Description: """
+                The TopicDef of RefHB 2.3 has no DEFERRED GENERICS (2.5.2-4; RefHB 2.4 3.5.2-7 added it), and both words are
+                names in INTERLIS 2.3 (Tabelle 1, 2.2.7-3, lacks them): the INTERLIS 2.4 clause is a syntax error plus the
+                keyword messages.
+                """,
+            ExpectedErrors: ["Compile error at 2:4-2:12 mismatched input 'DEFERRED' expecting {'ASSOCIATION', 'BASKET', 'CLASS', 'CONSTRAINTS', 'DEFERRED', 'DEPENDS', 'DOMAIN', 'END', 'FUNCTION', 'GRAPHIC', 'OID', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'UNIT', 'VIEW'}."],
+            ExpectedInfo:
+            [
+                "'DEFERRED' at 2:4-2:12 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'GENERICS' at 2:13-2:21 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+            ],
+            RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""

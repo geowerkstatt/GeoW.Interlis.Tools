@@ -1046,6 +1046,57 @@ public class ModelTest
                 URI = "http://example.com",
                 Version = "1.0.0",
             }));
+
+        yield return Rule(new(
+            "Model with no incremental transfer in an INTERLIS 2.3 model",
+            """
+            MODEL Model NOINCREMENTALTRANSFER AT "http://example.com" VERSION "1.0.0" =
+            END Model.
+            """,
+            Description: """
+                The ModelDef of RefHB 2.3 has no NOINCREMENTALTRANSFER (2.5.1-9), and the word is a name in INTERLIS 2.3
+                (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 header is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:12-1:33 extraneous input 'NOINCREMENTALTRANSFER' expecting {'(', 'AT', 'NOINCREMENTALTRANSFER'}."],
+            ExpectedInfo: ["'NOINCREMENTALTRANSFER' at 1:12-1:33 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Model with explicit charset in an INTERLIS 2.3 model",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" = CHARSET "UTF-8";
+            END Model.
+            """,
+            Description: """
+                The ModelDef of RefHB 2.3 has no CHARSET (2.5.1-9), and the word is a name in INTERLIS 2.3 (Tabelle 1,
+                2.2.7-3, lacks it): the INTERLIS 2.4 header is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:54-1:61 mismatched input 'CHARSET' expecting {'CHARSET', 'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'IMPORTS', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW', 'XMLNS'}."],
+            ExpectedInfo: ["'CHARSET' at 1:54-1:61 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Model with explicit XML namespace in an INTERLIS 2.3 model",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" = XMLNS "https://www.example.com/awesomenamespace";
+            END Model.
+            """,
+            Description: """
+                The ModelDef of RefHB 2.3 has no XMLNS (2.5.1-9), and the word is a name in INTERLIS 2.3 (Tabelle 1,
+                2.2.7-3, lacks it): the INTERLIS 2.4 header is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:54-1:59 mismatched input 'XMLNS' expecting {'CHARSET', 'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'IMPORTS', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW', 'XMLNS'}."],
+            ExpectedInfo: ["'XMLNS' at 1:54-1:59 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""

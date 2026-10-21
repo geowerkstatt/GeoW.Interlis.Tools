@@ -876,6 +876,25 @@ public class DomainTest
                 effective domain, so we reject the reuse.
                 """,
             AssertOutput: false));
+
+        yield return Rule(new(
+            "Generic domain in an INTERLIS 2.3 model",
+            "Coord (GENERIC) = COORD NUMERIC, NUMERIC;",
+            Description: """
+                The DomainDef of RefHB 2.3 allows only Properties<ABSTRACT,FINAL> (2.8-10; RefHB 2.4 3.8-10 added GENERIC),
+                and GENERIC is a name in INTERLIS 2.3 (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 property is a syntax
+                error plus the keyword message.
+                """,
+            ExpectedErrors:
+            [
+                "Compile error at 1:7-1:14 mismatched input 'GENERIC' expecting {'ABSTRACT', 'EXTENDED', 'EXTERNAL', 'FINAL', 'GENERIC', 'HIDING', 'OID', 'ORDERED', 'TRANSIENT'}.",
+                "Compile error at 1:7-1:14 Property 'GENERIC' is not one of the allowed properties ('ABSTRACT', 'GENERIC', 'FINAL').",
+            ],
+            ExpectedInfo: ["'GENERIC' at 1:7-1:14 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8-10",
+            RefHB23: "2.8-10",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""

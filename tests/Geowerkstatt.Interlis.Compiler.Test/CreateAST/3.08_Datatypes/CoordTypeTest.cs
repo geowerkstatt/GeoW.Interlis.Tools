@@ -450,6 +450,34 @@ public class CoordTypeTest
             RefHB: "3.8.8-30",
             Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
+
+        yield return Rule(new(
+            "Multicoord attribute in an INTERLIS 2.3 model",
+            "Attr : MULTICOORD 0.000 .. 100.000, 0.000 .. 100.000;",
+            Description: """
+                The CoordinateType of RefHB 2.3 has no MULTICOORD (2.8.8-10), and the word is a name in INTERLIS 2.3
+                (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 type is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:18-1:23 mismatched input '0.000' expecting {';', ':='}."],
+            ExpectedInfo: ["'MULTICOORD' at 1:7-1:17 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8.8-12",
+            RefHB23: "2.8.8-10",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Coordinate reference system in an INTERLIS 2.3 model",
+            "Attr : COORD 0.00 .. 100.00, 0.00 .. 100.00 REFSYS \"EPSG:21781\";",
+            Description: """
+                The CoordinateType of RefHB 2.3 has no REFSYS (2.8.8-10), and the word is a name in INTERLIS 2.3
+                (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 clause is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:44-1:50 mismatched input 'REFSYS' expecting {';', ':='}."],
+            ExpectedInfo: ["'REFSYS' at 1:44-1:50 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8.8-12",
+            RefHB23: "2.8.8-10",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""

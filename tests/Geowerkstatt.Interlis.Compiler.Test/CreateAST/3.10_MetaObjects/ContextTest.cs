@@ -467,6 +467,26 @@ public class ContextTest
             RefHB: "3.10.3-11",
             RefHB23: "2.10.3-7",
             AssertOutput: false));
+
+        yield return FullFile(new(
+            "Context in an INTERLIS 2.3 model",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                CONTEXT Ctx =
+                    GCoord = CCoord;
+            END Model.
+            """,
+            Description: """
+                The ModelDef of RefHB 2.3 has no ContextDef (2.5.1-9; RefHB 2.4 3.5.1-9 and 3.8.8-26 added it), and CONTEXT
+                is a name in INTERLIS 2.3 (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 definition is a syntax error
+                plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 3:4-3:11 mismatched input 'CONTEXT' expecting {'CHARSET', 'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'IMPORTS', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW', 'XMLNS'}."],
+            ExpectedInfo: ["'CONTEXT' at 3:4-3:11 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8.8-26",
+            RefHB23: "2.5.1-9",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""

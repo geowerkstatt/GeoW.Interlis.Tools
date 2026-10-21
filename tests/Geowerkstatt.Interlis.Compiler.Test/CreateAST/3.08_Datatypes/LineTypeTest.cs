@@ -947,6 +947,35 @@ public class LineTypeTest
             RefHB23: "2.8.12.2-25",
             Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
+
+        yield return Rule(new(
+            "Multipolyline attribute in an INTERLIS 2.3 model",
+            "Attr : MULTIPOLYLINE WITH (STRAIGHTS, ARCS) VERTEX CoordD;",
+            Description: """
+                The LineType of RefHB 2.3 has no MULTIPOLYLINE (2.8.12.2-20), and the word is a name in INTERLIS 2.3
+                (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 type is a syntax error plus the keyword message. The
+                IdentifierTest shows the same for MULTISURFACE in a whole file, with the hint on the unresolved name.
+                """,
+            ExpectedErrors: ["Compile error at 1:21-1:25 mismatched input 'WITH' expecting {';', ':='}."],
+            ExpectedInfo: ["'MULTIPOLYLINE' at 1:7-1:20 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8.12.2-28",
+            RefHB23: "2.8.12.2-20",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Multiarea attribute in an INTERLIS 2.3 model",
+            "Attr : MULTIAREA WITH (STRAIGHTS, ARCS) VERTEX CoordD;",
+            Description: """
+                The LineType of RefHB 2.3 has no MULTIAREA (2.8.12.2-20), and the word is a name in INTERLIS 2.3
+                (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 type is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:17-1:21 mismatched input 'WITH' expecting {';', ':='}."],
+            ExpectedInfo: ["'MULTIAREA' at 1:7-1:16 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8.12.2-28",
+            RefHB23: "2.8.12.2-20",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     // Define the vertex coordinate domain so both compilers resolve it (ili2c requires VERTEX), and a structure for
