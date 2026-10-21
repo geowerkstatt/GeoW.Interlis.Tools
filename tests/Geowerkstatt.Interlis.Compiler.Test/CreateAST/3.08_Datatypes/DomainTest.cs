@@ -1006,7 +1006,7 @@ public class DomainTest
             ExpectedErrors:
             [
                 "Compile error at 1:7-1:14 mismatched input 'GENERIC' expecting {'ABSTRACT', 'EXTENDED', 'EXTERNAL', 'FINAL', 'GENERIC', 'HIDING', 'OID', 'ORDERED', 'TRANSIENT'}.",
-                "Compile error at 1:7-1:14 Property 'GENERIC' is not one of the allowed properties ('ABSTRACT', 'GENERIC', 'FINAL').",
+                "Compile error at 1:7-1:14 Property 'GENERIC' is not one of the allowed properties ('ABSTRACT', 'FINAL').",
             ],
             ExpectedInfo: ["'GENERIC' at 1:7-1:14 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
             RefHB: "3.8-10",

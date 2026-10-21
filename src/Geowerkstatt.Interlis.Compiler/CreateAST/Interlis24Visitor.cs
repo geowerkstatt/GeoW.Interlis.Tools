@@ -2177,6 +2177,9 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         var result = new HashSet<Property>();
         if (context == null) return result;
 
+        // A keyword the language uses as a name is no property there: GENERIC is a property only in INTERLIS 2.4
+        // (DomainDef, RefHB 2.4 3.8-10) and a name in INTERLIS 2.3 (RefHB 2.3 2.8-10, Tabelle 1 2.2.7-3).
+        allowedProperties = allowedProperties.Where(property => !Language.KeywordsUsableAsNames.Contains(property)).ToArray();
         var properties = VisitProperties(context);
         foreach (var property in properties)
         {
