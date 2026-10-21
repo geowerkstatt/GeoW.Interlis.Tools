@@ -40,11 +40,15 @@ public class IdentifierTest
             MODEL TABLE AT "http://example.com" VERSION "1.0.0" =
             END TABLE.
             """,
+            Description: """
+                TABLE is a keyword of INTERLIS 1 that no syntax rule of INTERLIS 2 uses, but both Tabelle 1 keep it
+                reserved for compatibility (RefHB 2.3 2.2.7-2, RefHB 2.4 3.2.7-2), so it cannot be a name in either version.
+                """,
             ExpectedErrors: ["Compile error at 1:6-1:11 mismatched input 'TABLE' expecting IDENTIFIER."],
-            RefHB: "3.2.2-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB: "3.2.7-2",
+            RefHB23: "2.2.7-2",
             Expected: null,
-            Ili2cDivergenceReason: "we reserve TABLE for compatibility with older INTERLIS and reject it as a name, ili2c accepts it"));
+            Ili2cDivergenceReason: "we reserve TABLE as a former INTERLIS 1 keyword (RefHB 2.3 2.2.7-2, RefHB 2.4 3.2.7-2) and reject it as a name, ili2c accepts it"));
 
         yield return Rule(new(
             "Identifier must not start with a digit",
