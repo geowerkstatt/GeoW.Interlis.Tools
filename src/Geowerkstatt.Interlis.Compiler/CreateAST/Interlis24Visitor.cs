@@ -316,6 +316,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
             Version = context.modelVersion.WhenNotNull(VisitString),
             Xmlns = context.xmlns.WhenNotNull(VisitString),
             Explanation = GetExplanation(context.EXPLANATION()),
+            Contracted = context.CONTRACTED() != null,
             Type =
                 context.TYPE() != null ? ModelDef.ModelType.Type :
                 context.REFSYSTEM() != null ? ModelDef.ModelType.Refsystem :

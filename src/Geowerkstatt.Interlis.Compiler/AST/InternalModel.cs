@@ -26,10 +26,13 @@ public static class InternalModel
         // the version; the OID hierarchy and SurfaceEdge.LineAttrs follow the flags the checks read too.
         var annex24 = language.Version >= 2.4;
 
-        // RefHB 2.3 Anhang A-3 declares the model CONTRACTED; the AST has no CONTRACTED yet.
+        // RefHB 2.3 Anhang A-3 declares the model CONTRACTED, as its own rules demand: it defines functions, which
+        // RefHB 2.3 2.14-1 allows only in contracts. RefHB 2.4 Anhang A-3 does not, CONTRACTED having no function
+        // anymore (RefHB 2.4 3.5.1-12).
         var interlis = new ModelDef
         {
             Name = "INTERLIS",
+            Contracted = language.ContractsRequired,
             Type = ModelDef.ModelType.Type,
             Language = "en",
             URI = "http://www.interlis.ch/",

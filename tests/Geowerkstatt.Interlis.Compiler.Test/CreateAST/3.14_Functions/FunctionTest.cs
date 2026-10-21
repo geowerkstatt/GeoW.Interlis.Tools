@@ -899,6 +899,54 @@ public class FunctionTest
                 },
             }));
 
+        const string functionsInModelAndTopic = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                FUNCTION Half (Value : NUMERIC) : NUMERIC;
+                TOPIC Topic =
+                    FUNCTION Twice (Value : NUMERIC) : NUMERIC;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Functions in a model that is not CONTRACTED",
+            functionsInModelAndTopic,
+            Description: "In RefHB 2.4 CONTRACTED has no function anymore (3.5.1-12), so any model may define functions.",
+            RefHB: "3.5.1-12",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Functions in a model that is not CONTRACTED are rejected",
+            functionsInModelAndTopic,
+            Description: """
+                A function definition "ist nur innerhalb von Kontrakten zulässig, da sonst eine automatische Auswertung
+                der Modelle nicht mehr gewährleistet ist" (RefHB 2.3 2.14-1), in the model as well as in a topic, and
+                such a model must be declared CONTRACTED (2.5.1-11).
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Half' at 3:4-3:46: a function definition requires the model 'Model' to be declared CONTRACTED in INTERLIS 2.3.",
+                "Type check error in 'Model.Topic.Twice' at 5:8-5:51: a function definition requires the model 'Model' to be declared CONTRACTED in INTERLIS 2.3.",
+            ],
+            RefHB23: "2.14-1",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Functions in a CONTRACTED model",
+            """
+            CONTRACTED MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                FUNCTION Half (Value : NUMERIC) : NUMERIC;
+                TOPIC Topic =
+                    FUNCTION Twice (Value : NUMERIC) : NUMERIC;
+                END Topic;
+            END Model.
+            """,
+            RefHB: "3.14-1",
+            RefHB23: "2.14-1",
+            AssertOutput: false));
+
         yield return FullFile(new(
             "Predefined function length is called",
             """

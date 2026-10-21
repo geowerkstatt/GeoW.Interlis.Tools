@@ -47,15 +47,16 @@ public class InternalModelTest
 
     /// <summary>RefHB 2.3 Anhang A-3 and RefHB 2.4 Anhang A-3.</summary>
     [Test]
-    [Arguments(2.3, "2005-06-16")]
-    [Arguments(2.4, "2014-07-09")]
-    public async Task HeaderFollowsAnhangA(double version, string modelVersion)
+    [Arguments(2.3, "2005-06-16", true)]
+    [Arguments(2.4, "2014-07-09", false)]
+    public async Task HeaderFollowsAnhangA(double version, string modelVersion, bool contracted)
     {
         var model = InterlisLanguage.ForVersion(version).PredefinedModel;
 
         using (Assert.Multiple())
         {
             await Assert.That(model.Name).IsEqualTo("INTERLIS");
+            await Assert.That(model.Contracted).IsEqualTo(contracted);
             await Assert.That(model.Type).IsEqualTo(ModelDef.ModelType.Type);
             await Assert.That(model.Language).IsEqualTo("en");
             await Assert.That(model.URI).IsEqualTo("http://www.interlis.ch/");

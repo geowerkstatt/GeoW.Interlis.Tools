@@ -148,6 +148,41 @@ public class ModelTest
                 },
             }));
 
+        const string symbologyModel = """
+            SYMBOLOGY MODEL Model AT "http://example.com" VERSION "1.0.0" =
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Symbology model that is not CONTRACTED",
+            symbologyModel,
+            Description: "In RefHB 2.4 CONTRACTED has no function anymore (3.5.1-12), so a symbology model need not be CONTRACTED.",
+            RefHB: "3.5.1-12",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Symbology model that is not CONTRACTED is rejected",
+            symbologyModel,
+            Description: """
+                "Signaturenmodelle sind nur im Zusammenhang mit Kontrakten zulässig", and a model
+                that needs a contract must be declared CONTRACTED (2.5.1-11).
+                """,
+            ExpectedErrors: ["Type check error in 'Model' at 2:0-3:10: a SYMBOLOGY model must be declared CONTRACTED in INTERLIS 2.3."],
+            RefHB23: "2.5.1-4",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "CONTRACTED symbology model",
+            """
+            CONTRACTED SYMBOLOGY MODEL Model AT "http://example.com" VERSION "1.0.0" =
+            END Model.
+            """,
+            RefHB: "3.5.1-4",
+            RefHB23: "2.5.1-4",
+            AssertOutput: false));
+
         yield return Rule(new(
             "Model language",
             """
@@ -244,6 +279,7 @@ public class ModelTest
                 },
                 DocComments = { "/** A model with all optional fields set */" },
                 MetaAttributes = { { "EPSG", "2056" } },
+                Contracted = true,
                 Type = ModelDef.ModelType.Type,
                 NoIncrementalTransfer = true,
                 Language = "en",
@@ -785,20 +821,50 @@ public class ModelTest
             RefHB23: "2.5.1-10",
             AssertOutput: false));
 
+        const string translationNotContractedLikeOriginal = """
+            CONTRACTED MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
+            END Original.
+
+            MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0"
+              TRANSLATION OF Original ["1.0.0"] =
+            END Translated.
+            """;
+
         yield return FullFile(new(
             "Translated model is not CONTRACTED like the original",
-            """
-            CONTRACTED MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
-            MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] = END Translated.
-            """,
+            translationNotContractedLikeOriginal,
             Description: """
-                RefHB 3.5.1-10 / ili2c Model.checkTranslationOf: the model kind (TYPE, REFSYSTEM, SYMBOLOGY) is part
-                of the mirrored structure.
+                A translation mirrors the original apart from the names (RefHB 3.5.1-10), but CONTRACTED has no function
+                anymore in INTERLIS 2.4 (RefHB 3.5.1-12), so it need not be repeated.
                 """,
             RefHB: "3.5.1-12",
             Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false,
             Ili2cDivergenceReason: "ili2c requires a translation to repeat the original's CONTRACTED declaration — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept the mismatch."));
+
+        yield return FullFile(new(
+            "Translated model is not CONTRACTED like the original is rejected",
+            translationNotContractedLikeOriginal,
+            Description: """
+                In INTERLIS 2.3 CONTRACTED marks a model that uses language elements allowed only in a contract
+                (RefHB 2.3 2.5.1-11), and a translation matches its original "strukturell exakt" (2.5.1-10): it has the
+                same elements, so it needs the same declaration. ili2c agrees ("If Original is CONTRACTED, Translated
+                should be as well, and vice versa").
+                """,
+            ExpectedErrors: ["Type check error in 'Translated' at 5:0-7:15: the CONTRACTED declaration does not match the original model's, which INTERLIS 2.3 requires."],
+            RefHB23: "2.5.1-10",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Translated model is CONTRACTED like the original",
+            """
+            CONTRACTED MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
+            CONTRACTED MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] = END Translated.
+            """,
+            RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
+            AssertOutput: false));
 
         yield return FullFile(new(
             "Translated model is not a TYPE model like the original",
@@ -827,6 +893,7 @@ public class ModelTest
                 {
                     { "INTERLIS", (false, new Reference<ModelDef> { Path = { new("INTERLIS") } }) },
                 },
+                Contracted = true,
                 URI = "http://example.com",
                 Version = "1.0.0",
             }));

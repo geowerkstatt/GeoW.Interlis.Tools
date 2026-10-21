@@ -288,8 +288,9 @@ public sealed class InterlisLanguage
     /// Whether a model that uses contract-only constructs must be declared <c>CONTRACTED</c> (RefHB 2.3 2.5.1-11).
     /// In 2.3 these are <c>SYMBOLOGY</c> models (RefHB 2.3 2.5.1-4), further line forms (2.8.12.3-1), runtime
     /// parameters (2.11-4) and functions (2.14-1); <c>OID AS</c> and <c>BASKET OID AS</c> (2.5.2-14) are deliberately
-    /// exempt: ili2c does not enforce that rule and most published 2.3 models would fail it. In 2.4,
-    /// <c>CONTRACTED</c> has no function anymore (RefHB 2.4 3.5.1-12).
+    /// exempt: ili2c does not enforce that rule and most published 2.3 models would fail it. Since the declaration has a
+    /// function in 2.3, a translation must repeat it exactly like its original, which it matches "strukturell exakt"
+    /// (RefHB 2.3 2.5.1-10). In 2.4, <c>CONTRACTED</c> has no function anymore (RefHB 2.4 3.5.1-12).
     /// </summary>
     public bool ContractsRequired { get; }
 

@@ -602,10 +602,10 @@ public class ResilienceTest
         yield return FullFile(new(
             "Function definition with an open argument list in an INTERLIS 2.3 model",
             """
-            MODEL M AT "urn:example" VERSION "1" =
+            CONTRACTED MODEL M AT "urn:example" VERSION "1" =
                 FUNCTION f (
             """,
-            Description: "An argument list that is opened but not closed is no empty list, so only the syntax error is reported (RefHB 2.3 2.14-16).",
+            Description: "An argument list that is opened but not closed is no empty list, so only the syntax error is reported (RefHB 2.3 2.14-16). The model is CONTRACTED, as a 2.3 model with functions must be (RefHB 2.3 2.14-1).",
             ExpectedErrors: ["Compile error at 3:16-3:17 mismatched input '<EOF>' expecting {')', IDENTIFIER}."],
             AssertOutput: false,
             RefHB23: "2.14-16",

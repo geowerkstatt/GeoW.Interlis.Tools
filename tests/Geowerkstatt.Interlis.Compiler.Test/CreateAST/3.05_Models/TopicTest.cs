@@ -989,6 +989,30 @@ public class TopicTest
             }));
 
         yield return FullFile(new(
+            "OID assignments in a model that is not CONTRACTED",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    BASKET OID AS INTERLIS.UUIDOID;
+                    OID AS INTERLIS.STANDARDOID;
+                    CLASS Parcel =
+                        OID AS INTERLIS.UUIDOID;
+                    END Parcel;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.3 2.5.2-14 allows OID AS and BASKET OID AS "nur im Rahmen von Kontrakten", which would require a
+                CONTRACTED model (2.5.1-11). This is the one deliberate exception to the manual:
+                the sentence stands only in the topic chapter, ili2c does not enforce it, RefHB 2.4 dropped contracts
+                (3.5.1-12), and about a quarter of the published 2.3 models assign OIDs without being CONTRACTED. So the
+                assignments are accepted in both versions.
+                """,
+            RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "Topic redefines OID",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =

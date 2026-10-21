@@ -27,16 +27,18 @@ public class LineFormTypeDefTest
                 },
             }));
 
-        yield return FullFile(new(
-            "Custom line form referencing a defined structure",
-            """
+        const string lineFormInModelThatIsNotContracted = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE BezierSegment EXTENDS INTERLIS.LineSegment =
                     ControlX: 0.000 .. 100.000;
                 END BezierSegment;
                 LINE FORM Bezier : BezierSegment;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Custom line form referencing a defined structure",
+            lineFormInModelThatIsNotContracted,
             Description: """
                 Besides the name, the structure describing the curve segment must be given — always an extension of
                 INTERLIS.LineSegment (RefHB 3.8.12.3-4). A custom LINE FORM whose structure is defined in the same
@@ -45,6 +47,19 @@ public class LineFormTypeDefTest
             RefHB: "3.8.12.3-1",
             Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires the model to be CONTRACTED to define line forms — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept line form definitions in any model.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Custom line form in a model that is not CONTRACTED is rejected",
+            lineFormInModelThatIsNotContracted,
+            Description: """
+                Further line forms "sind nur im Rahmen eines Kontraktes zulässig, da nicht angenommen werden kann, dass
+                ein System irgendeine Kurvenform unterstützt" (RefHB 2.3 2.8.12.3-1), and such a model must be declared
+                CONTRACTED (2.5.1-11).
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Bezier' at 6:14-6:36: a line form definition requires the model 'Model' to be declared CONTRACTED in INTERLIS 2.3."],
+            RefHB23: "2.8.12.3-1",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
         yield return Rule(new(

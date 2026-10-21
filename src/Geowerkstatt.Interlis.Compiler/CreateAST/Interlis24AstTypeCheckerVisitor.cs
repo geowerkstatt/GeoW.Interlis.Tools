@@ -67,21 +67,70 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             CheckTranslationConsistency(modelDef, originalModel);
         }
 
+        // RefHB 2.3 2.5.1-4: "Signaturenmodelle sind nur im Zusammenhang mit Kontrakten zulässig".
+        if (modelDef.Type == ModelDef.ModelType.Symbology)
+        {
+            CheckContracted(modelDef, "a SYMBOLOGY model");
+        }
+
         return base.VisitModelDef(modelDef);
+    }
+
+    /// <summary>
+    /// RefHB 2.3 2.5.1-11: "Verwendet ein Modell Sprachelemente, die einen Kontrakt verlangen, ist das Modell speziell zu
+    /// kennzeichnen (Schlüsselwort CONTRACTED)." Called for each of these language elements, which RefHB 2.3 allows
+    /// only within a contract: <c>SYMBOLOGY</c> models (2.5.1-4), further line forms (2.8.12.3-1), runtime parameters
+    /// (2.11-4) and functions (2.14-1). <c>OID AS</c> and <c>BASKET OID AS</c> are deliberately not checked, although
+    /// RefHB 2.3 2.5.2-14 allows them only in contracts too: the sentence stands only in the topic chapter, ili2c does not
+    /// enforce it, and most published 2.3 models assign OIDs without being CONTRACTED. In
+    /// INTERLIS 2.4 CONTRACTED has no function anymore (RefHB 2.4 3.5.1-12), so nothing is checked.
+    /// </summary>
+    /// <param name="element">The element that needs the contract, located in the model that must be CONTRACTED.</param>
+    /// <param name="construct">The language element as named in the message, e.g. <c>a function definition</c>.</param>
+    private void CheckContracted(IInterlisDefinition element, string construct)
+    {
+        if (language.ContractsRequired && ModelOf(element) is { Contracted: false } model)
+        {
+            ReportError(element, element == model
+                ? $"{construct} must be declared CONTRACTED in {language.DisplayName}"
+                : $"{construct} requires the model '{model.Name}' to be declared CONTRACTED in {language.DisplayName}");
+        }
+    }
+
+    /// <summary>The model that contains <paramref name="element"/>, or the element itself if it is a model.</summary>
+    private static ModelDef? ModelOf(IInterlisDefinition element)
+    {
+        for (IInterlisDefinition? current = element; current != null; current = current.Parent)
+        {
+            if (current is ModelDef model)
+            {
+                return model;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
     /// RefHB 3.5.1-10: a translation may only change names, so apart from the names the model must mirror the
     /// original: the same model kind, imports of the same models, and per container the same number and kinds of
     /// elements (ili2c agrees: "The imported models do not match." / "The number of elements in ... do not
-    /// match."). A differing <c>CONTRACTED</c> declaration is deliberately NOT an error (ili2c makes it one):
-    /// CONTRACTED has no function anymore and is kept only for compatibility (RefHB 3.5.1-12).
+    /// match."). In INTERLIS 2.4 a differing <c>CONTRACTED</c> declaration is deliberately NOT an error (ili2c makes
+    /// it one): CONTRACTED has no function anymore and is kept only for compatibility (RefHB 3.5.1-12). In
+    /// INTERLIS 2.3 it has one, marking a model that uses language elements allowed only in a contract
+    /// (RefHB 2.3 2.5.1-11), and a translation matches its original "strukturell exakt" (RefHB 2.3 2.5.1-10), so
+    /// the declarations must match there.
     /// </summary>
     private void CheckTranslationConsistency(ModelDef model, ModelDef original)
     {
         if (model.Type != original.Type)
         {
             ReportError(model, "the model kind does not match the original model's");
+        }
+
+        if (language.ContractsRequired && model.Contracted != original.Contracted)
+        {
+            ReportError(model, $"the CONTRACTED declaration does not match the original model's, which {language.DisplayName} requires");
         }
 
         CheckTranslatedImports(model, original);
@@ -589,6 +638,10 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     public override bool VisitFunctionDef([NotNull] FunctionDef functionDef)
     {
+        // RefHB 2.3 2.14-1: a function "ist nur innerhalb von Kontrakten zulässig, da sonst eine automatische
+        // Auswertung der Modelle nicht mehr gewährleistet ist", at model level as well as in a topic.
+        CheckContracted(functionDef, "a function definition");
+
         // RefHB 3.14-12: an OBJECT/OBJECTS argument takes a RestrictedClassOrAssRef — a class, an association or
         // ANYCLASS. ANYSTRUCTURE is not among its alternatives (ili2c's grammar rejects it outright); the merged
         // restricted-reference rule accepts it for uniform parsing, so it is enforced here.
@@ -630,6 +683,10 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     public override bool VisitLineFormTypeDef([NotNull] LineFormTypeDef lineFormTypeDef)
     {
+        // RefHB 2.3 2.8.12.3-1: further line forms "sind nur im Rahmen eines Kontraktes zulässig, da nicht angenommen
+        // werden kann, dass ein System irgendeine Kurvenform unterstützt".
+        CheckContracted(lineFormTypeDef, "a line form definition");
+
         // RefHB 3.8.12.3-4: the structure describing the geometry of a curve segment must always be an
         // extension of the predefined structure INTERLIS.LineSegment (which carries the segment end point every
         // curve form shares). ili2c does not enforce the rule — it accepts any structure, even a class — we
@@ -1441,6 +1498,13 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     public override bool VisitParameterDef([NotNull] ParameterDef parameterDef)
     {
+        // RefHB 2.3 2.11-4: runtime parameters (PARAMETER at model level, unlike the parameters of a meta-object
+        // class) "dürfen nur innerhalb von Modellen definiert werden, für die Kontrakte abgeschlossen sind".
+        if (parameterDef.Parent is ModelDef)
+        {
+            CheckContracted(parameterDef, "a runtime parameter");
+        }
+
         if (parameterDef.TypeDef is { } type)
         {
             CheckCollectionOfStructures(parameterDef, type);
