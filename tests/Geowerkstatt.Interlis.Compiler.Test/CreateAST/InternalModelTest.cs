@@ -34,6 +34,17 @@ public class InternalModelTest
         }
     }
 
+    [Test]
+    public async Task IsPredefinedRecognizesTheModelOfEitherVersion()
+    {
+        using (Assert.Multiple())
+        {
+            await Assert.That(InternalModel.IsPredefined(Model23)).IsTrue();
+            await Assert.That(InternalModel.IsPredefined(Model24)).IsTrue();
+            await Assert.That(InternalModel.IsPredefined(new ModelDef { Name = "INTERLIS" })).IsFalse();
+        }
+    }
+
     /// <summary>RefHB 2.3 Anhang A-3 and RefHB 2.4 Anhang A-3.</summary>
     [Test]
     [Arguments(2.3, "2005-06-16")]

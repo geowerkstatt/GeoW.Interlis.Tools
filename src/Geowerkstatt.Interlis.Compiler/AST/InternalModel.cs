@@ -16,6 +16,9 @@ public static class InternalModel
     /// <summary>The predefined model of INTERLIS 2.3.</summary>
     public static ModelDef Interlis23 => InterlisLanguage.Interlis23.PredefinedModel;
 
+    /// <summary>Whether <paramref name="model"/> is the predefined model of any INTERLIS version.</summary>
+    public static bool IsPredefined(ModelDef model) => InterlisLanguage.All.Any(language => language.PredefinedModel == model);
+
     /// <summary>Builds the predefined model of <paramref name="language"/> and the domain behind <c>NO OID</c>.</summary>
     internal static (ModelDef Model, DomainDef NoOid) Create(InterlisLanguage language)
     {
