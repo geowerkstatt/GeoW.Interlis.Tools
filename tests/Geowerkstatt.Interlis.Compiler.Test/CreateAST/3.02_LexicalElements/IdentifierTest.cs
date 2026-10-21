@@ -168,6 +168,78 @@ public class IdentifierTest
             RefHB: "3.2.7-3",
             RefHB23: "2.2.7-3",
             Expected: null));
+
+        yield return FullFile(new(
+            "Keywords new in INTERLIS 2.4 are names in INTERLIS 2.3",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    MULTISURFACE = TEXT*10;
+                TOPIC Topic =
+                    CLASS Shape =
+                        CONTEXT : MULTISURFACE;
+                    END Shape;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.3 Tabelle 1 (2.2.7-3) lacks the 14 words RefHB 2.4 added to its Tabelle 1 (3.2.7-3), and 2.2.7-2
+                reserves only the listed words, so an INTERLIS 2.3 model may use them as names. The reader turns such
+                tokens into identifiers (the names resolve like any other) and reports each occurrence, because the same
+                file is a syntax error as INTERLIS 2.4.
+                """,
+            ExpectedInfo: [
+                "'MULTISURFACE' at 4:8-4:20 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'CONTEXT' at 7:12-7:19 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'MULTISURFACE' at 7:22-7:34 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+            ],
+            RefHB23: "2.2.7-3",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Keywords new in INTERLIS 2.4 are reserved in INTERLIS 2.4",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    MULTISURFACE = TEXT*10;
+                TOPIC Topic =
+                    CLASS Shape =
+                        CONTEXT : MULTISURFACE;
+                    END Shape;
+                END Topic;
+            END Model.
+            """,
+            Description: "The INTERLIS 2.3 model above as INTERLIS 2.4: Tabelle 1 (3.2.7-3) reserves MULTISURFACE and CONTEXT, so they are syntax errors as names.",
+            ExpectedErrors: [
+                "Compile error at 4:8-4:20 extraneous input 'MULTISURFACE' expecting {'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW'}.",
+                "Compile error at 7:12-7:19 mismatched input 'CONTEXT' expecting {'ATTRIBUTE', 'CONSTRAINT', 'CONTINUOUS', 'END', 'EXISTENCE', 'MANDATORY', 'NO', 'OID', 'PARAMETER', 'SET', 'SUBDIVISION', 'UNIQUE', IDENTIFIER}.",
+                "Compile error at 7:20-7:21 extraneous input ':' expecting {'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW'}.",
+                "Compile error at 8:17-8:18 mismatched input ';' expecting '.'.",
+                "Compile error at 8:12-8:17 Start name 'Model' and end name 'Shape' do not match.",
+            ],
+            RefHB: "3.2.7-3",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "DATE rejected as a name in INTERLIS 2.3",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    DATE = TEXT*10;
+            END Model.
+            """,
+            Description: """
+                DATE is not among the words new in INTERLIS 2.4: RefHB 2.3 Tabelle 1 (2.2.7-3) already lists it as a word
+                kept from INTERLIS 1 (2.2.7-2), so it stays a keyword in a 2.3 file and cannot be a name. ili2c lets a 2.3
+                model use it.
+                """,
+            ExpectedErrors: ["Compile error at 3:8-3:12 extraneous input 'DATE' expecting {'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW'}."],
+            RefHB23: "2.2.7-2",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false,
+            Ili2cDivergenceReason: "we reserve DATE in INTERLIS 2.3 as RefHB 2.3 2.2.7-2 does (Tabelle 1, 2.2.7-3) and reject it as a name, ili2c accepts it in a 2.3 model"));
     }
 
     private static string Wrap(string fragment) => $"""
@@ -177,6 +249,9 @@ public class IdentifierTest
     public static IEnumerable<TestDataRow<CompilationTestCase>> GetTestCases()
         => RuleRows(GetCases());
 
+    public static IEnumerable<TestDataRow<CompilationTestCase>> GetFullFileTestCases()
+        => FullFileRows(GetCases());
+
     public static IEnumerable<TestDataRow<CompilationTestCase>> GetFullTestCases()
         => ComparisonRows(nameof(IdentifierTest), GetCases(), Wrap);
 
@@ -185,5 +260,12 @@ public class IdentifierTest
     public async Task ReadModelDef(CompilationTestCase data)
     {
         await TestTools.AssertReadRule(data, (p, v) => v.VisitModelDef(p.modelDef()));
+    }
+
+    [Test]
+    [MethodDataSource(nameof(GetFullFileTestCases))]
+    public async Task ReadFullFile(CompilationTestCase data)
+    {
+        await TestTools.AssertReadFile(data);
     }
 }

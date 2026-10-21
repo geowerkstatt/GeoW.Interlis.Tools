@@ -81,7 +81,7 @@ Get intermediate output from the compiler:
 var loggerFactory = LoggerFactory.Create(b => b.AddConsole());
 var reader = new InterlisReader(loggerFactory);
 
-// token stream from Lexer
+// token stream from Lexer; in a 2.3 file, the keywords new in 2.4 are names
 var tokenStream = reader.RunLexer(new StringReader("INTERLIS 2.4;"));
 
 // INTERLIS version from the header
