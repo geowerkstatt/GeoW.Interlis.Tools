@@ -560,6 +560,92 @@ public class ResilienceTest
                 """,
             AssertOutput: false,
             RefHB23: "2.8.12.2-27"));
+
+        yield return FullFile(new(
+            "Basket uniqueness started in an INTERLIS 2.3 model",
+            """
+            MODEL M AT "urn:example" VERSION "1" =
+                TOPIC T =
+                    CLASS K =
+                        A : TEXT*10;
+                        UNIQUE (BASKET
+            """,
+            Description: "The syntax version check copes with a half-typed (BASKET) and still reports what is written of it (RefHB 2.3 2.12-30).",
+            ExpectedErrors:
+            [
+                "Compile error at 6:26-6:27 mismatched input '<EOF>' expecting ')'.",
+                "UNIQUE (BASKET) is not available in INTERLIS 2.3 at 6:12-6:26.",
+            ],
+            AssertOutput: false,
+            RefHB23: "2.12-30",
+            Versions: [InterlisLanguage.Interlis23]));
+
+        yield return FullFile(new(
+            "Named constraint without a condition in an INTERLIS 2.3 model",
+            """
+            MODEL M AT "urn:example" VERSION "1" =
+                TOPIC T =
+                    CLASS K =
+                        A : TEXT*10;
+                        MANDATORY CONSTRAINT C1:
+            """,
+            Description: "A constraint name followed by nothing: the name is still reported (RefHB 2.3 2.12-27), the missing condition is a syntax error.",
+            ExpectedErrors:
+            [
+                "Compile error at 6:36-6:37 mismatched input '<EOF>' expecting {'(', '>', '>>', '#', 'AGGREGATES', 'AREA', 'DEFINED', 'HALIGNMENT', 'INSPECTION', 'INTERLIS', 'LNBASE', 'METAOBJECT', 'NAME', 'NOT', 'PARAMETER', 'PARENT', 'PI', 'REFSYSTEM', 'SIGN', 'THATAREA', 'THIS', 'THISAREA', 'UNDEFINED', 'URI', 'VALIGNMENT', EXP_NUMBER, DECIMAL_NUMBER, SIGNED_NUMBER, POS_NUMBER, IDENTIFIER, DOUBLE_QUOTE_OPEN, '\\\\'}.",
+                "A constraint name is not available in INTERLIS 2.3 at 6:33-6:36.",
+            ],
+            AssertOutput: false,
+            RefHB23: "2.12-27",
+            Versions: [InterlisLanguage.Interlis23]));
+
+        yield return FullFile(new(
+            "Function definition with an open argument list in an INTERLIS 2.3 model",
+            """
+            MODEL M AT "urn:example" VERSION "1" =
+                FUNCTION f (
+            """,
+            Description: "An argument list that is opened but not closed is no empty list, so only the syntax error is reported (RefHB 2.3 2.14-16).",
+            ExpectedErrors: ["Compile error at 3:16-3:17 mismatched input '<EOF>' expecting {')', IDENTIFIER}."],
+            AssertOutput: false,
+            RefHB23: "2.14-16",
+            Versions: [InterlisLanguage.Interlis23]));
+
+        yield return FullFile(new(
+            "Domain constraint without a condition in an INTERLIS 2.3 model",
+            """
+            MODEL M AT "urn:example" VERSION "1" =
+                DOMAIN
+                    D = TEXT*10 CONSTRAINTS c:
+            """,
+            Description: "A domain constraint whose condition is not yet typed: the check covers what is written of the clause (RefHB 2.3 2.8-10).",
+            ExpectedErrors:
+            [
+                "Compile error at 4:34-4:35 mismatched input '<EOF>' expecting {'(', '>', '>>', '#', 'AGGREGATES', 'AREA', 'DEFINED', 'HALIGNMENT', 'INSPECTION', 'INTERLIS', 'LNBASE', 'METAOBJECT', 'NAME', 'NOT', 'PARAMETER', 'PARENT', 'PI', 'REFSYSTEM', 'SIGN', 'THATAREA', 'THIS', 'THISAREA', 'UNDEFINED', 'URI', 'VALIGNMENT', EXP_NUMBER, DECIMAL_NUMBER, SIGNED_NUMBER, POS_NUMBER, IDENTIFIER, DOUBLE_QUOTE_OPEN, '\\\\'}.",
+                "CONSTRAINTS in a domain definition is not available in INTERLIS 2.3 at 4:20-4:34.",
+            ],
+            AssertOutput: false,
+            RefHB23: "2.8-10",
+            Versions: [InterlisLanguage.Interlis23]));
+
+        yield return FullFile(new(
+            "Attribute value expression started in an INTERLIS 2.3 model",
+            """
+            MODEL M AT "urn:example" VERSION "1" =
+                TOPIC T =
+                    CLASS K =
+                        A : BOOLEAN;
+                        B : BOOLEAN := A AND
+            """,
+            Description: "A half-typed expression after ':=' is still no factor; error recovery leaves its operand missing (RefHB 2.3 2.6.1-3).",
+            ExpectedErrors:
+            [
+                "Compile error at 6:32-6:33 mismatched input '<EOF>' expecting {'(', '>', '>>', '#', 'AGGREGATES', 'AREA', 'DEFINED', 'HALIGNMENT', 'INSPECTION', 'INTERLIS', 'LNBASE', 'METAOBJECT', 'NAME', 'NOT', 'PARAMETER', 'PARENT', 'PI', 'REFSYSTEM', 'SIGN', 'THATAREA', 'THIS', 'THISAREA', 'UNDEFINED', 'URI', 'VALIGNMENT', EXP_NUMBER, DECIMAL_NUMBER, SIGNED_NUMBER, POS_NUMBER, IDENTIFIER, DOUBLE_QUOTE_OPEN, '\\\\'}.",
+                "An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 6:27-6:32.",
+            ],
+            AssertOutput: false,
+            RefHB23: "2.6.1-3",
+            Versions: [InterlisLanguage.Interlis23]));
     }
 
     public static IEnumerable<TestDataRow<CompilationTestCase>> GetFullFileTestCases()

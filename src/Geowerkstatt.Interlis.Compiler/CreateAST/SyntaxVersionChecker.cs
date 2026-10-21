@@ -1,5 +1,6 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using Geowerkstatt.Interlis.Compiler.AST;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;
 
@@ -18,7 +19,8 @@ namespace Geowerkstatt.Interlis.Compiler.CreateAST;
 /// the AST visitor sees it. The tree may come from error recovery, so every token and label is checked for presence.
 /// </para>
 /// <para>
-/// A diagnostic covers the written tokens its construct names, never the whole definition around them: a clause the
+/// The diagnostics of a tree are reported in source order, once the whole tree is visited. A diagnostic covers the
+/// written tokens its construct names, never the whole definition around them: a clause the
 /// other version lacks from its first keyword to its end (<c>LINE ATTRIBUTES Name</c>, <c>CONSTRAINTS name: …</c> of a
 /// domain, <c>UNIQUE (BASKET)</c>, a constraint's <c>Name :</c>), a keyword (<c>DATE</c>) or operator (<c>+</c>) on its
 /// own, and a form the other version restricts as a whole (<c>WITHOUT OVERLAPS</c> without its tolerance,
@@ -37,6 +39,13 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
 
     /// <summary>The tree visited last, which a later outermost tree may contain (see <see cref="VisitChildren"/>).</summary>
     private IParseTree? checkedTree;
+
+    /// <summary>
+    /// The diagnostics found in the tree being visited, reported in source order once it is visited completely: a
+    /// node is checked before its children, but some constructs start after a construct of a child (the operator of
+    /// <c>a * b =&gt; c</c> after the <c>*</c> of its left operand).
+    /// </summary>
+    private readonly List<(IToken Start, string Construct, RangePosition Range)> diagnostics = [];
 
     /// <summary>
     /// <c>DATE</c>, <c>TIMEOFDAY</c> and <c>DATETIME</c> are types only in INTERLIS 2.4 (DateTimeType, RefHB 2.4 3.8.7-3).
@@ -260,7 +269,7 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
 
     private void ReportUnavailable(string construct, IToken start, IToken? stop)
     {
-        logger.LogError("{Construct} is not available in {Language} at {Range}.", construct, language.DisplayName, start.ToRange(stop));
+        diagnostics.Add((start, construct, start.ToRange(stop)));
     }
 
     /// <summary>The last token of <paramref name="context"/>, or <see langword="null"/> if error recovery left it without one.</summary>
@@ -302,6 +311,13 @@ internal sealed class SyntaxVersionChecker(ILoggerFactory loggerFactory, Interli
         {
             Visit(ctx);
             checkedTree = ctx;
+
+            foreach (var (_, construct, range) in diagnostics.OrderBy(diagnostic => diagnostic.Start.TokenIndex))
+            {
+                logger.LogError("{Construct} is not available in {Language} at {Range}.", construct, language.DisplayName, range);
+            }
+
+            diagnostics.Clear();
         }
     }
 
