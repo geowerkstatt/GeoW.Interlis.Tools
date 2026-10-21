@@ -457,6 +457,25 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         }
     }
 
+    /// <summary>
+    /// <c>CONSTRAINTS OF</c> may name a view or a structure only in INTERLIS 2.4 (ConstraintsDef, RefHB 2.4 3.12-42:
+    /// <c>ViewableRef</c>, which includes <c>Structure-Name</c>, 3.15-37); RefHB 2.3 allows only a class or an
+    /// association (<c>ClassOrAssociationRef</c>, RefHB 2.3 2.12-37 and 2.6.1-15, where <c>ClassRef</c> names a class,
+    /// 2.5.3-13, and a structure has a rule of its own, <c>StructureRef</c>, 2.5.3-14). They all look alike until the
+    /// name is resolved, so this is the type checker's part of the syntax version check and has its message. An
+    /// unresolved name is already reported by the resolver.
+    /// </summary>
+    public override bool VisitConstraintsBlockDef([NotNull] ConstraintsBlockDef constraintsBlockDef)
+    {
+        if (!language.ConstraintsOfViews && constraintsBlockDef.Target is { Target: ViewDef or ClassDef { IsStructure: true } } target)
+        {
+            var construct = target.Target is ViewDef ? "a view" : "a structure";
+            ReportError(constraintsBlockDef, target, $"CONSTRAINTS OF {construct} is not available in {language.DisplayName}");
+        }
+
+        return base.VisitConstraintsBlockDef(constraintsBlockDef);
+    }
+
     public override bool VisitMandatoryConstraint([NotNull] MandatoryConstraint mandatoryConstraint)
     {
         CheckConstraintCondition(mandatoryConstraint, mandatoryConstraint.Condition);

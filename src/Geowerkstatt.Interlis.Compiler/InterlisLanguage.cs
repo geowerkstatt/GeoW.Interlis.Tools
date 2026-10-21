@@ -249,8 +249,9 @@ public sealed class InterlisLanguage
     public bool BasketConstraints { get; }
 
     /// <summary>
-    /// Whether <c>CONSTRAINTS OF</c> may name any viewable, including a view (RefHB 2.4 3.12-42, ConstraintsDef:
-    /// <c>ViewableRef</c>). RefHB 2.3 allows only a class or association: <c>ClassOrAssociationRef</c> (RefHB 2.3 2.12-37).
+    /// Whether <c>CONSTRAINTS OF</c> may name any viewable, including a view or a structure (RefHB 2.4 3.12-42,
+    /// ConstraintsDef: <c>ViewableRef</c>, 3.15-37). RefHB 2.3 allows only a class or association:
+    /// <c>ClassOrAssociationRef</c> (RefHB 2.3 2.12-37, 2.6.1-15; a structure is no <c>ClassRef</c>, 2.5.3-13/-14).
     /// Checked by the type checker, because the referenced name has to be resolved first.
     /// </summary>
     public bool ConstraintsOfViews { get; }

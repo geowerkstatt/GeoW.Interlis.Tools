@@ -449,6 +449,86 @@ public class ConstraintTest
             RefHB23: "2.12-36",
             AssertOutput: false));
 
+        const string constraintsOfView = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Parcel =
+                        Area : 0 .. 1000;
+                    END Parcel;
+                    VIEW LargeParcels
+                        PROJECTION OF Parcel;
+                    =
+                        ALL OF Parcel;
+                    END LargeParcels;
+                    CONSTRAINTS OF Parcel =
+                        MANDATORY CONSTRAINT DEFINED(Area);
+                    END;
+                    CONSTRAINTS OF LargeParcels =
+                        MANDATORY CONSTRAINT DEFINED(Area);
+                    END;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Constraints of a view",
+            constraintsOfView,
+            Description: "RefHB 2.4 attaches constraints to any viewable, a view as well as a class (ConstraintsDef, 3.12-42).",
+            RefHB: "3.12-42",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Constraints of a view are rejected",
+            constraintsOfView,
+            Description: """
+                RefHB 2.3 attaches constraints only to a class or an association: 'CONSTRAINTS' 'OF'
+                ClassOrAssociationRef (2.12-37). A view and a class look alike until the name is resolved, so the type
+                checker rejects the view; the block of the class is fine in both versions.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.CONSTRAINTS OF LargeParcels #1' at 15:23-15:35: CONSTRAINTS OF a view is not available in INTERLIS 2.3."],
+            RefHB23: "2.12-37",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        const string constraintsOfStructure = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    STRUCTURE Measure =
+                        Area : 0 .. 1000;
+                    END Measure;
+                    CONSTRAINTS OF Measure =
+                        MANDATORY CONSTRAINT DEFINED(Area);
+                    END;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Constraints of a structure",
+            constraintsOfStructure,
+            Description: "RefHB 2.4 attaches constraints to any viewable (ConstraintsDef, 3.12-42), and a ViewableRef may name a structure (3.15-37).",
+            RefHB: "3.12-42",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Constraints of a structure are rejected",
+            constraintsOfStructure,
+            Description: """
+                RefHB 2.3 attaches constraints only to a class or an association: 'CONSTRAINTS' 'OF'
+                ClassOrAssociationRef (2.12-37, 2.6.1-15). A ClassRef names a class (2.5.3-13); a structure has a rule of
+                its own, StructureRef (2.5.3-14), which ConstraintsDef does not use.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.CONSTRAINTS OF Measure #1' at 7:23-7:30: CONSTRAINTS OF a structure is not available in INTERLIS 2.3."],
+            RefHB23: "2.12-37",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c 2.3 accepts CONSTRAINTS OF a structure; RefHB 2.3 2.12-37 takes only a ClassOrAssociationRef, which
+                does not name a structure (2.6.1-15, 2.5.3-13/-14), so we reject.
+                """,
+            AssertOutput: false));
+
         yield return FullFile(new(
             "Uniqueness path through a collection attribute is rejected",
             """
