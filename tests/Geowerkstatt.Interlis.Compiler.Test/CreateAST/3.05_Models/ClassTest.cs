@@ -1029,9 +1029,35 @@ public class ClassTest
             RefHB23: "2.8.9-7",
             ExpectedErrors: ["Type check error in 'Model.Topic.A' at 4:8-6:14: must be declared ABSTRACT because its OID definition 'ANYOID' is still open."],
             Ili2cDivergenceReason: """
-                ili2c accepts ANYOID assignments on concrete classes and topics; RefHB 3.8.9-14 reserves ANYOID
-                for abstract topics and classes (otherwise it is only usable as an attribute value range), so we
-                reject.
+                ili2c accepts ANYOID assignments on concrete classes and topics in both versions; RefHB 3.8.9-14 and
+                RefHB 2.3 2.8.9-7 reserve ANYOID for abstract topics and classes (otherwise it is only usable as an
+                attribute value range), so we reject.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "ANYOID as an attribute value range of a concrete class",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Link =
+                        Other : INTERLIS.ANYOID;
+                    END Link;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                Outside an abstract topic or class ANYOID "kann nur als Wertebereich von Attributen verwendet werden";
+                the attribute value then carries the concrete OID value range as well (RefHB 2.3 2.8.9-7). In 2.3
+                ANYOID is a concrete domain (RefHB 2.3 Anhang A-7). RefHB 2.4 3.8.9-14 has the same sentence, but
+                declares ANYOID ABSTRACT (Anhang A-7), and our compiler applies the rule for abstract domains to it, so
+                the 2.4 row is still missing (an open 2.4 question, not a version difference).
+                """,
+            RefHB23: "2.8.9-7",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c 2.3 rejects the attribute ("DomainDef ANYOID is abstract"), although RefHB 2.3 Anhang A-7 declares
+                ANYOID = OID ANY without ABSTRACT and 2.8.9-7 allows it as an attribute value range, so we accept.
                 """,
             AssertOutput: false));
 

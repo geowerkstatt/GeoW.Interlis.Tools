@@ -1026,8 +1026,9 @@ public class TopicTest
             """,
             ExpectedErrors: ["Type check error in 'Model.TopicB' at 6:4-8:15: the inherited BASKET OID definition 'UUIDOID' is concrete and can not be changed."],
             Ili2cDivergenceReason: """
-                ili2c does not check topic OID assignments; RefHB 3.5.2-16 states an inherited assignment can not
-                be changed (only repeated or refined along the RefHB 3.5.3-2 / 3.8.9-13 ladder), so we reject.
+                ili2c does not check topic OID assignments in either version; RefHB 3.5.2-16 and RefHB 2.3 2.5.2-14
+                state an inherited assignment can not be changed (only repeated, or an open ANY concretized, RefHB 3.5.3-2,
+                RefHB 2.3 2.5.3-2), so we reject.
                 """,
             RefHB: "3.5.2-16",
             RefHB23: "2.5.2-14",
@@ -1395,8 +1396,9 @@ public class TopicTest
             RefHB23: "2.5.2-14",
             ExpectedErrors: ["Type check error in 'Model.Extension' at 6:4-8:18: the inherited OID definition 'STANDARDOID' is concrete and can not be changed."],
             Ili2cDivergenceReason: """
-                ili2c does not check topic OID assignments; RefHB 3.5.2-16 states an inherited assignment can not
-                be changed (only repeated or refined along the RefHB 3.5.3-2 / 3.8.9-13 ladder), so we reject.
+                ili2c does not check topic OID assignments in either version; RefHB 3.5.2-16 and RefHB 2.3 2.5.2-14
+                state an inherited assignment can not be changed (only repeated, or an open ANY concretized, RefHB 3.5.3-2,
+                RefHB 2.3 2.5.3-2), so we reject.
                 """,
             AssertOutput: false));
 
@@ -1477,9 +1479,9 @@ public class TopicTest
                 "Type check error in 'Model.Topic' at 3:4-6:14: must be declared ABSTRACT because its BASKET OID definition 'ANYOID' is still open.",
             ],
             Ili2cDivergenceReason: """
-                ili2c accepts ANYOID assignments on concrete classes and topics; RefHB 3.8.9-14 reserves ANYOID
-                for abstract topics and classes (otherwise it is only usable as an attribute value range), so we
-                reject.
+                ili2c accepts ANYOID assignments on concrete classes and topics in both versions; RefHB 3.8.9-14 and
+                RefHB 2.3 2.8.9-7 reserve ANYOID for abstract topics and classes (otherwise it is only usable as an
+                attribute value range), so we reject.
                 """,
             AssertOutput: false));
 
