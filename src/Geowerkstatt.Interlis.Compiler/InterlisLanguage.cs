@@ -94,6 +94,7 @@ public sealed class InterlisLanguage
         dateTimeTypes: false,
         domainConstraints: false,
         overlapsWithoutTolerance: false,
+        implicitOverlapTolerance: false,
         bagOfAnyType: false,
         expressionsAsAttributeDefaults: false,
         constraintNames: false,
@@ -119,6 +120,7 @@ public sealed class InterlisLanguage
         dateTimeTypes: true,
         domainConstraints: true,
         overlapsWithoutTolerance: true,
+        implicitOverlapTolerance: true,
         bagOfAnyType: true,
         expressionsAsAttributeDefaults: true,
         constraintNames: true,
@@ -143,6 +145,7 @@ public sealed class InterlisLanguage
         bool dateTimeTypes,
         bool domainConstraints,
         bool overlapsWithoutTolerance,
+        bool implicitOverlapTolerance,
         bool bagOfAnyType,
         bool expressionsAsAttributeDefaults,
         bool constraintNames,
@@ -163,6 +166,7 @@ public sealed class InterlisLanguage
         DateTimeTypes = dateTimeTypes;
         DomainConstraints = domainConstraints;
         OverlapsWithoutTolerance = overlapsWithoutTolerance;
+        ImplicitOverlapTolerance = implicitOverlapTolerance;
         BagOfAnyType = bagOfAnyType;
         ExpressionsAsAttributeDefaults = expressionsAsAttributeDefaults;
         ConstraintNames = constraintNames;
@@ -230,6 +234,12 @@ public sealed class InterlisLanguage
     /// <c>[ '&gt;' Dec ]</c>). RefHB 2.3 requires the tolerance: <c>'WITHOUT' 'OVERLAPS' '&gt;' Dec</c> (RefHB 2.3 2.8.12.2-24).
     /// </summary>
     public bool OverlapsWithoutTolerance { get; }
+
+    /// <summary>
+    /// Whether a concrete <c>SURFACE</c> or <c>AREA</c> may omit <c>WITHOUT OVERLAPS</c> and use the implicit tolerance
+    /// (RefHB 2.4 3.8.13.1-13). RefHB 2.3 requires it to be given or inherited (RefHB 2.3 2.8.13.1-13).
+    /// </summary>
+    public bool ImplicitOverlapTolerance { get; }
 
     /// <summary>
     /// Whether <c>BAG OF</c> and <c>LIST OF</c> accept any attribute type (RefHB 2.4 3.6.1-11, AttrTypeDef:

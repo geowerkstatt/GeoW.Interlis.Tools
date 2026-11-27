@@ -149,7 +149,7 @@ public class LineTypeTest
             "Attr : SURFACE WITH (STRAIGHTS) VERTEX CoordD;",
             Description: "Overlap-freedom is mandatory for SURFACE, so WITHOUT OVERLAPS may be omitted.",
             RefHB: "3.8.12.2-22",
-            RefHB23: "2.8.12.2-20",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
             Expected: new AttributeDef
             {
@@ -319,7 +319,7 @@ public class LineTypeTest
             "Attr : AREA WITH (STRAIGHTS, ARCS) VERTEX CoordD;",
             Description: "LineType alternatives: AREA (area partition).",
             RefHB: "3.8.12.2-28",
-            RefHB23: "2.8.12.2-20",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
             Expected: new AttributeDef
             {
@@ -754,8 +754,53 @@ public class LineTypeTest
             """,
             Description: "Extensibility: SURFACE may be redefined as AREA in an extension.",
             RefHB: "3.8.13.4-3",
-            RefHB23: "2.8.13.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Surface domain without WITHOUT OVERLAPS uses the implicit tolerance",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                    Flaeche = SURFACE WITH (STRAIGHTS) VERTEX CoordD;
+            END Model.
+            """,
+            RefHB: "3.8.13.1-13",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Concrete surface without WITHOUT OVERLAPS must be abstract",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                    Basis (ABSTRACT) = SURFACE WITH (STRAIGHTS) VERTEX CoordD;
+                    Flaeche = SURFACE WITH (STRAIGHTS) VERTEX CoordD;
+                    Mit = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+                    Erbt EXTENDS Mit = SURFACE WITH (STRAIGHTS) VERTEX CoordD;
+                TOPIC Topic =
+                    CLASS ClassName =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD;
+                    END ClassName;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.3 requires WITHOUT OVERLAPS for a concrete SURFACE or AREA, given or inherited (2.8.13.1-13), so
+                'Flaeche' and 'Geom' are incomplete; 'Basis' is ABSTRACT and 'Erbt' inherits the tolerance of 'Mit'.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Flaeche' at 6:8-6:57: must be declared ABSTRACT because its type is not fully defined; a concrete SURFACE or AREA needs WITHOUT OVERLAPS in INTERLIS 2.3.",
+                "Type check error in 'Model.Topic.ClassName' at 10:8-12:22: is not ABSTRACT and therefore can not have abstract attributes.",
+                "Type check error in 'Model.Topic.ClassName -> Geom' at 11:12-11:55: must be declared ABSTRACT because its type is not fully defined; a concrete SURFACE or AREA needs WITHOUT OVERLAPS in INTERLIS 2.3.",
+            ],
+            RefHB23: "2.8.13.1-13",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
         yield return FullFile(new(

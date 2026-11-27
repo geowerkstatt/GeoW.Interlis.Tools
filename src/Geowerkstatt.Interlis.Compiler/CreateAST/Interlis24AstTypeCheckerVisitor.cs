@@ -739,7 +739,7 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         if (!domainDef.Properties.Contains(Property.Abstract) && !domainDef.Properties.Contains(Property.Generic)
             && IsIncompleteType(EffectiveTypeOf(domainDef)))
         {
-            ReportError(domainDef, "must be declared ABSTRACT because its type is not fully defined");
+            ReportError(domainDef, "must be declared ABSTRACT because its type is not fully defined" + OverlapToleranceHint(EffectiveTypeOf(domainDef)));
         }
 
         // RefHB 3.8.5-6: an abstract unit is only allowed while the value range is still undefined (NUMERIC).
@@ -864,8 +864,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// attributes regardless of how complete its type is (RefHB 3.8.8-17).
     /// </para>
     /// </summary>
-    private static bool IsIncompleteType(TypeDef type) => type switch
+    private bool IsIncompleteType(TypeDef type) => type switch
     {
+        _ when LacksOverlapTolerance(type) => true,
         NumericType numeric => numeric.GetType() == typeof(NumericType),
         // An OID value range is as complete as its inner type: OID NUMERIC leaves the range undefined like any
         // bound-less NUMERIC (RefHB 3.8.5-1). The OID ANY and NOOID states are not incomplete definitions — the
@@ -879,6 +880,17 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         TypeRef { Extends.Target: { } domain } => IsAbstractDomain(domain),
         _ => false,
     };
+
+    /// <summary>
+    /// Whether the type is a <c>SURFACE</c> or <c>AREA</c> without <c>WITHOUT OVERLAPS</c> in a language that has no
+    /// implicit tolerance (<see cref="InterlisLanguage.ImplicitOverlapTolerance"/>, RefHB 2.3 2.8.13.1-13).
+    /// </summary>
+    private bool LacksOverlapTolerance(TypeDef type) =>
+        !language.ImplicitOverlapTolerance && type is SurfaceType { WithoutOverlaps: null };
+
+    private string OverlapToleranceHint(TypeDef type) => LacksOverlapTolerance(type)
+        ? $"; a concrete SURFACE or AREA needs WITHOUT OVERLAPS in {language.DisplayName}"
+        : "";
 
     /// <summary>Whether uses of the domain are incomplete: declared ABSTRACT and not GENERIC (RefHB 3.8.8-18).</summary>
     private static bool IsAbstractDomain(DomainDef domain) =>
@@ -1542,7 +1554,8 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         // RefHB 3.6.1-1: an attribute whose type is abstract must itself be declared ABSTRACT.
         if (!attributeDef.Properties.Contains(Property.Abstract) && IsIncompleteAttributeType(attributeDef))
         {
-            ReportError(attributeDef, "must be declared ABSTRACT because its type is not fully defined");
+            var hint = attributeDef.TypeDef is SurfaceType ? OverlapToleranceHint(EffectiveTypeOf(attributeDef)) : "";
+            ReportError(attributeDef, "must be declared ABSTRACT because its type is not fully defined" + hint);
         }
 
         // RefHB 3.6.1-5: TRANSIENT excludes an attribute from the transfer because its value is fixed by a factor
