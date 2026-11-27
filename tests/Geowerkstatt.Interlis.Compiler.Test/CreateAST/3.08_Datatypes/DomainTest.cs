@@ -371,7 +371,7 @@ public class DomainTest
                 "Compile info at 5:30-5:31 The range <0 .. 9007199254740993> cannot be represented exactly by a double precision floating point number.",
             ],
             RefHB: "3.8.5-4",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.5-5",
             AssertOutput: false));
 
         const string reducingPrecision = """

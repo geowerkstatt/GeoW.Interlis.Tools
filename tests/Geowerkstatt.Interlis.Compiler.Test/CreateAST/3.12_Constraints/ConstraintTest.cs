@@ -141,7 +141,7 @@ public class ConstraintTest
             Description: "Only the leaves of an enumeration are values, not its nodes (RefHB 3.8.2-1); equality is exact (RefHB 3.13-14).",
             ExpectedErrors: ["Type check error in 'Model.Topic.C.Constraint1' at 8:49-8:58: '#in_Kraft' is a node of the enumeration, not a value; isEnumSubVal compares with its sub-values."],
             RefHB: "3.8.2-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.2-1",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -160,7 +160,7 @@ public class ConstraintTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.C.Constraint1' at 8:49-8:60: '#aufgehoben' is not a value of the enumeration."],
             RefHB: "3.8.2-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.2-1",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -179,7 +179,7 @@ public class ConstraintTest
             """,
             Description: "A node is a valid argument of isEnumSubVal, which compares with all its sub-values (RefHB 3.13-14).",
             RefHB: "3.13-14",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.13-18",
             AssertOutput: false));
 
         yield return Rule(new(

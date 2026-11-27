@@ -96,7 +96,7 @@ public class CommentTest
                 not part of the comment (the lexer used to take the LF as comment text and swallow the next line).
                 """,
             RefHB: "3.2.8.1-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.8.1-1",
             Ili2cDivergenceReason: """
                 we accept this model, ili2c rejects it: its line comment rule takes the LF after a bare '!!'
                 as comment text and swallows 'END Test.'; RefHB 3.2.8.1-1 ends a line comment at the line end
@@ -126,7 +126,7 @@ public class CommentTest
             """, @"(\r\n|\r|\n)", "\r\n"),
             Description: "A line comment ends at the line end, also when nothing follows the '!!'.",
             RefHB: "3.2.8.1-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.8.1-1",
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -148,7 +148,7 @@ public class CommentTest
             "!!   \nMODEL Test AT \"http://foo.test\" VERSION \"123\" =\nEND Test.",
             Description: "A line comment consisting of trailing spaces only ends at the line end.",
             RefHB: "3.2.8.1-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.8.1-1",
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -179,7 +179,7 @@ public class CommentTest
                 ili2c accepts the file too, but its line comment rule swallows the '!!@' line in an LF file.
                 """,
             RefHB: "3.2.8.1-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.8.1-1",
             Ech0117: "3-3",
             Expected: new ModelDef
             {

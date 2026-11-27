@@ -500,7 +500,7 @@ public class AssociationTest
                 "Could not resolve 'thePath' in 'Model.Topic.A' at 10:30-10:37",
             ],
             RefHB: "3.7.1-16",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.7.1-13",
             AssertOutput: false));
 
         yield return Rule(new(

@@ -193,7 +193,7 @@ public class NumericTypeTest
                 """,
             ExpectedInfo: ["Compile info at 1:0-1:17 The range <0.000000000000000 .. 9999999999999999.999999999999999> cannot be represented exactly by a double precision floating point number."],
             RefHB: "3.8.5-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.8.5-1",
             Expected: new DecimalType { Min = 0, Max = ExactNumber.Parse("9999999999999999.999999999999999"), Precision = -15, SourceRange = new RangePosition(0, 0, 0, 53) }));
 
         yield return Rule(new(
@@ -203,7 +203,7 @@ public class NumericTypeTest
                 Below 2^52 the gap between neighbouring doubles is less than the step 1.
                 """,
             RefHB: "3.2.4-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.4-3",
             Expected: new DecimalType { Min = 0, Max = 4503599627370495, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 21) }));
 
         yield return Rule(new(
@@ -215,7 +215,7 @@ public class NumericTypeTest
                 """,
             ExpectedInfo: ["Compile info at 1:0-1:1 The range <0 .. 9007199254740992> cannot be represented exactly by a double precision floating point number."],
             RefHB: "3.2.4-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.4-3",
             Expected: new DecimalType { Min = 0, Max = 9007199254740992, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 21) }));
 
         yield return Rule(new(
@@ -252,7 +252,7 @@ public class NumericTypeTest
                 underflow.
                 """,
             RefHB: "3.2.4-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.4-3",
             Expected: new FloatType { MantissaLength = 1, Min = 0, Max = 90000, SourceRange = new RangePosition(0, 0, 0, 14) }));
 
         yield return Rule(new(
@@ -268,7 +268,7 @@ public class NumericTypeTest
                 "Compile info at 1:11-1:18 The number '0.9E400' is outside the magnitude a double precision floating point number can hold.",
             ],
             RefHB: "3.2.4-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.4-3",
             Expected: new FloatType { MantissaLength = 1, Min = ExactNumber.Parse("0.1E400"), Max = ExactNumber.Parse("0.9E400"), SourceRange = new RangePosition(0, 0, 0, 18) }));
 
         yield return Rule(new(
@@ -284,7 +284,7 @@ public class NumericTypeTest
                 "Compile info at 1:12-1:20 The number '0.9E-400' is outside the magnitude a double precision floating point number can hold.",
             ],
             RefHB: "3.2.4-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.4-3",
             Expected: new FloatType { MantissaLength = 1, Min = ExactNumber.Parse("0.1E-400"), Max = ExactNumber.Parse("0.9E-400"), SourceRange = new RangePosition(0, 0, 0, 20) }));
 
         yield return Rule(new(
@@ -296,7 +296,7 @@ public class NumericTypeTest
                 """,
             ExpectedInfo: ["Compile info at 1:0-1:8 The range <0.1E-310 .. 0.9E-310> cannot be represented exactly by a double precision floating point number."],
             RefHB: "3.2.4-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.4-3",
             Expected: new FloatType { MantissaLength = 1, Min = ExactNumber.Parse("0.1E-310"), Max = ExactNumber.Parse("0.9E-310"), SourceRange = new RangePosition(0, 0, 0, 20) }));
 
         yield return Rule(new(
@@ -312,7 +312,7 @@ public class NumericTypeTest
                 "Compile error at 1:19-1:34 The number '0.9E99999999999' has an exponent beyond what the compiler can represent.",
             ],
             RefHB: "3.2.4-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.4-3",
             Expected: new NumericType { SourceRange = new RangePosition(0, 0, 0, 34) }));
 
         yield return Rule(new(
@@ -324,7 +324,7 @@ public class NumericTypeTest
                 """,
             ExpectedErrors: ["Compile error at 1:9-1:24 The number '0.1E99999999999' has an exponent beyond what the compiler can represent."],
             RefHB: "3.2.4-3",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.2.4-3",
             Expected: new NumericType { SourceRange = new RangePosition(0, 0, 0, 24) }));
 
         yield return Rule(new(

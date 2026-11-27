@@ -36,7 +36,7 @@ public class NamespaceTest
             Description: "Both the unqualified and the qualified reference resolve against the merged import.",
             ExpectedInfo: ["Compile info at 8:24-8:30 Duplicate import of model 'ModelA', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.1-12",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -55,7 +55,7 @@ public class NamespaceTest
             ],
             ExpectedInfo: ["Compile info at 4:12-4:19 Duplicate import of model 'Missing', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.1-12",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -156,7 +156,7 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Compile error at 3:10-3:15 An element with name Anpassung already exists in the scope Topic."],
             RefHB: "3.5.4-1",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-1",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.4-1 requires unique names in a topic: we reject the second 'Anpassung', ili2c accepts it and emits two classes 'Model.Topic.Anpassung' in its IMD"));
 
@@ -775,7 +775,7 @@ public class NamespaceTest
                 one class C) — and is not ambiguous with its own base.
                 """,
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             Verify: ReferenceTargets("Model.Topic.Flaeche_Anpassung", "Anpassung -> Model.Topic.Anpassung", "Flaeche -> Model.Topic.Flaeche")));
 
         yield return FullFile(new(
@@ -802,7 +802,7 @@ public class NamespaceTest
                 constant is not ambiguous.
                 """,
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             Verify: ReferenceTargets("Model.Topic.Anpassung", "INTERLIS -> INTERLIS, areAreas -> INTERLIS.areAreas", "Anpassung -> Model.Topic.Anpassung, Geometrie -> Model.Anpassung -> Geometrie")));
 
         yield return FullFile(new(
@@ -827,7 +827,7 @@ public class NamespaceTest
                 qualified 'Model.Farbe' still reaches the model-level one (RefHB 3.5.4-12).
                 """,
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             Verify: ReferenceTargets("Model.Topic.Flaeche", "Farbe -> Model.Topic.Farbe", "Model -> Model, Farbe -> Model.Farbe")));
 
         yield return FullFile(new(
@@ -851,7 +851,7 @@ public class NamespaceTest
                 extends the model-level unit of that name, and the unqualified '[Laenge]' resolves to the topic unit.
                 """,
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             Verify: ReferenceTargets("Model.Topic.Flaeche", "Laenge -> Model.Topic.Laenge")));
 
         yield return FullFile(new(
@@ -929,7 +929,7 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Ambiguous 'reference 'Anpassung' from Model.Topic' at 6:32-6:41 could be resolved to multiple targets: Model.Topic.Anpassung, Model.Anpassung"],
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             AssertOutput: false,
             Ili2cDivergenceReason: "we report the unqualified base ambiguous between the class itself and its model-level namesake; ili2c resolves names in a single pass, before the class is declared, and takes the model-level class"));
 
@@ -960,7 +960,7 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Ambiguous 'reference 'Serie' from Model.Topic.Serie_Stufe' at 12:25-12:30 could be resolved to multiple targets: Model.Topic.Serie, Model.Serie"],
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.4-11 mandates this error (a local name must not collide with a name taken over from the superordinate element unless it extends it): we reject it, ili2c is lenient"));
 
@@ -995,7 +995,7 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Ambiguous 'reference 'Shared' from ModelC.Topic.ClassName' at 17:19-17:25 could be resolved to multiple targets: ModelC.Topic.Shared, ModelA.Shared, ModelB.Shared"],
             RefHB: "3.5.4-12",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-15",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB-silent (3.5.4 defines no resolution for the same unqualified name from several UNQUALIFIED imports): we report it ambiguous, ili2c silently accepts"));
 
@@ -1130,7 +1130,7 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["'reference 'TopicA.LocalDomain' from Model.TopicB.ClassName' at 9:19-9:37 must be fully qualified with its model name."],
             RefHB: "3.5.4-12",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-15",
             AssertOutput: false));
 
         yield return FullFile(new(

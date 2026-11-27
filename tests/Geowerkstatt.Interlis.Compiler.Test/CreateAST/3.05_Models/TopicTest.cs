@@ -1120,7 +1120,7 @@ public class TopicTest
                 EXTENDS SIA405_Base_Abwasser_LV95.Administration and its DatenherrAssoc targets Administration.Organisation.
                 """,
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1148,7 +1148,7 @@ public class TopicTest
                 passes them on to Leaf in turn, so Leaf sees Base.Organisation as an inherited class.
                 """,
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1177,7 +1177,7 @@ public class TopicTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Extended.OwnerOwned -> Owner' at 13:12-13:43: the cross-topic role requires a topic dependency on 'Other'."],
             RefHB: "3.5.2-17",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.2-15",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1206,7 +1206,7 @@ public class TopicTest
                 base topic." Extended inherits Base's DEPENDS ON Other, so its role into Other needs no own declaration.
                 """,
             RefHB: "3.5.2-17",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.2-15",
             Ili2cDivergenceReason: """
                 ili2c only looks at the DEPENDS ON of the association's own topic and rejects with "This reference to a
                 viewable requires a topic dependency between Extended and Other"; RefHB 3.5.2-17 (identically RefHB 2.3
@@ -1241,7 +1241,7 @@ public class TopicTest
                 names of RefHB 3.5.4-11 do not depend on where the base topic is defined.
                 """,
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(

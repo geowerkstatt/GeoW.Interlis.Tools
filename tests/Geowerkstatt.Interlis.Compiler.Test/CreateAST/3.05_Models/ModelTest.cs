@@ -1029,7 +1029,7 @@ public class ModelTest
             Description: "A repeated import is redundant, not forbidden (RefHB 3.5.1-9, 3.5.1-15): the model is imported once.",
             ExpectedInfo: ["Compile info at 2:17-2:22 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.1-12",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -1054,7 +1054,7 @@ public class ModelTest
             Description: "The later qualified import does not take UNQUALIFIED back (RefHB 3.5.1-15).",
             ExpectedInfo: ["Compile info at 3:10-3:15 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.1-12",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -1079,7 +1079,7 @@ public class ModelTest
             Description: "The later UNQUALIFIED import widens the earlier qualified one (RefHB 3.5.1-15).",
             ExpectedInfo: ["Compile info at 3:22-3:27 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.1-12",
             Expected: new ModelDef
             {
                 Name = "Model",

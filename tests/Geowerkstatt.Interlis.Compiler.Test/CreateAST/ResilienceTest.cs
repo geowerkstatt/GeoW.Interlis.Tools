@@ -390,7 +390,7 @@ public class ResilienceTest
                 the topic: the role keeps an unresolved target, so the path ends there without a further error.
                 """,
             ExpectedErrors: ["Compile error at 9:16-9:17 mismatched input ';' expecting {'ANYCLASS', 'ANYSTRUCTURE', 'HALIGNMENT', 'INTERLIS', 'METAOBJECT', 'NAME', 'REFSYSTEM', 'SIGN', 'URI', 'VALIGNMENT', IDENTIFIER}."],
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.7.1-13",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -439,7 +439,7 @@ public class ResilienceTest
             """,
             Description: "A runtime parameter (RefHB 3.11-3) whose ':' and type are not yet written: the parameter is dropped.",
             ExpectedErrors: ["Compile error at 4:11-4:12 mismatched input '<EOF>' expecting ':'."],
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.11-3",
             AssertOutput: false));
 
         yield return FullFile(new(

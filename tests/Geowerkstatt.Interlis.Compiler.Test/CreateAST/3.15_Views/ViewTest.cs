@@ -1599,7 +1599,7 @@ public class ViewTest
                 'attr' needs no 'Class ->'.
                 """,
             RefHB: "3.13-40",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1626,7 +1626,7 @@ public class ViewTest
                 3.13-33), so its path can start at a derived view attribute.
                 """,
             RefHB: "3.13-40",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1659,7 +1659,7 @@ public class ViewTest
                 can start at the attributes of both join bases.
                 """,
             RefHB: "3.13-40",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1693,7 +1693,7 @@ public class ViewTest
                 3.5.4, 3.15-44). Without the 'ALL OF V1', ili2c rejects 'b1' as not applicable to V2.
                 """,
             RefHB: "3.13-40",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1722,7 +1722,7 @@ public class ViewTest
                 """,
             ExpectedErrors: ["Could not resolve 'attr' in 'Model.Topic.V' at 13:33-13:37"],
             RefHB: "3.13-40",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1749,7 +1749,7 @@ public class ViewTest
                 it is formulated over the view object, and 'attr' is the attribute taken over with 'ALL OF Class'.
                 """,
             RefHB: "3.15-41",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.15-36",
             Ili2cDivergenceReason: """
                 ili2c resolves names in the order of declaration and the selection precedes the ATTRIBUTE block, so it
                 reports "Name attr is not applicable to VIEW"; the reference manual defines no such order, the view's
@@ -1852,7 +1852,7 @@ public class ViewTest
                 (RefHB 3.5.2-17).
                 """,
             RefHB: "3.5.4-11",
-            Versions: [InterlisLanguage.Interlis24],
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
