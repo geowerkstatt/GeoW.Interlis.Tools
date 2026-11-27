@@ -439,6 +439,55 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         {
             ReportError(constraint, condition, "the constraint condition must be a boolean expression");
         }
+
+        CheckEnumerationComparisons(constraint, condition);
+    }
+
+    /// <summary>
+    /// Reports a comparison between an enumeration attribute and an enumeration constant that is no value of the
+    /// attribute's enumeration: only the leaves are values, not the nodes (RefHB 3.8.2-1), and equality is exact, so a
+    /// node with its sub-values needs <c>isEnumSubVal</c> (RefHB 3.13-14). A constant ending in <c>OTHERS</c> is left alone.
+    /// </summary>
+    private void CheckEnumerationComparisons(IInterlisDefinition element, IExpression expression)
+    {
+        foreach (var comparison in expression.SelfAndDescendants().OfType<ComparisonExpression>())
+        {
+            CheckEnumerationOperand(element, comparison.FirstOperand, comparison.SecondOperand);
+            CheckEnumerationOperand(element, comparison.SecondOperand, comparison.FirstOperand);
+        }
+    }
+
+    private void CheckEnumerationOperand(IInterlisDefinition element, IExpression value, IExpression other)
+    {
+        if (other is not EnumerationConstant { IsOthers: false } constant || value is not PathExpression path)
+        {
+            return;
+        }
+
+        var type = path.Reference.Target is AttributeDef attribute ? EffectiveTypeOf(attribute) : EffectiveTypeOf(path.ReturnType);
+        if (type is not EnumerationType enumeration)
+        {
+            return;
+        }
+
+        var level = enumeration.Values;
+        EnumerationTreeNode? node = null;
+        foreach (var name in constant.Path)
+        {
+            node = level.FirstOrDefault(candidate => candidate.Name == name);
+            if (node is null)
+            {
+                ReportError(element, constant, $"'#{string.Join('.', constant.Path)}' is not a value of the enumeration");
+                return;
+            }
+
+            level = node.SubValues;
+        }
+
+        if (node is { SubValues.Count: > 0 })
+        {
+            ReportError(element, constant, $"'#{string.Join('.', constant.Path)}' is a node of the enumeration, not a value; isEnumSubVal compares with its sub-values");
+        }
     }
 
     private void CheckBaseTopicDependencies(ViewDef viewDef)
