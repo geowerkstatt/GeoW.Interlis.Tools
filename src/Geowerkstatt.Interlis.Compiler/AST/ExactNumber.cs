@@ -4,44 +4,44 @@ using System.Numerics;
 namespace Geowerkstatt.Interlis.Compiler.AST;
 
 /// <summary>
-/// An INTERLIS number held exactly as <see cref="Unscaled"/> × 10^-<see cref="Scale"/>, with its nearest double in
+/// An INTERLIS number held exactly as <see cref="Unscaled"/> × 10^<see cref="Exponent"/>, with its nearest double in
 /// <see cref="Double"/>. RefHB 3.2.4-3 limits neither digits nor scaling, and a double alone loses digits:
 /// 9007199254740993 and 9007199254740992 are the same double. Rounding preserves the order, so comparing the doubles
 /// decides unless they are equal.
 /// </summary>
 /// <remarks>
-/// <see cref="Unscaled"/> and <see cref="Scale"/> carry no trailing zeros, so every number has exactly one pair:
-/// <c>1.0</c>, <c>1.00</c> and <c>0.1E1</c> are all 1 with scale 0.
+/// <see cref="Unscaled"/> and <see cref="Exponent"/> carry no trailing zeros, so every number has exactly one pair:
+/// <c>1.0</c>, <c>1.00</c> and <c>0.1E1</c> are all 1 with exponent 0.
 /// </remarks>
 public readonly struct ExactNumber : IEquatable<ExactNumber>, IComparable<ExactNumber>
 {
-    private ExactNumber(BigInteger unscaled, int scale, double value)
+    private ExactNumber(BigInteger unscaled, int exponent, double value)
     {
         Unscaled = unscaled;
-        Scale = scale;
+        Exponent = exponent;
         Double = value;
     }
 
-    /// <summary>Creates the number <paramref name="unscaled"/> × 10^-<paramref name="scale"/>, e.g. 59.999 as (59999, 3).</summary>
-    /// <exception cref="OverflowException">Stripping trailing zeros would push the scale below <see cref="int.MinValue"/>.</exception>
-    public ExactNumber(BigInteger unscaled, int scale)
+    /// <summary>Creates the number <paramref name="unscaled"/> × 10^<paramref name="exponent"/>, e.g. 59.999 as (59999, -3).</summary>
+    /// <exception cref="OverflowException">Stripping trailing zeros would push the exponent above <see cref="int.MaxValue"/>.</exception>
+    public ExactNumber(BigInteger unscaled, int exponent)
     {
         while (!unscaled.IsZero && (unscaled % 10).IsZero)
         {
             unscaled /= 10;
-            scale = checked(scale - 1);
+            exponent = checked(exponent + 1);
         }
 
         Unscaled = unscaled;
-        Scale = unscaled.IsZero ? 0 : scale;
-        Double = NearestDouble(Unscaled, Scale);
+        Exponent = unscaled.IsZero ? 0 : exponent;
+        Double = NearestDouble(Unscaled, Exponent);
     }
 
     /// <summary>The digits of the number as an integer, without the decimal point and trailing zeros (<c>0.050</c> is 5).</summary>
     public BigInteger Unscaled { get; }
 
-    /// <summary>The power of ten <see cref="Unscaled"/> is divided by; negative for a number scaled up by its exponent.</summary>
-    public int Scale { get; }
+    /// <summary>The power of ten <see cref="Unscaled"/> is multiplied by; negative for a number with decimal places.</summary>
+    public int Exponent { get; }
 
     /// <summary>The nearest double; infinite or 0 for a number beyond the magnitude a double holds.</summary>
     public double Double { get; }
@@ -55,8 +55,8 @@ public readonly struct ExactNumber : IEquatable<ExactNumber>, IComparable<ExactN
     {
         number = default;
         var exponentIndex = text.IndexOfAny(['e', 'E']);
-        var exponent = 0;
-        if (exponentIndex >= 0 && !int.TryParse(text.AsSpan(exponentIndex + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out exponent))
+        var scaling = 0;
+        if (exponentIndex >= 0 && !int.TryParse(text.AsSpan(exponentIndex + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out scaling))
         {
             return false;
         }
@@ -78,13 +78,13 @@ public readonly struct ExactNumber : IEquatable<ExactNumber>, IComparable<ExactN
             return false;
         }
 
-        var scale = unscaled.IsZero ? 0 : (long)fractionDigits - trailingZeros - exponent;
-        if (scale is < int.MinValue or > int.MaxValue)
+        var exponent = unscaled.IsZero ? 0 : (long)scaling + trailingZeros - fractionDigits;
+        if (exponent is < int.MinValue or > int.MaxValue)
         {
             return false;
         }
 
-        number = new ExactNumber(unscaled, (int)scale, value);
+        number = new ExactNumber(unscaled, (int)exponent, value);
         return true;
     }
 
@@ -95,31 +95,31 @@ public readonly struct ExactNumber : IEquatable<ExactNumber>, IComparable<ExactN
 
     public static implicit operator ExactNumber(long value)
     {
-        var (unscaled, scale) = (value, 0);
+        var (unscaled, exponent) = (value, 0);
         while (unscaled != 0 && unscaled % 10 == 0)
         {
             unscaled /= 10;
-            scale--;
+            exponent++;
         }
 
-        return new ExactNumber(unscaled, scale, value);
+        return new ExactNumber(unscaled, exponent, value);
     }
 
     /// <summary>
-    /// The nearest double, ties to even: the 53-bit quotient |unscaled| / (10^scale · 2^shift) (fewer bits for a
+    /// The nearest double, ties to even: the 53-bit quotient |unscaled| × 10^exponent / 2^shift (fewer bits for a
     /// subnormal) is computed with integers, rounded by its remainder and scaled back by 2^shift.
     /// </summary>
-    private static double NearestDouble(BigInteger unscaled, int scale)
+    private static double NearestDouble(BigInteger unscaled, int exponent)
     {
         // Far outside the double range (doubles span about 1E-324 to 1E308), the huge power of ten is not needed.
-        var magnitude = BigInteger.Abs(unscaled).GetBitLength() * Math.Log10(2) - scale;
+        var magnitude = BigInteger.Abs(unscaled).GetBitLength() * Math.Log10(2) + exponent;
         if (magnitude is > 400 or < -400)
         {
             return unscaled.Sign * (magnitude > 0 ? double.PositiveInfinity : 0.0);
         }
 
-        var numerator = BigInteger.Abs(unscaled) * BigInteger.Pow(10, Math.Max(-scale, 0));
-        var denominator = BigInteger.Pow(10, Math.Max(scale, 0));
+        var numerator = BigInteger.Abs(unscaled) * BigInteger.Pow(10, Math.Max(exponent, 0));
+        var denominator = BigInteger.Pow(10, Math.Max(-exponent, 0));
         var shift = (int)Math.Max(numerator.GetBitLength() - denominator.GetBitLength() - 53, -1074);
         (numerator, denominator) = shift < 0 ? (numerator << -shift, denominator) : (numerator, denominator << shift);
         var quotient = BigInteger.DivRem(numerator, denominator, out var remainder);
@@ -155,23 +155,23 @@ public readonly struct ExactNumber : IEquatable<ExactNumber>, IComparable<ExactN
             return Unscaled.Sign * magnitude;
         }
 
-        // Same magnitude: the scales differ by no more than the digit counts.
-        var shift = Scale - other.Scale;
+        // Same magnitude: the exponents differ by no more than the digit counts.
+        var shift = other.Exponent - Exponent;
         return shift >= 0
             ? Unscaled.CompareTo(other.Unscaled * BigInteger.Pow(10, shift))
             : (Unscaled * BigInteger.Pow(10, -shift)).CompareTo(other.Unscaled);
     }
 
     /// <summary>The number of digits before the decimal point (negative for leading zeros after it): 10^(m-1) ≤ |x| &lt; 10^m.</summary>
-    private long Magnitude => (long)Digits.Length - Scale;
+    private long Magnitude => (long)Digits.Length + Exponent;
 
     private string Digits => BigInteger.Abs(Unscaled).ToString(CultureInfo.InvariantCulture);
 
-    public bool Equals(ExactNumber other) => Unscaled == other.Unscaled && Scale == other.Scale;
+    public bool Equals(ExactNumber other) => Unscaled == other.Unscaled && Exponent == other.Exponent;
 
     public override bool Equals(object? obj) => obj is ExactNumber other && Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(Unscaled, Scale);
+    public override int GetHashCode() => HashCode.Combine(Unscaled, Exponent);
 
     /// <summary>
     /// The number in decimal notation (<c>0.05</c>, <c>1200</c>), or in INTERLIS mantissa notation (<c>0.1E400</c>) where
@@ -182,18 +182,20 @@ public readonly struct ExactNumber : IEquatable<ExactNumber>, IComparable<ExactN
         const int maxPaddingZeros = 20;
         var sign = Unscaled.Sign < 0 ? "-" : "";
         var digits = Digits;
-        if (Scale <= 0 && -(long)Scale <= maxPaddingZeros)
+        if (Exponent is >= 0 and <= maxPaddingZeros)
         {
-            return sign + digits + new string('0', -Scale);
+            return sign + digits + new string('0', Exponent);
         }
 
-        if (Scale > 0 && Scale - digits.Length <= maxPaddingZeros)
+        var decimalPlaces = -(long)Exponent;
+        if (decimalPlaces > 0 && decimalPlaces - digits.Length <= maxPaddingZeros)
         {
-            var padded = digits.PadLeft(Scale + 1, '0');
-            return $"{sign}{padded[..^Scale]}.{padded[^Scale..]}";
+            var places = (int)decimalPlaces;
+            var padded = digits.PadLeft(places + 1, '0');
+            return $"{sign}{padded[..^places]}.{padded[^places..]}";
         }
 
-        return $"{sign}0.{digits}E{(long)digits.Length - Scale}";
+        return $"{sign}0.{digits}E{digits.Length + (long)Exponent}";
     }
 
     public static bool operator ==(ExactNumber left, ExactNumber right) => left.Equals(right);
