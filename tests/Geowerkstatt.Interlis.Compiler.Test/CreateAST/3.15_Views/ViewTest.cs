@@ -1490,8 +1490,6 @@ public class ViewTest
             Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
-        // --- Base-name ("Basissicht") resolution and object-path checking (RefHB 3.15 / 3.5.4) ---
-
         yield return FullFile(new(
             "View base name and paths resolve",
             """
