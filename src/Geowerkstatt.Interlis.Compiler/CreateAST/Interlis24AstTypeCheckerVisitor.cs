@@ -1021,12 +1021,8 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     }
 
     /// <summary>All units referenced within a unit conversion expression.</summary>
-    private static IEnumerable<UnitDef> ReferencedUnits(IExpression? expression) => expression switch
-    {
-        UnitReferenceExpression { Unit.Target: { } unit } => [unit],
-        BinaryExpression binary => ReferencedUnits(binary.FirstOperand).Concat(ReferencedUnits(binary.SecondOperand)),
-        _ => [],
-    };
+    private static IEnumerable<UnitDef> ReferencedUnits(IExpression? expression) =>
+        expression.SelfAndDescendants().OfType<UnitReferenceExpression>().Select(reference => reference.Unit.Target).OfType<UnitDef>();
 
     /// <summary>
     /// Whether the extension changes the precision (Stellenzahl) of its numeric base (RefHB 3.8.5-4): the step of a

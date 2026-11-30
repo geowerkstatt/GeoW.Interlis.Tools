@@ -252,34 +252,22 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// </summary>
     private void ResolveExpression(IExpression? expression, Action<PathExpression> resolvePath)
     {
-        switch (expression)
+        foreach (var nested in expression.SelfAndDescendants())
         {
-            case PathExpression path:
-                resolvePath(path);
-                break;
-            case BinaryExpression binary:
-                ResolveExpression(binary.FirstOperand, resolvePath);
-                ResolveExpression(binary.SecondOperand, resolvePath);
-                break;
-            case UnaryExpression unary:
-                ResolveExpression(unary.Operand, resolvePath);
-                break;
-            case FunctionCall call:
-                foreach (var argument in call.Arguments)
-                {
-                    ResolveExpression(argument, resolvePath);
-                }
+            switch (nested)
+            {
+                case PathExpression path:
+                    resolvePath(path);
+                    break;
+                case InspectionExpression inspection:
+                    CheckInspectionSource(inspection);
+                    if (inspection.Source is InspectionExpression.InlineInspection inline)
+                    {
+                        ResolveInspectionPath(inline.Inspection);
+                    }
 
-                break;
-            case InspectionExpression inspection:
-                CheckInspectionSource(inspection);
-                if (inspection.Source is InspectionExpression.InlineInspection inline)
-                {
-                    ResolveInspectionPath(inline.Inspection);
-                }
-
-                ResolveExpression(inspection.Of, resolvePath);
-                break;
+                    break;
+            }
         }
     }
 
