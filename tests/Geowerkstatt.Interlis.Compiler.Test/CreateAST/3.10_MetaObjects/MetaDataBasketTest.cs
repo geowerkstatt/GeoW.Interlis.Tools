@@ -17,7 +17,6 @@ public class MetaDataBasketTest
                 """,
             RefHB: "3.10.1-6",
             RefHB23: "2.10.1-9",
-            Versions: InterlisLanguage.All,
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -35,7 +34,6 @@ public class MetaDataBasketTest
             "REFSYSTEM BASKET Coordinates ~ ReferenceSystems;",
             RefHB: "3.10.1-6",
             RefHB23: "2.10.1-9",
-            Versions: InterlisLanguage.All,
             Expected: new MetaDataBasketDef
             {
                 Name = "Coordinates",
@@ -49,7 +47,6 @@ public class MetaDataBasketTest
             "SIGN BASKET B (FINAL) ~ T;",
             RefHB: "3.10.1-6",
             RefHB23: "2.10.1-9",
-            Versions: InterlisLanguage.All,
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -64,7 +61,6 @@ public class MetaDataBasketTest
             "REFSYSTEM BASKET B ~ T OBJECTS OF C : single;",
             RefHB: "3.10.1-6",
             RefHB23: "2.10.1-9",
-            Versions: InterlisLanguage.All,
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -82,7 +78,6 @@ public class MetaDataBasketTest
             "SIGN BASKET B ~ T OBJECTS OF C1 : a OBJECTS OF C2 : b, c;",
             RefHB: "3.10.1-6",
             RefHB23: "2.10.1-9",
-            Versions: InterlisLanguage.All,
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -101,7 +96,6 @@ public class MetaDataBasketTest
             "SIGN BASKET B EXTENDS Base ~ T;",
             RefHB: "3.10.1-7",
             RefHB23: "2.10.1-10",
-            Versions: InterlisLanguage.All,
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -116,7 +110,6 @@ public class MetaDataBasketTest
             "SIGN BASKET B EXTENDS BaseModel.BaseTopic.BaseBasket ~ T;",
             RefHB: "3.10.1-7",
             RefHB23: "2.10.1-10",
-            Versions: InterlisLanguage.All,
             Expected: new MetaDataBasketDef
             {
                 Name = "B",

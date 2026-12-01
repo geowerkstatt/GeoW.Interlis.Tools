@@ -13,7 +13,6 @@ public class BlackboxTypeTest
             "Attr : BLACKBOX XML;",
             RefHB: "3.8.10-1",
             RefHB23: "2.8.10-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -31,7 +30,6 @@ public class BlackboxTypeTest
             "Attr : BLACKBOX BINARY;",
             RefHB: "3.8.10-1",
             RefHB23: "2.8.10-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -50,7 +48,6 @@ public class BlackboxTypeTest
             ExpectedErrors: ["Compile error at 1:16-1:20 mismatched input 'TEXT' expecting {'BINARY', 'XML'}."],
             RefHB: "3.8.10-3",
             RefHB23: "2.8.10-3",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -77,7 +74,6 @@ public class BlackboxTypeTest
             """,
             RefHB: "3.8.10-3",
             RefHB23: "2.8.10-3",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
     }
 

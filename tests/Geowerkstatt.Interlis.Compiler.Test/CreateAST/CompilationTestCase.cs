@@ -59,9 +59,9 @@ namespace Geowerkstatt.Interlis.Compiler;
 /// </param>
 /// <param name="RefHB23">
 /// Optional INTERLIS 2.3 reference-handbook paragraph tag in digit form (e.g. <c>"2.5.3-4"</c>), written to the
-/// test output as a clickable link. A case tested with INTERLIS 2.3 (see <paramref name="Versions"/>) cites
+/// test output as a clickable link. A case tested with INTERLIS 2.3 (see <paramref name="Versions"/>) must cite
 /// the RefHB 2.3 paragraph that backs its expectation here, next to the 2.4 paragraph in <paramref name="RefHB"/>;
-/// a 2.3-only case cites only this one. Purely informational.
+/// a 2.3-only case cites only this one. Generating the 2.3 test of a case without it throws.
 /// </param>
 /// <param name="Ech0117">
 /// Optional eCH-0117 meta-attribute tag, written to the test output as a clickable link. Purely informational.
@@ -82,12 +82,12 @@ namespace Geowerkstatt.Interlis.Compiler;
 /// </param>
 /// <param name="Versions">
 /// The INTERLIS versions to test the case with; each version becomes a test of its own, named <c>Name [2.3]</c>.
-/// <see langword="null"/> (the default) means INTERLIS 2.4 only, with the name unchanged; a case opts in with
-/// <c>Versions: InterlisLanguage.All</c> or <c>Versions: [InterlisLanguage.Interlis23]</c>. The expectations must hold
-/// for every listed version, so list 2.3 only where RefHB 2.3 states the same rule (cite it in
-/// <paramref name="RefHB23"/>); a construct whose versions differ needs a case per version. <see cref="AsWritten"/>
-/// tests a file that has its own header once, as written. Inside a generated test, <c>Versions</c> holds only the
-/// version under test, which the rule-level test passes to the reader.
+/// <see langword="null"/> (the default) means both versions; a case for one version lists it, e.g.
+/// <c>Versions: [InterlisLanguage.Interlis24]</c>. The expectations must hold for every listed version, so a case is
+/// tested with 2.3 only where RefHB 2.3 states the same rule (cited in <paramref name="RefHB23"/>); a construct whose
+/// versions differ needs a case per version. <see cref="AsWritten"/> tests a file that has its own header once, as
+/// written. Inside a generated test, <c>Versions</c> holds only the version under test, which the rule-level test
+/// passes to the reader.
 /// </param>
 public record CompilationTestCase(
     string Name,
@@ -111,9 +111,6 @@ public record CompilationTestCase(
     /// or deliberately none, and is tested once, unchanged, with no version in the test name.
     /// </summary>
     public static readonly IReadOnlyList<InterlisLanguage> AsWritten = [];
-
-    /// <summary>The versions of a case without <see cref="Versions"/>: INTERLIS 2.4 only.</summary>
-    private static readonly IReadOnlyList<InterlisLanguage> DefaultVersions = [InterlisLanguage.Interlis24];
 
     /// <summary>The <c>INTERLIS x.y;</c> header line of <paramref name="language"/> (RefHB 2.4 3.3-1, RefHB 2.3 2.3-1).</summary>
     public static string Header(InterlisLanguage language) => $"{language.DisplayName};";
@@ -177,9 +174,9 @@ public record CompilationTestCase(
             categories: ["Comparison"]);
 
     /// <summary>
-    /// Turns each case into one test per version: <paramref name="input"/> builds the input for that version, and
-    /// <see cref="Versions"/> holds only that version; a case with explicit <see cref="Versions"/> gets the version at
-    /// the end of its test name. A case with <see cref="AsWritten"/> becomes a single test, input and name unchanged.
+    /// Turns each case into one test per version: <paramref name="input"/> builds the input for that version,
+    /// <see cref="Versions"/> holds only that version, and the test name ends with it. A case with
+    /// <see cref="AsWritten"/> becomes a single test, input and name unchanged.
     /// </summary>
     private static IEnumerable<TestDataRow<CompilationTestCase>> Rows(
         IEnumerable<CompilationTestCase> cases,
@@ -206,17 +203,18 @@ public record CompilationTestCase(
                     $"{testCase.Name}: write the file without its INTERLIS header, which each generated test adds for its version, or use {nameof(Versions)}: {nameof(AsWritten)} for a case about the header itself.");
             }
 
-            foreach (var language in testCase.Versions ?? DefaultVersions)
+            foreach (var language in testCase.Versions ?? InterlisLanguage.All)
             {
-                var displayName = displayNamePrefix + testCase.Name;
-                if (testCase.Versions is not null)
+                if (language == InterlisLanguage.Interlis23 && testCase.RefHB23 is null)
                 {
-                    displayName += $" [{language.Version.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}]";
+                    throw new InvalidOperationException(
+                        $"{testCase.Name}: a case that runs for {language.DisplayName} must cite the RefHB 2.3 paragraph behind its expectation in {nameof(RefHB23)}, or list only INTERLIS 2.4 in {nameof(Versions)}.");
                 }
 
+                var version = language.Version.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
                 yield return new(
                     testCase with { Input = input(testCase, language), Versions = [language] },
-                    DisplayName: displayName,
+                    DisplayName: $"{displayNamePrefix}{testCase.Name} [{version}]",
                     Categories: categories);
             }
         }

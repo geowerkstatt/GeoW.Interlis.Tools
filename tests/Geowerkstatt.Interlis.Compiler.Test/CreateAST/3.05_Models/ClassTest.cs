@@ -17,7 +17,6 @@ public class ClassTest
             """,
             RefHB: "3.2.5-6",
             RefHB23: "2.2.5-7",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "A",
@@ -33,7 +32,6 @@ public class ClassTest
             """,
             RefHB: "3.2.5-6",
             RefHB23: "2.2.5-7",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "A",
@@ -57,7 +55,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3",
             RefHB23: "2.5.3",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -68,7 +65,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-1",
             RefHB23: "2.5.3-1",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "Test",
@@ -93,7 +89,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-1",
             RefHB23: "2.5.3-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -111,7 +106,6 @@ public class ClassTest
             ExpectedErrors: ["Type check error in 'Model.Topic.SubClass' at 6:8-7:21: can not extend 'Model.Topic.BaseClass' because it is declared FINAL."],
             RefHB: "3.5.3-1",
             RefHB23: "2.5.3-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -125,7 +119,6 @@ public class ClassTest
             ExpectedErrors: ["Type check error in 'Model.ClassName' at 3:4-4:18: must be declared ABSTRACT because it is not part of a topic."],
             RefHB: "3.5.3-1",
             RefHB23: "2.5.3-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -137,7 +130,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-2",
             RefHB23: "2.5.3-2",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -158,7 +150,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-2",
             RefHB23: "2.5.3-2",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -191,6 +182,7 @@ public class ClassTest
                 not be defined, so we reject.
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -209,6 +201,7 @@ public class ClassTest
             """,
             ExpectedErrors: [],
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -227,6 +220,7 @@ public class ClassTest
             """,
             ExpectedErrors: [],
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -249,6 +243,7 @@ public class ClassTest
                 replaced by NO OID, so we reject.
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return Rule(new(
@@ -260,7 +255,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-3",
             RefHB23: "2.5.3-3",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "Test",
@@ -290,7 +284,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-4",
             RefHB23: "2.5.3-4",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -312,7 +305,6 @@ public class ClassTest
             ExpectedErrors: ["Compile error at 2:4-2:7 Structure 'StructureName' cannot have an OID definition."],
             RefHB: "3.5.3-4",
             RefHB23: "2.5.3-11",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -336,7 +328,6 @@ public class ClassTest
             ExpectedErrors: ["Compile error at 2:7-2:10 Structure 'StructureName' cannot have an OID definition."],
             RefHB: "3.5.3-4",
             RefHB23: "2.5.3-11",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -364,7 +355,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-4",
             RefHB23: "2.5.3-4",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -381,7 +371,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-4",
             RefHB23: "2.5.3-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -399,7 +388,6 @@ public class ClassTest
             ExpectedErrors: ["Type check error in 'Model.Topic.SubStructure' at 6:8-7:25: a structure can not extend a class."],
             RefHB: "3.5.3-4",
             RefHB23: "2.5.3-11",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -412,7 +400,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-4",
             RefHB23: "2.5.3-4",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -424,7 +411,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-6",
             RefHB23: "2.5.3-6",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -456,7 +442,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-6",
             RefHB23: "2.5.3-6",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -476,7 +461,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-6",
             RefHB23: "2.5.3-6",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -496,6 +480,7 @@ public class ClassTest
             """,
             ExpectedErrors: ["Compile error at 1:17-1:24 Property 'GENERIC' is not one of the allowed properties ('ABSTRACT', 'EXTENDED', 'FINAL')."],
             RefHB: "3.5.3-6",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -515,7 +500,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-6",
             RefHB23: "2.5.3-6",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -536,7 +520,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-6",
             RefHB23: "2.5.3-6",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -567,7 +550,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-8",
             RefHB23: "2.5.3-8",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -591,7 +573,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-8",
             RefHB23: "2.5.3-8",
-            Versions: InterlisLanguage.All,
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.3-8 extension rules: we accept this EXTENDED/EXTENDS combination, ili2c rejects it"));
 
@@ -616,7 +597,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-8",
             RefHB23: "2.5.3-8",
-            Versions: InterlisLanguage.All,
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.3-8 extension rules: we accept this EXTENDED/EXTENDS combination, ili2c rejects it"));
 
@@ -637,7 +617,6 @@ public class ClassTest
             ExpectedErrors: ["Type check error in 'Model.SubTopic.BaseClass' at 8:8-9:22: can not use both EXTENDED and EXTENDS."],
             RefHB: "3.5.3-8",
             RefHB23: "2.5.3-8",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -651,7 +630,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-10",
             RefHB23: "2.5.3-10",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "Test_A",
@@ -676,7 +654,6 @@ public class ClassTest
             ExpectedErrors: ["Compile error at 2:4-2:13 Start name 'ClassName' and end name 'WrongName' do not match."],
             RefHB: "3.5.3-10",
             RefHB23: "2.5.3-10",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -697,7 +674,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-11",
             RefHB23: "2.5.3-11",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "Test",
@@ -739,7 +715,6 @@ public class ClassTest
             ExpectedErrors: ["Compile error at 2:4-2:13 Start name 'StructureName' and end name 'WrongName' do not match."],
             RefHB: "3.5.3-11",
             RefHB23: "2.5.3-11",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -761,7 +736,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-12",
             RefHB23: "2.5.3-12",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "Test",
@@ -803,7 +777,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-12",
             RefHB23: "2.5.3-12",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -836,7 +809,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-12",
             RefHB23: "2.5.3-12",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -870,7 +842,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-12",
             RefHB23: "2.5.3-12",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -910,7 +881,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-13",
             RefHB23: "2.5.3-13",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "SubClass",
@@ -926,7 +896,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-14",
             RefHB23: "2.5.3-14",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "Sub",
@@ -943,7 +912,6 @@ public class ClassTest
             """,
             RefHB: "3.5.3-15",
             RefHB23: "2.5.3-15",
-            Versions: InterlisLanguage.All,
             Expected: new ClassDef
             {
                 Name = "SubClass",
@@ -974,7 +942,6 @@ public class ClassTest
                 """,
             RefHB: "3.5.3-13",
             RefHB23: "2.5.3-13",
-            Versions: InterlisLanguage.All,
             ExpectedErrors:
             [
                 "Type check error in 'Model.S' at 3:4-4:10: the structure transitively EXTENDS itself.",
@@ -1009,6 +976,7 @@ public class ClassTest
                 (RefHB 3.8.9-6/-8), and repeating an inherited definition unchanged is no replacement at all.
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1030,6 +998,7 @@ public class ClassTest
                 the inherited STANDARDOID.
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Type check error in 'Model.Topic.D' at 7:8-9:14: the inherited OID definition 'STANDARDOID' is concrete and can not be changed."],
             Ili2cDivergenceReason: """
                 ili2c does not check OID redefinitions at all; RefHB 3.5.3-2 and 3.8.9-13 only allow replacing an
@@ -1055,6 +1024,7 @@ public class ClassTest
                 abstractness: it declares the identification unstable, not undecided.
                 """,
             RefHB: "3.8.9-14",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Type check error in 'Model.Topic.A' at 4:8-6:14: must be declared ABSTRACT because its OID definition 'ANYOID' is still open."],
             Ili2cDivergenceReason: """
                 ili2c accepts ANYOID assignments on concrete classes and topics; RefHB 3.8.9-14 reserves ANYOID

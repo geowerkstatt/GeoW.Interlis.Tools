@@ -13,7 +13,6 @@ public class NumericTypeTest
             "NUMERIC",
             RefHB: "3.8.5-1",
             RefHB23: "2.8.5-1",
-            Versions: InterlisLanguage.All,
             Expected: new NumericType { SourceRange = new RangePosition(0, 0, 0, 7) }));
 
         yield return Rule(new(
@@ -21,7 +20,6 @@ public class NumericTypeTest
             "NUMERIC [INTERLIS.LENGTH]",
             RefHB: "3.8.5-6",
             RefHB23: "2.8.5-7",
-            Versions: InterlisLanguage.All,
             Expected: new NumericType
             {
                 Unit = new Reference<UnitDef> { Path = { new("INTERLIS"), new("LENGTH") } },
@@ -33,7 +31,6 @@ public class NumericTypeTest
             "000..999",
             RefHB: "3.8.5-1",
             RefHB23: "2.8.5-1",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 999, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 8) }));
 
         yield return Rule(new(
@@ -41,7 +38,6 @@ public class NumericTypeTest
             "+5 .. +10",
             RefHB: "3.2.4-3",
             RefHB23: "2.2.4-3",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 5, Max = 10, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 9) }));
 
         yield return Rule(new(
@@ -49,7 +45,6 @@ public class NumericTypeTest
             "-10 .. -5",
             RefHB: "3.2.4-3",
             RefHB23: "2.2.4-3",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = -10, Max = -5, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 9) }));
 
         yield return Rule(new(
@@ -57,7 +52,6 @@ public class NumericTypeTest
             "0.10E-2 .. 0.20E-1",
             RefHB: "3.2.4-3",
             RefHB23: "2.2.4-3",
-            Versions: InterlisLanguage.All,
             Expected: new FloatType { MantissaLength = 2, Min = ExactNumber.Parse("0.001"), Max = ExactNumber.Parse("0.02"), SourceRange = new RangePosition(0, 0, 0, 18) }));
 
         yield return Rule(new(
@@ -65,7 +59,6 @@ public class NumericTypeTest
             "000..999 CIRCULAR",
             RefHB: "3.8.5-1",
             RefHB23: "2.8.5-1",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 999, Precision = 0, Circular = true, SourceRange = new RangePosition(0, 0, 0, 17) }));
 
         yield return Rule(new(
@@ -73,7 +66,6 @@ public class NumericTypeTest
             "0.00 .. 359.99 CIRCULAR [INTERLIS.m]",
             RefHB: "3.8.5-2",
             RefHB23: "2.8.5-2",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType
             {
                 Min = 0,
@@ -90,7 +82,6 @@ public class NumericTypeTest
             ExpectedErrors: ["Compile error at 1:0-1:3 Number minimum <999> must be smaller than maximum <000>."],
             RefHB: "3.8.5-1",
             RefHB23: "2.8.5-1",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 999, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 10) }));
 
         yield return Rule(new(
@@ -105,7 +96,6 @@ public class NumericTypeTest
             ExpectedErrors: ["Compile error at 1:0-1:6 Number minimum <0.1E10> must be smaller than maximum <0.1E7>."],
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new FloatType { MantissaLength = 1, Min = 1000000, Max = 1000000000, SourceRange = new RangePosition(0, 0, 0, 15) }));
 
         yield return Rule(new(
@@ -113,7 +103,6 @@ public class NumericTypeTest
             "0 .. 100 [INTERLIS.m]",
             RefHB: "3.8.5-1",
             RefHB23: "2.8.5-1",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType
             {
                 Min = 0,
@@ -128,7 +117,6 @@ public class NumericTypeTest
             "0.10e-2 .. 0.20e-1",
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new FloatType { MantissaLength = 2, Min = ExactNumber.Parse("0.001"), Max = ExactNumber.Parse("0.02"), SourceRange = new RangePosition(0, 0, 0, 18) }));
 
         yield return Rule(new(
@@ -136,7 +124,6 @@ public class NumericTypeTest
             "-1.50 .. 10.00",
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = ExactNumber.Parse("-1.5"), Max = 10, Precision = -2, SourceRange = new RangePosition(0, 0, 0, 14) }));
 
         yield return Rule(new(
@@ -145,7 +132,6 @@ public class NumericTypeTest
             ExpectedErrors: ["Compile error at 1:0-1:4 Number minimum and maximum must have the same precision but minimum has precision <0.01> and maximum has precision <0.1>."],
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 10, Precision = -2, SourceRange = new RangePosition(0, 0, 0, 12) }));
 
         yield return Rule(new(
@@ -154,7 +140,6 @@ public class NumericTypeTest
             ExpectedErrors: ["Compile error at 1:0-1:8 Number minimum and maximum must both use mantissa (exponential) notation or both use decimal notation."],
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new FloatType { MantissaLength = 3, Min = ExactNumber.Parse("0.001"), Max = 1, SourceRange = new RangePosition(0, 0, 0, 17) },
             Ili2cDivergenceReason: "ili2c accepts a range mixing mantissa and decimal notation (it compares only the digit counts); RefHB 3.8.5-3 requires both bounds in mantissa notation for float ranges, so we reject the mix."));
 
@@ -168,7 +153,6 @@ public class NumericTypeTest
             ExpectedErrors: ["Compile error at 1:0-1:5 Number minimum and maximum must both use mantissa (exponential) notation or both use decimal notation."],
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = ExactNumber.Parse("0.001"), Max = 1, Precision = -3, SourceRange = new RangePosition(0, 0, 0, 16) },
             Ili2cDivergenceReason: "ili2c accepts a range mixing mantissa and decimal notation (it compares only the digit counts); RefHB 3.8.5-3 requires both bounds in mantissa notation for float ranges, so we reject the mix."));
 
@@ -185,7 +169,6 @@ public class NumericTypeTest
             ],
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 100, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 10) }));
 
         yield return Rule(new(
@@ -199,7 +182,6 @@ public class NumericTypeTest
             ExpectedInfo: ["Compile info at 1:0-1:17 The range <0.000000000000000 .. 60.000000000000000> cannot be represented exactly by a double precision floating point number."],
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 60, Precision = -15, SourceRange = new RangePosition(0, 0, 0, 39) }));
 
         yield return Rule(new(
@@ -211,6 +193,7 @@ public class NumericTypeTest
                 """,
             ExpectedInfo: ["Compile info at 1:0-1:17 The range <0.000000000000000 .. 9999999999999999.999999999999999> cannot be represented exactly by a double precision floating point number."],
             RefHB: "3.8.5-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new DecimalType { Min = 0, Max = ExactNumber.Parse("9999999999999999.999999999999999"), Precision = -15, SourceRange = new RangePosition(0, 0, 0, 53) }));
 
         yield return Rule(new(
@@ -220,6 +203,7 @@ public class NumericTypeTest
                 Below 2^52 the gap between neighbouring doubles is less than the step 1.
                 """,
             RefHB: "3.2.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new DecimalType { Min = 0, Max = 4503599627370495, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 21) }));
 
         yield return Rule(new(
@@ -231,6 +215,7 @@ public class NumericTypeTest
                 """,
             ExpectedInfo: ["Compile info at 1:0-1:1 The range <0 .. 9007199254740992> cannot be represented exactly by a double precision floating point number."],
             RefHB: "3.2.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new DecimalType { Min = 0, Max = 9007199254740992, Precision = 0, SourceRange = new RangePosition(0, 0, 0, 21) }));
 
         yield return Rule(new(
@@ -238,7 +223,6 @@ public class NumericTypeTest
             "0.0 .. 100000000000000.0",
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 100000000000000, Precision = -1, SourceRange = new RangePosition(0, 0, 0, 24) }));
 
         yield return Rule(new(
@@ -251,7 +235,6 @@ public class NumericTypeTest
             ExpectedInfo: ["Compile info at 1:0-1:20 The range <0.1000000000000000E1 .. 0.2000000000000000E2> cannot be represented exactly by a double precision floating point number."],
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new FloatType { MantissaLength = 16, Min = 1, Max = 20, SourceRange = new RangePosition(0, 0, 0, 44) }));
 
         yield return Rule(new(
@@ -259,7 +242,6 @@ public class NumericTypeTest
             "0.100000000000000E1 .. 0.200000000000000E3",
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new FloatType { MantissaLength = 15, Min = 1, Max = 200, SourceRange = new RangePosition(0, 0, 0, 42) }));
 
         yield return Rule(new(
@@ -270,6 +252,7 @@ public class NumericTypeTest
                 underflow.
                 """,
             RefHB: "3.2.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FloatType { MantissaLength = 1, Min = 0, Max = 90000, SourceRange = new RangePosition(0, 0, 0, 14) }));
 
         yield return Rule(new(
@@ -285,6 +268,7 @@ public class NumericTypeTest
                 "Compile info at 1:11-1:18 The number '0.9E400' is outside the magnitude a double precision floating point number can hold.",
             ],
             RefHB: "3.2.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FloatType { MantissaLength = 1, Min = ExactNumber.Parse("0.1E400"), Max = ExactNumber.Parse("0.9E400"), SourceRange = new RangePosition(0, 0, 0, 18) }));
 
         yield return Rule(new(
@@ -300,6 +284,7 @@ public class NumericTypeTest
                 "Compile info at 1:12-1:20 The number '0.9E-400' is outside the magnitude a double precision floating point number can hold.",
             ],
             RefHB: "3.2.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FloatType { MantissaLength = 1, Min = ExactNumber.Parse("0.1E-400"), Max = ExactNumber.Parse("0.9E-400"), SourceRange = new RangePosition(0, 0, 0, 20) }));
 
         yield return Rule(new(
@@ -311,6 +296,7 @@ public class NumericTypeTest
                 """,
             ExpectedInfo: ["Compile info at 1:0-1:8 The range <0.1E-310 .. 0.9E-310> cannot be represented exactly by a double precision floating point number."],
             RefHB: "3.2.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FloatType { MantissaLength = 1, Min = ExactNumber.Parse("0.1E-310"), Max = ExactNumber.Parse("0.9E-310"), SourceRange = new RangePosition(0, 0, 0, 20) }));
 
         yield return Rule(new(
@@ -326,6 +312,7 @@ public class NumericTypeTest
                 "Compile error at 1:19-1:34 The number '0.9E99999999999' has an exponent beyond what the compiler can represent.",
             ],
             RefHB: "3.2.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new NumericType { SourceRange = new RangePosition(0, 0, 0, 34) }));
 
         yield return Rule(new(
@@ -337,6 +324,7 @@ public class NumericTypeTest
                 """,
             ExpectedErrors: ["Compile error at 1:9-1:24 The number '0.1E99999999999' has an exponent beyond what the compiler can represent."],
             RefHB: "3.2.4-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new NumericType { SourceRange = new RangePosition(0, 0, 0, 24) }));
 
         yield return Rule(new(
@@ -349,7 +337,6 @@ public class NumericTypeTest
             ExpectedErrors: ["Compile error at 1:0-1:5 Number minimum and maximum must have the same precision but minimum has precision <0.1> and maximum has precision <0.0001>."],
             RefHB: "3.8.5-3",
             RefHB23: "2.8.5-3",
-            Versions: InterlisLanguage.All,
             Expected: new FloatType { MantissaLength = 1, Min = 1000000, Max = 1000000000, SourceRange = new RangePosition(0, 0, 0, 18) }));
 
         yield return Rule(new(
@@ -357,7 +344,6 @@ public class NumericTypeTest
             "0 .. 100 CLOCKWISE",
             RefHB: "3.8.5-1",
             RefHB23: "2.8.5-1",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 100, Precision = 0, Orientation = NumericType.AngleOrientation.Clockwise, SourceRange = new RangePosition(0, 0, 0, 18) }));
 
         yield return Rule(new(
@@ -365,7 +351,6 @@ public class NumericTypeTest
             "0 .. 100 COUNTERCLOCKWISE",
             RefHB: "3.8.5-1",
             RefHB23: "2.8.5-1",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType { Min = 0, Max = 100, Precision = 0, Orientation = NumericType.AngleOrientation.CounterClockwise, SourceRange = new RangePosition(0, 0, 0, 25) }));
 
         yield return Rule(new(
@@ -373,7 +358,6 @@ public class NumericTypeTest
             "0.00 .. 359.99 CIRCULAR [INTERLIS.m] CLOCKWISE",
             RefHB: "3.8.5-18",
             RefHB23: "2.8.5-22",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType
             {
                 Min = 0,
@@ -390,7 +374,6 @@ public class NumericTypeTest
             "0.00 .. 359.99 CIRCULAR [INTERLIS.m] COUNTERCLOCKWISE",
             RefHB: "3.8.5-18",
             RefHB23: "2.8.5-22",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType
             {
                 Min = 0,
@@ -407,7 +390,6 @@ public class NumericTypeTest
             "0 .. 100 <Refsys.CoordDomain>",
             RefHB: "3.8.5-19",
             RefHB23: "2.8.5-23",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType
             {
                 Min = 0,
@@ -428,7 +410,6 @@ public class NumericTypeTest
             "0 .. 100 <Refsys.CoordDomain[1]>",
             RefHB: "3.8.5-19",
             RefHB23: "2.8.5-23",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType
             {
                 Min = 0,
@@ -450,7 +431,6 @@ public class NumericTypeTest
             "0 .. 100 {Refsys.MetaObj}",
             RefHB: "3.8.5-19",
             RefHB23: "2.8.5-23",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType
             {
                 Min = 0,
@@ -472,7 +452,6 @@ public class NumericTypeTest
             "0 .. 100 {Refsys.MetaObj[2]}",
             RefHB: "3.8.5-19",
             RefHB23: "2.8.5-23",
-            Versions: InterlisLanguage.All,
             Expected: new DecimalType
             {
                 Min = 0,
@@ -507,6 +486,7 @@ public class NumericTypeTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Genau' at 5:8-5:48: the precision must match the inherited precision."],
             RefHB: "3.8.5-5",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c does not enforce the precision rule and accepts Genau although RefHB 3.8.5-5 itself marks it as invalid (falsch, da Stellenzahl grösser); we reject per RefHB 3.8.5-4.",
             AssertOutput: false));
 
@@ -539,7 +519,6 @@ public class NumericTypeTest
             ],
             RefHB: "3.8.5-13",
             RefHB23: "2.8.5-17",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         // The refSys forms ('<Coord>' / '{Frame}') reference a reference system that must be defined;

@@ -16,6 +16,7 @@ public class LineFormTypeDefTest
                 the rule-level ReadLineFormTypeDef test; the comparison is left red as a known compiler-gap signal.
                 """,
             RefHB: "3.8.12.2-30",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<LineFormTypeDef>
             {
                 new LineFormTypeDef
@@ -42,6 +43,7 @@ public class LineFormTypeDefTest
                 model resolves cleanly (full file feeds the comparison).
                 """,
             RefHB: "3.8.12.3-1",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires the model to be CONTRACTED to define line forms — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept line form definitions in any model.",
             AssertOutput: false));
 
@@ -53,6 +55,7 @@ public class LineFormTypeDefTest
                 several form definitions after a single 'LINE FORM'.
                 """,
             RefHB: "3.8.12.3-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<LineFormTypeDef>
             {
                 new LineFormTypeDef
@@ -77,6 +80,7 @@ public class LineFormTypeDefTest
                 list.
                 """,
             RefHB: "3.8.12.3-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<LineFormTypeDef>()));
 
         yield return FullFile(new(
@@ -99,6 +103,7 @@ public class LineFormTypeDefTest
                 path).
                 """,
             RefHB: "3.8.12.3-3",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires the model to be CONTRACTED to define line forms — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept line form definitions in any model.",
             AssertOutput: false));
 
@@ -125,7 +130,6 @@ public class LineFormTypeDefTest
                 """,
             RefHB: "3.8.12.3-4",
             RefHB23: "2.8.12.3-4",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -144,7 +148,6 @@ public class LineFormTypeDefTest
                 """,
             RefHB: "3.8.12.3-4",
             RefHB23: "2.8.12.3-4",
-            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Custom' at 6:14-6:33: the line structure 'Standalone' must be an extension of the predefined structure INTERLIS.LineSegment."],
             Ili2cDivergenceReason: """
                 ili2c does not enforce the line-structure rule and accepts any structure as a line form (the model

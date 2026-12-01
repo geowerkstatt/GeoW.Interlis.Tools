@@ -13,7 +13,6 @@ public class ClassTypeTest
             "Attr : CLASS;",
             RefHB: "3.8.11-3",
             RefHB23: "2.8.11-3",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -30,7 +29,6 @@ public class ClassTypeTest
             "ref : CLASS RESTRICTION (A);",
             RefHB: "3.8.11-3",
             RefHB23: "2.8.11-3",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "ref",
@@ -50,7 +48,6 @@ public class ClassTypeTest
             "Attr : STRUCTURE;",
             RefHB: "3.8.11-3",
             RefHB23: "2.8.11-3",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -68,7 +65,6 @@ public class ClassTypeTest
             "ref : STRUCTURE RESTRICTION (A; B);",
             RefHB: "3.8.11-3",
             RefHB23: "2.8.11-3",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "ref",
@@ -104,7 +100,6 @@ public class ClassTypeTest
                 """,
             RefHB: "3.8.11-7",
             RefHB23: "2.8.11-7",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -126,7 +121,6 @@ public class ClassTypeTest
                 """,
             RefHB: "3.8.11-7",
             RefHB23: "2.8.11-7",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
     }
 

@@ -14,7 +14,6 @@ public class ConstraintTest
             "SET CONSTRAINT WHERE Art == #a: areAreas(ALL, UNDEFINED, >> Geometrie);",
             RefHB: "3.12-20",
             RefHB23: "2.12-18",
-            Versions: InterlisLanguage.All,
             Expected: new SetConstraint
             {
                 Where = new ComparisonExpression
@@ -53,7 +52,6 @@ public class ConstraintTest
             "SET CONSTRAINT areAreas(ALL, >> Flaechen, >> F->Geometrie);",
             RefHB: "3.12-25",
             RefHB23: "2.12-20",
-            Versions: InterlisLanguage.All,
             Expected: new SetConstraint
             {
                 Condition = new FunctionCall
@@ -80,6 +78,7 @@ public class ConstraintTest
             "Mandatory constraint",
             "MANDATORY CONSTRAINT Check: 5 > 0;",
             RefHB: "3.12-32",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new MandatoryConstraint
             {
                 Name = "Check",
@@ -92,7 +91,6 @@ public class ConstraintTest
             "MANDATORY CONSTRAINT 5 > 0;",
             RefHB: "3.12-32",
             RefHB23: "2.12-27",
-            Versions: InterlisLanguage.All,
             Expected: new MandatoryConstraint
             {
                 Condition = new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Greater, FirstOperand = new NumericConstant { Value = 5 }, SecondOperand = new NumericConstant { Value = 0 } },
@@ -114,7 +112,6 @@ public class ConstraintTest
             """,
             RefHB: "3.12-32",
             RefHB23: "2.12-27",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -134,6 +131,7 @@ public class ConstraintTest
             Description: "Only the leaves of an enumeration are values, not its nodes (RefHB 3.8.2-1); equality is exact (RefHB 3.13-14).",
             ExpectedErrors: ["Type check error in 'Model.Topic.C.Constraint1' at 8:49-8:58: '#in_Kraft' is a node of the enumeration, not a value; isEnumSubVal compares with its sub-values."],
             RefHB: "3.8.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -152,6 +150,7 @@ public class ConstraintTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.C.Constraint1' at 8:49-8:60: '#aufgehoben' is not a value of the enumeration."],
             RefHB: "3.8.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -170,6 +169,7 @@ public class ConstraintTest
             """,
             Description: "A node is a valid argument of isEnumSubVal, which compares with all its sub-values (RefHB 3.13-14).",
             RefHB: "3.13-14",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return Rule(new(
@@ -177,7 +177,6 @@ public class ConstraintTest
             "CONSTRAINT >= 80% 5 > 0;",
             RefHB: "3.12-33",
             RefHB23: "2.12-28",
-            Versions: InterlisLanguage.All,
             Expected: new PlausibilityConstraint
             {
                 Direction = PlausibilityConstraint.Comparison.AtLeast,
@@ -190,6 +189,7 @@ public class ConstraintTest
             "Plausibility constraint at most named",
             "CONSTRAINT Check: <= 80% 5 > 0;",
             RefHB: "3.12-33",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new PlausibilityConstraint
             {
                 Direction = PlausibilityConstraint.Comparison.AtMost,
@@ -204,7 +204,6 @@ public class ConstraintTest
             "EXISTENCE CONSTRAINT a REQUIRED IN Other: b;",
             RefHB: "3.12-34",
             RefHB23: "2.12-29",
-            Versions: InterlisLanguage.All,
             Expected: new ExistenceConstraint
             {
                 AttributePath = new PathExpression { Reference = new Reference<IInterlisDefinition> { Path = { new("a") } } },
@@ -224,7 +223,6 @@ public class ConstraintTest
             "EXISTENCE CONSTRAINT a REQUIRED IN Other: b OR Third: c;",
             RefHB: "3.12-34",
             RefHB23: "2.12-29",
-            Versions: InterlisLanguage.All,
             Expected: new ExistenceConstraint
             {
                 AttributePath = new PathExpression { Reference = new Reference<IInterlisDefinition> { Path = { new("a") } } },
@@ -249,7 +247,6 @@ public class ConstraintTest
             "UNIQUE a, b;",
             RefHB: "3.12-35",
             RefHB23: "2.12-30",
-            Versions: InterlisLanguage.All,
             Expected: new UniquenessConstraint
             {
                 GlobalUnique =
@@ -264,6 +261,7 @@ public class ConstraintTest
             "Named global uniqueness constraint",
             "UNIQUE Check: a, b;",
             RefHB: "3.12-35",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new UniquenessConstraint
             {
                 GlobalUnique =
@@ -279,6 +277,7 @@ public class ConstraintTest
             "Basket uniqueness constraint",
             "UNIQUE (BASKET) a, b;",
             RefHB: "3.12-35",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new UniquenessConstraint
             {
                 IsBasket = true,
@@ -305,7 +304,6 @@ public class ConstraintTest
             """,
             RefHB: "3.12-37",
             RefHB23: "2.12-32",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -313,7 +311,6 @@ public class ConstraintTest
             "UNIQUE a -> b;",
             RefHB: "3.12-37",
             RefHB23: "2.12-32",
-            Versions: InterlisLanguage.All,
             Expected: new UniquenessConstraint
             {
                 GlobalUnique =
@@ -355,7 +352,6 @@ public class ConstraintTest
                 """,
             RefHB: "3.12-38",
             RefHB23: "2.12-33",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -381,7 +377,6 @@ public class ConstraintTest
                 """,
             RefHB: "3.12-41",
             RefHB23: "2.12-36",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -409,7 +404,6 @@ public class ConstraintTest
             ExpectedErrors: ["The attribute 'Model.Topic.ClassName -> sub' at 9:19-9:27 can not be used in a UNIQUE constraint because its maximum cardinality is above 1"],
             RefHB: "3.12-15",
             RefHB23: "2.12-15",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -440,7 +434,6 @@ public class ConstraintTest
             ExpectedErrors: ["The role 'Model.Topic.Ownership -> OwnerRole' at 14:19-14:36 can not be used in a UNIQUE constraint because its maximum cardinality is above 1"],
             RefHB: "3.12-15",
             RefHB23: "2.12-15",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -465,7 +458,6 @@ public class ConstraintTest
             """,
             RefHB: "3.12-15",
             RefHB23: "2.12-15",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -489,7 +481,6 @@ public class ConstraintTest
                 """,
             RefHB: "3.12-15",
             RefHB23: "2.12-15",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -506,7 +497,6 @@ public class ConstraintTest
             ExpectedErrors: ["Could not resolve 'sub' in 'Model.Topic.ClassName' at 5:27-5:30"],
             RefHB: "3.12-38",
             RefHB23: "2.12-33",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -514,7 +504,6 @@ public class ConstraintTest
             "UNIQUE (LOCAL) sub: a, b;",
             RefHB: "3.12-38",
             RefHB23: "2.12-33",
-            Versions: InterlisLanguage.All,
             Expected: new UniquenessConstraint
             {
                 Local = new LocalUniqueness
@@ -530,7 +519,6 @@ public class ConstraintTest
             "UNIQUE (LOCAL) sub -> deeper: a, b;",
             RefHB: "3.12-38",
             RefHB23: "2.12-33",
-            Versions: InterlisLanguage.All,
             Expected: new UniquenessConstraint
             {
                 Local = new LocalUniqueness
@@ -546,7 +534,6 @@ public class ConstraintTest
             "SET CONSTRAINT WHERE 5 > 0: 1 > 0;",
             RefHB: "3.12-39",
             RefHB23: "2.12-34",
-            Versions: InterlisLanguage.All,
             Expected: new SetConstraint
             {
                 Where = new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Greater, FirstOperand = new NumericConstant { Value = 5 }, SecondOperand = new NumericConstant { Value = 0 } },
@@ -558,6 +545,7 @@ public class ConstraintTest
             "Named set constraint",
             "SET CONSTRAINT Check: 1 > 0;",
             RefHB: "3.12-39",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new SetConstraint
             {
                 Condition = new ComparisonExpression { Operator = ComparisonExpression.ComparisonOperator.Greater, FirstOperand = new NumericConstant { Value = 1 }, SecondOperand = new NumericConstant { Value = 0 } },
@@ -569,6 +557,7 @@ public class ConstraintTest
             "Basket set constraint",
             "SET CONSTRAINT (BASKET) 1 > 0;",
             RefHB: "3.12-39",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new SetConstraint
             {
                 IsBasket = true,
@@ -595,6 +584,7 @@ public class ConstraintTest
             END Model.
             """,
             RefHB: "3.12-40",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 // Hoisted so the resolved object paths (inline and in both CONSTRAINTS OF blocks) can point at it.
@@ -723,7 +713,6 @@ public class ConstraintTest
             """,
             RefHB: "3.12-42",
             RefHB23: "2.12-37",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -744,6 +733,7 @@ public class ConstraintTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Topic.C.Constraint1' at 6:33-6:38: the constraint condition must be a boolean expression."],
             RefHB: "3.12-32",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -761,7 +751,6 @@ public class ConstraintTest
             Description: "A boolean condition (comparison / logical / DEFINED) is accepted — guards against false positives.",
             RefHB: "3.12-32",
             RefHB23: "2.12-27",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -779,6 +768,7 @@ public class ConstraintTest
             Description: "The plausibility constraint condition must be boolean too.",
             ExpectedErrors: ["Type check error in 'Model.Topic.C.Constraint1' at 6:30-6:35: the constraint condition must be a boolean expression."],
             RefHB: "3.12-38",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -796,6 +786,7 @@ public class ConstraintTest
             Description: "The set constraint condition must be boolean too.",
             ExpectedErrors: ["Type check error in 'Model.Topic.C.Constraint1' at 6:27-6:32: the constraint condition must be a boolean expression."],
             RefHB: "3.12-39",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -821,7 +812,6 @@ public class ConstraintTest
                 """,
             RefHB: "3.12-2",
             RefHB23: "2.12-2",
-            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c's boolean-condition check does not see through a domain extension that only adds MANDATORY (verified: a plain alias of BOOLEAN and a direct MANDATORY BOOLEAN are both accepted, the MANDATORY extension of the alias is rejected with 'logical expression required'); such an extension only restricts the cardinality of a boolean domain (RefHB 3.8-6), its values stay boolean, so we accept.",
             AssertOutput: false));
 
@@ -851,7 +841,6 @@ public class ConstraintTest
             ],
             RefHB: "3.8.1",
             RefHB23: "2.8.1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
     }
 

@@ -14,7 +14,6 @@ public class AttributePathTypeTest
             "Attr : ATTRIBUTE;",
             RefHB: "3.8.11-4",
             RefHB23: "2.8.11-4",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -31,7 +30,6 @@ public class AttributePathTypeTest
             "Attr : ATTRIBUTE RESTRICTION (TEXT);",
             RefHB: "3.8.11-4",
             RefHB23: "2.8.11-4",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -52,7 +50,6 @@ public class AttributePathTypeTest
             "Attr : ATTRIBUTE OF SomeClass;",
             RefHB: "3.8.11-4",
             RefHB23: "2.8.11-4",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -76,7 +73,6 @@ public class AttributePathTypeTest
             "Attr : ATTRIBUTE OF OtherClass->SomeAttr;",
             RefHB: "3.8.11-4",
             RefHB23: "2.8.11-4",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -101,7 +97,6 @@ public class AttributePathTypeTest
             "Attr : ATTRIBUTE OF SomeClass RESTRICTION (TEXT);",
             RefHB: "3.8.11-4",
             RefHB23: "2.8.11-4",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -129,7 +124,6 @@ public class AttributePathTypeTest
             "Attr : ATTRIBUTE RESTRICTION (TEXT; NUMERIC);",
             RefHB: "3.8.11-4",
             RefHB23: "2.8.11-4",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",

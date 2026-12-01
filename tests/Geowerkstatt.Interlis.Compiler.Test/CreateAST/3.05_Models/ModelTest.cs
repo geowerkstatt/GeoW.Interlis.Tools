@@ -15,7 +15,6 @@ public class ModelTest
             """,
             RefHB: "3.2.6-1",
             RefHB23: "2.2.6-1",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -41,7 +40,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-1",
             RefHB23: "2.5.1-1",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -68,7 +66,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-2",
             RefHB23: "2.5.1-2",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -109,7 +106,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-3",
             RefHB23: "2.5.1-3",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -134,6 +130,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-4",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -159,7 +156,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-5",
             RefHB23: "2.5.1-6",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -184,6 +180,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-6",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -206,7 +203,6 @@ public class ModelTest
             ExpectedErrors: ["Compile error at 1:15-1:16 Model URI 'not a URI!' is not a valid URI."],
             RefHB: "3.5.1-7",
             RefHB23: "2.5.1-7",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -236,6 +232,7 @@ public class ModelTest
             END Test_A.
             """,
             RefHB: "3.5.1-9",
+            Versions: [InterlisLanguage.Interlis24],
             Ech0117: "5-3",
             Expected: new ModelDef
             {
@@ -273,7 +270,6 @@ public class ModelTest
             ExpectedErrors: ["Compile error at 1:36-1:37 mismatched input '=' expecting 'VERSION'."],
             RefHB: "3.5.1-9",
             RefHB23: "2.5.1-9",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -297,7 +293,6 @@ public class ModelTest
             ExpectedErrors: ["Compile error at 1:6-1:8 missing IDENTIFIER at 'AT'."],
             RefHB: "3.5.1-9",
             RefHB23: "2.5.1-9",
-            Versions: InterlisLanguage.All,
             Expected: null));
 
         yield return Rule(new(
@@ -309,7 +304,6 @@ public class ModelTest
             ExpectedErrors: ["Compile error at 1:12-1:19 mismatched input 'VERSION' expecting {'(', 'AT', 'NOINCREMENTALTRANSFER'}."],
             RefHB: "3.5.1-9",
             RefHB23: "2.5.1-9",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -330,6 +324,7 @@ public class ModelTest
             MODEL English (en) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Deutsch [ "1.0.0" ] = END English.
             """,
             RefHB: "3.5.1-10",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var deutsch = new ModelDef
@@ -393,6 +388,7 @@ public class ModelTest
                 of a translated model a navigable reference to the definition it translates.
                 """,
             RefHB: "3.5.1-10",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var klasse = new ClassDef { Name = "Klasse" };
@@ -471,7 +467,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -483,7 +478,6 @@ public class ModelTest
             ExpectedErrors: ["Compile error at 3:82-3:83 mismatched input '=' expecting '['."],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -515,7 +509,6 @@ public class ModelTest
             ],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -539,7 +532,6 @@ public class ModelTest
             ExpectedErrors: ["Type check error in 'Translated.Theme' at 10:4-14:14: the BASKET OID domain does not match the original topic's."],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -562,7 +554,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -587,7 +578,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -607,7 +597,6 @@ public class ModelTest
             ExpectedErrors: ["Type check error in 'Translated' at 4:0-6:15: the imported models do not match the original model's."],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -624,7 +613,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -641,7 +629,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -668,7 +655,6 @@ public class ModelTest
             ExpectedErrors: ["Type check error in 'Translated.Theme' at 9:4-11:14: the number of elements does not match the original 'Original.Thema'."],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -690,7 +676,6 @@ public class ModelTest
             ExpectedErrors: ["Type check error in 'Translated.Sorte' at 12:8-12:23: must be the same kind of definition as the original 'Original.Thema'."],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -717,7 +702,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -748,7 +732,6 @@ public class ModelTest
             ExpectedErrors: ["Type check error in 'Translated.Theme.Classe' at 12:8-16:19: the number of constraints does not match the original 'Original.Thema.Klasse'."],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -775,7 +758,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -801,7 +783,6 @@ public class ModelTest
             ExpectedErrors: ["Type check error in 'Translated.Theme.Classe' at 12:8-15:19: the constraint 'Constraint1' must be the same kind of constraint as the original's 'Constraint1'."],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -815,6 +796,7 @@ public class ModelTest
                 of the mirrored structure.
                 """,
             RefHB: "3.5.1-12",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false,
             Ili2cDivergenceReason: "ili2c requires a translation to repeat the original's CONTRACTED declaration — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept the mismatch."));
 
@@ -827,7 +809,6 @@ public class ModelTest
             ExpectedErrors: ["Type check error in 'Translated' at 3:0-3:113: the model kind does not match the original model's."],
             RefHB: "3.5.1-10",
             RefHB23: "2.5.1-10",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -838,7 +819,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-12",
             RefHB23: "2.5.1-11",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -858,6 +838,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-13",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -882,6 +863,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-14",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -907,6 +889,7 @@ public class ModelTest
             """,
             ExpectedErrors: ["Compile error at 1:60-1:61 extraneous input '=' expecting DOUBLE_QUOTE_OPEN."],
             RefHB: "3.5.1-14",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -933,7 +916,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-15",
             RefHB23: "2.5.1-12",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -956,7 +938,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-15",
             RefHB23: "2.5.1-12",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -981,6 +962,7 @@ public class ModelTest
             Description: "A repeated import is redundant, not forbidden (RefHB 3.5.1-9, 3.5.1-15): the model is imported once.",
             ExpectedInfo: ["Compile info at 2:17-2:22 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -1005,6 +987,7 @@ public class ModelTest
             Description: "The later qualified import does not take UNQUALIFIED back (RefHB 3.5.1-15).",
             ExpectedInfo: ["Compile info at 3:10-3:15 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -1029,6 +1012,7 @@ public class ModelTest
             Description: "The later UNQUALIFIED import widens the earlier qualified one (RefHB 3.5.1-15).",
             ExpectedInfo: ["Compile info at 3:22-3:27 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -1051,7 +1035,6 @@ public class ModelTest
             """,
             RefHB: "3.5.1-16",
             RefHB23: "2.5.1-13",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",

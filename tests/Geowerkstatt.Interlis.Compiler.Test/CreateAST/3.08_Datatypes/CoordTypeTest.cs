@@ -13,7 +13,6 @@ public class CoordTypeTest
             "Attr : COORD 0..100, 0..100;",
             RefHB: "3.8.8-1",
             RefHB23: "2.8.8-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -34,6 +33,7 @@ public class CoordTypeTest
             "Coord with rotation and reference system",
             "Attr : COORD 0 .. 9, 0 .. 9, ROTATION 2 -> 1 REFSYS \"EPSG\";",
             RefHB: "3.8.8-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -57,7 +57,6 @@ public class CoordTypeTest
             "Attr : COORD 0.000 .. 100.000;",
             RefHB: "3.8.8-1",
             RefHB23: "2.8.8-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -78,7 +77,6 @@ public class CoordTypeTest
             "Attr : COORD 0 .. 9, 0 .. 9, 0 .. 9;",
             RefHB: "3.8.8-1",
             RefHB23: "2.8.8-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -100,6 +98,7 @@ public class CoordTypeTest
             "CHKoord example with units, refsys axes, rotation and EPSG refsys",
             "CHKoord : COORD 480000.00 .. 850000.00 [m] {CHLV03[1]}, 60000.00 .. 320000.00 [m] {CHLV03[2]}, ROTATION 2 -> 1 REFSYS \"EPSG:21781\";",
             RefHB: "3.8.8-4",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "CHKoord",
@@ -153,7 +152,6 @@ public class CoordTypeTest
             "WGS84Koord : COORD -90.00000 .. 90.00000 [Units.Angle_Degree] {WGS84[1]}, 0.00000 .. 359.99999 CIRCULAR [Units.Angle_Degree] {WGS84[2]}, -1000.00 .. 9000.00 [m] {WGS84Alt[1]};",
             RefHB: "3.8.8-7",
             RefHB23: "2.8.8-7",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "WGS84Koord",
@@ -222,7 +220,6 @@ public class CoordTypeTest
             "Attr : COORD 0.00000 .. 359.99999 CIRCULAR;",
             RefHB: "3.8.8-8",
             RefHB23: "2.8.8-7",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -242,6 +239,7 @@ public class CoordTypeTest
             "Multicoord with three axes, rotation and refsys (full CoordinateType production)",
             "Attr : MULTICOORD 0 .. 9, 0 .. 9, 0 .. 9, ROTATION 2 -> 1 REFSYS \"EPSG:21781\";",
             RefHB: "3.8.8-12",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -267,7 +265,6 @@ public class CoordTypeTest
             "Attr : COORD 0 .. 9, 0 .. 9, ROTATION 2 -> 1;",
             RefHB: "3.8.8-13",
             RefHB23: "2.8.8-11",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -289,6 +286,7 @@ public class CoordTypeTest
             "Coord with EPSG code reference system",
             "Attr : COORD 0.00 .. 100.00, 0.00 .. 100.00 REFSYS \"EPSG:21781\";",
             RefHB: "3.8.8-14",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -310,6 +308,7 @@ public class CoordTypeTest
             "Multicoord attribute",
             "Attr : MULTICOORD 0.000 .. 100.000, 0.000 .. 100.000;",
             RefHB: "3.8.8-15",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -337,7 +336,6 @@ public class CoordTypeTest
             """,
             RefHB: "3.8.8-17",
             RefHB23: "2.8.8-12",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -360,6 +358,7 @@ public class CoordTypeTest
                 """,
             ExpectedErrors: ["Could not resolve 'reference 'Coord2' from Model' at 4:22-4:28"],
             RefHB: "3.8.8-20",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -377,6 +376,7 @@ public class CoordTypeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic' at 3:2-9:12: must declare DEFERRED GENERICS for the generic domain 'Coord2'."],
             RefHB: "3.8.8-23",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -414,6 +414,7 @@ public class CoordTypeTest
                 "Could not resolve 'reference 'Coord2' from MyModel' at 18:22-18:28",
             ],
             RefHB: "3.8.8-28",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -447,6 +448,7 @@ public class CoordTypeTest
                 "Could not resolve 'reference 'Coord2' from MyModel' at 14:22-14:28",
             ],
             RefHB: "3.8.8-30",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
     }
 

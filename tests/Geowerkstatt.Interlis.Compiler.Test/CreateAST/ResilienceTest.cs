@@ -26,8 +26,7 @@ public class ResilienceTest
             Description: "Definitions whose mandatory name is not yet typed: the definition is dropped, the model survives.",
             ExpectedErrors: ["Compile error at 3:5-3:6 mismatched input '<EOF>' expecting IDENTIFIER."],
             AssertOutput: false,
-            RefHB23: "2.5.2-4",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.5.2-4"));
 
         yield return FullFile(new(
             "Class without a name",
@@ -39,8 +38,7 @@ public class ResilienceTest
             Description: "Definitions whose mandatory name is not yet typed: the definition is dropped, the model survives.",
             ExpectedErrors: ["Compile error at 4:5-4:6 mismatched input '<EOF>' expecting IDENTIFIER."],
             AssertOutput: false,
-            RefHB23: "2.5.3-10",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.5.3-10"));
 
         yield return FullFile(new(
             "View without a name",
@@ -52,8 +50,7 @@ public class ResilienceTest
             Description: "Definitions whose mandatory name is not yet typed: the definition is dropped, the model survives.",
             ExpectedErrors: ["Compile error at 4:4-4:5 mismatched input '<EOF>' expecting IDENTIFIER."],
             AssertOutput: false,
-            RefHB23: "2.15-6",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.15-6"));
 
         yield return FullFile(new(
             "Graphic without a name",
@@ -65,8 +62,7 @@ public class ResilienceTest
             Description: "Definitions whose mandatory name is not yet typed: the definition is dropped, the model survives.",
             ExpectedErrors: ["Compile error at 4:7-4:8 mismatched input '<EOF>' expecting IDENTIFIER."],
             AssertOutput: false,
-            RefHB23: "2.16-10",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.16-10"));
 
         yield return FullFile(new(
             "Function without a name",
@@ -76,6 +72,7 @@ public class ResilienceTest
             """,
             Description: "Definitions whose mandatory name is not yet typed: the definition is dropped, the model survives.",
             ExpectedErrors: ["Compile error at 3:8-3:9 mismatched input '<EOF>' expecting IDENTIFIER."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -86,6 +83,7 @@ public class ResilienceTest
             """,
             Description: "Definitions whose mandatory name is not yet typed: the definition is dropped, the model survives.",
             ExpectedErrors: ["Compile error at 3:12-3:13 mismatched input '<EOF>' expecting ':'."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -97,8 +95,7 @@ public class ResilienceTest
             Description: "Definitions whose mandatory name is not yet typed: the definition is dropped, the model survives.",
             ExpectedErrors: ["Compile error at 3:11-3:12 mismatched input '<EOF>' expecting IDENTIFIER."],
             AssertOutput: false,
-            RefHB23: "2.10.1-9",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.10.1-9"));
 
         yield return FullFile(new(
             "Attribute name after SUBDIVISION",
@@ -111,8 +108,7 @@ public class ResilienceTest
             Description: "Attribute name absent although a CONTINUOUS/SUBDIVISION prefix already committed the attribute rule.",
             ExpectedErrors: ["Compile error at 5:11-5:12 mismatched input '<EOF>' expecting IDENTIFIER."],
             AssertOutput: false,
-            RefHB23: "2.6.1-3",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.6.1-3"));
 
         yield return FullFile(new(
             "Reference attribute without a target",
@@ -124,6 +120,7 @@ public class ResilienceTest
             """,
             Description: "A reference attribute whose target is not yet written.",
             ExpectedErrors: ["Compile error at 5:16-5:17 mismatched input '<EOF>' expecting {'(', 'ANYCLASS', 'ANYSTRUCTURE', 'HALIGNMENT', 'INTERLIS', 'METAOBJECT', 'NAME', 'REFSYSTEM', 'SIGN', 'URI', 'VALIGNMENT', IDENTIFIER}."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -139,6 +136,7 @@ public class ResilienceTest
                 never reaches the type checker with a null condition.
                 """,
             ExpectedErrors: ["Compile error at 5:23-5:24 mismatched input '<EOF>' expecting {'(', '>', '>>', '#', 'AGGREGATES', 'AREA', 'DEFINED', 'HALIGNMENT', 'INSPECTION', 'INTERLIS', 'LNBASE', 'METAOBJECT', 'NAME', 'NOT', 'PARAMETER', 'PARENT', 'PI', 'REFSYSTEM', 'SIGN', 'THATAREA', 'THIS', 'THISAREA', 'UNDEFINED', 'URI', 'VALIGNMENT', EXP_NUMBER, DECIMAL_NUMBER, SIGNED_NUMBER, POS_NUMBER, IDENTIFIER, DOUBLE_QUOTE_OPEN, '\\\\'}."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -155,8 +153,7 @@ public class ResilienceTest
                 """,
             ExpectedErrors: ["Compile error at 5:24-5:25 mismatched input '<EOF>' expecting {'(', '>', '>>', '#', 'AGGREGATES', 'AREA', 'DEFINED', 'HALIGNMENT', 'INSPECTION', 'INTERLIS', 'LNBASE', 'METAOBJECT', 'NAME', 'NOT', 'PARAMETER', 'PARENT', 'PI', 'REFSYSTEM', 'SIGN', 'THATAREA', 'THIS', 'THISAREA', 'UNDEFINED', 'URI', 'VALIGNMENT', EXP_NUMBER, DECIMAL_NUMBER, SIGNED_NUMBER, POS_NUMBER, IDENTIFIER, DOUBLE_QUOTE_OPEN, '\\\\'}."],
             AssertOutput: false,
-            RefHB23: "2.12-34",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.12-34"));
 
         yield return FullFile(new(
             "Unique constraint without elements",
@@ -172,8 +169,7 @@ public class ResilienceTest
                 """,
             ExpectedErrors: ["Compile error at 5:7-5:8 mismatched input ';' expecting {'(', 'AGGREGATES', 'PARENT', 'THATAREA', 'THIS', 'THISAREA', 'WHERE', IDENTIFIER, '\\\\'}."],
             AssertOutput: false,
-            RefHB23: "2.12-30",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.12-30"));
 
         yield return FullFile(new(
             "Domain constraints without a name",
@@ -186,6 +182,7 @@ public class ResilienceTest
                 restriction is dropped, the domain survives.
                 """,
             ExpectedErrors: ["Compile error at 3:30-3:31 mismatched input '<EOF>' expecting IDENTIFIER."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -204,6 +201,7 @@ public class ResilienceTest
                 "Compile error at 4:0-4:3 extraneous input 'END' expecting IDENTIFIER.",
                 "Compile error at 4:5-4:6 mismatched input '.' expecting ':'.",
             ],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -215,6 +213,7 @@ public class ResilienceTest
             """,
             Description: "A domain restriction (RefHB 3.8-10) whose logical expression is not yet written: the restriction is dropped.",
             ExpectedErrors: ["Compile error at 3:34-3:35 mismatched input ';' expecting {'(', '>', '>>', '#', 'AGGREGATES', 'AREA', 'DEFINED', 'HALIGNMENT', 'INSPECTION', 'INTERLIS', 'LNBASE', 'METAOBJECT', 'NAME', 'NOT', 'PARAMETER', 'PARENT', 'PI', 'REFSYSTEM', 'SIGN', 'THATAREA', 'THIS', 'THISAREA', 'UNDEFINED', 'URI', 'VALIGNMENT', EXP_NUMBER, DECIMAL_NUMBER, SIGNED_NUMBER, POS_NUMBER, IDENTIFIER, DOUBLE_QUOTE_OPEN, '\\\\'}."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -229,6 +228,7 @@ public class ResilienceTest
                 cannot be keyed in its domain and is dropped.
                 """,
             ExpectedErrors: ["Compile error at 3:31-3:32 missing IDENTIFIER at ':'."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -244,8 +244,7 @@ public class ResilienceTest
                 "Compile error at 3:18-3:19 extraneous input '<EOF>' expecting {'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW'}.",
             ],
             AssertOutput: false,
-            RefHB23: "2.8.1-10",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.8.1-10"));
 
         yield return FullFile(new(
             "Coordinate rotation without axes",
@@ -260,8 +259,7 @@ public class ResilienceTest
                 "Compile error at 3:52-3:53 mismatched input '<EOF>' expecting POS_NUMBER.",
             ],
             AssertOutput: false,
-            RefHB23: "2.8.8-11",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.8.8-11"));
 
         yield return FullFile(new(
             "Numeric reference system left open",
@@ -276,8 +274,7 @@ public class ResilienceTest
                 "Type check error in 'M.D' at 3:7-3:20: must be declared ABSTRACT because its type is not fully defined.",
             ],
             AssertOutput: false,
-            RefHB23: "2.8.5-23",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.8.5-23"));
 
         yield return FullFile(new(
             "View projection without a source",
@@ -289,8 +286,7 @@ public class ResilienceTest
             Description: "A view formation and a signature assignment whose operands are not yet written.",
             ExpectedErrors: ["Compile error at 4:17-4:18 mismatched input '<EOF>' expecting 'OF'."],
             AssertOutput: false,
-            RefHB23: "2.15-24",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.15-24"));
 
         yield return FullFile(new(
             "Signature assignment without a value",
@@ -309,8 +305,7 @@ public class ResilienceTest
                 "Type check error in 'M.T.G' at 4:0-5:12: the drawing rule 'r' must specify the class of the graphic signatures it assigns ('OF ...').",
             ],
             AssertOutput: false,
-            RefHB23: "2.16-14",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.16-14"));
 
         yield return FullFile(new(
             "Path with a trailing arrow",
@@ -328,6 +323,7 @@ public class ResilienceTest
                 // though the path's tail is incomplete (only the empty trailing element is exempt from the check).
                 "Could not resolve 'a' in 'M.T.C' at 5:24-5:28",
             ],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -339,8 +335,7 @@ public class ResilienceTest
             Description: "A derived unit whose conversion factor is not yet written.",
             ExpectedErrors: ["Compile error at 3:12-3:13 mismatched input '<EOF>' expecting {'LNBASE', 'PI', EXP_NUMBER, DECIMAL_NUMBER, SIGNED_NUMBER, POS_NUMBER}."],
             AssertOutput: false,
-            RefHB23: "2.9.3-6",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.9.3-6"));
 
         yield return FullFile(new(
             "Imports without a model name",
@@ -351,8 +346,7 @@ public class ResilienceTest
             Description: "An import whose model name is not yet written.",
             ExpectedErrors: ["Compile error at 3:7-3:8 mismatched input '<EOF>' expecting {'INTERLIS', 'UNQUALIFIED', IDENTIFIER}."],
             AssertOutput: false,
-            RefHB23: "2.5.1-9",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.5.1-9"));
 
         yield return FullFile(new(
             "Association cardinality left open",
@@ -371,8 +365,7 @@ public class ResilienceTest
                 "Could not resolve 'reference 'X' from M.T.A' at 5:5-5:6",
             ],
             AssertOutput: false,
-            RefHB23: "2.7.1-13",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.7.1-13"));
 
         yield return FullFile(new(
             "Role without a target followed by a path through it",
@@ -397,6 +390,7 @@ public class ResilienceTest
                 the topic: the role keeps an unresolved target, so the path ends there without a further error.
                 """,
             ExpectedErrors: ["Compile error at 9:16-9:17 mismatched input ';' expecting {'ANYCLASS', 'ANYSTRUCTURE', 'HALIGNMENT', 'INTERLIS', 'METAOBJECT', 'NAME', 'REFSYSTEM', 'SIGN', 'URI', 'VALIGNMENT', IDENTIFIER}."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -408,8 +402,7 @@ public class ResilienceTest
             Description: "An enumeration with a trailing ',' whose next value is not written yet.",
             ExpectedErrors: ["Compile error at 3:16-3:17 mismatched input '<EOF>' expecting IDENTIFIER."],
             AssertOutput: false,
-            RefHB23: "2.8.2-14",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.8.2-14"));
 
         yield return FullFile(new(
             "Existence constraint without a path",
@@ -422,8 +415,7 @@ public class ResilienceTest
             Description: "An existence constraint whose checked path is not yet written.",
             ExpectedErrors: ["Compile error at 5:20-5:21 mismatched input '<EOF>' expecting {'AGGREGATES', 'PARENT', 'THATAREA', 'THIS', 'THISAREA', IDENTIFIER, '\\\\'}."],
             AssertOutput: false,
-            RefHB23: "2.12-29",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.12-29"));
 
         yield return FullFile(new(
             "Runtime parameter used as a factor",
@@ -435,6 +427,7 @@ public class ResilienceTest
             """,
             Description: "A 'PARAMETER' runtime-parameter reference used as an expression factor, left incomplete.",
             ExpectedErrors: ["Compile error at 5:33-5:34 mismatched input '<EOF>' expecting {'HALIGNMENT', 'INTERLIS', 'METAOBJECT', 'NAME', 'REFSYSTEM', 'SIGN', 'URI', 'VALIGNMENT', IDENTIFIER}."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -446,6 +439,7 @@ public class ResilienceTest
             """,
             Description: "A runtime parameter (RefHB 3.11-3) whose ':' and type are not yet written: the parameter is dropped.",
             ExpectedErrors: ["Compile error at 4:11-4:12 mismatched input '<EOF>' expecting ':'."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -458,6 +452,7 @@ public class ResilienceTest
             """,
             Description: "Only the incomplete runtime parameter (RefHB 3.11-3) is dropped, the complete one before it is kept.",
             ExpectedErrors: ["Compile error at 5:4-5:5 mismatched input '<EOF>' expecting ':'."],
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -492,8 +487,7 @@ public class ResilienceTest
                 "Type check error in 'M.T.HutView -> city' at 14:2-14:13: a class can only be referenced with REFERENCE TO.",
             ],
             AssertOutput: false,
-            RefHB23: "2.15-41",
-            Versions: InterlisLanguage.All));
+            RefHB23: "2.15-41"));
     }
 
     public static IEnumerable<TestDataRow<CompilationTestCase>> GetFullFileTestCases()

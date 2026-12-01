@@ -13,6 +13,7 @@ public class InterlisFileTest
             "No models",
             "",
             RefHB: "3.3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment { Version = 2.4, Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } } }));
 
         yield return FullFile(new(
@@ -64,7 +65,6 @@ public class InterlisFileTest
             """,
             RefHB: "3.3-2",
             RefHB23: "2.3-2",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -73,6 +73,7 @@ public class InterlisFileTest
             MODEL ModelName AT "http://foo.test" VERSION "123" =
             END ModelName.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -141,6 +142,7 @@ public class InterlisFileTest
             END ModelName.
             """,
             ExpectedErrors: ["Type check error in 'ModelName.ClassName' at 3:4-4:18: must be declared ABSTRACT because it is not part of a topic."],
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -204,6 +206,7 @@ public class InterlisFileTest
                 END OtherTopic;
             END Model.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var classA = new ClassDef
@@ -376,6 +379,7 @@ public class InterlisFileTest
             END ModelName.
             """,
             ExpectedErrors: ["Could not resolve 'reference 'ExternalClassName' from ModelName.TopicName.ClassName' at 43:56-43:73"],
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 // Text domain
@@ -791,6 +795,7 @@ public class InterlisFileTest
             END Model_C.
             """,
             ExpectedErrors: ["Could not resolve 'reference 'Unknown_Model' from Model_C' at 12:12-12:25"],
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var modelA = new ModelDef
@@ -859,6 +864,7 @@ public class InterlisFileTest
                 DOMAIN specialText = TEXT*12 CONSTRAINTS EndsWithPoint : endsWith(THIS, ".");
             END ModelName.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var functionDef = new FunctionDef

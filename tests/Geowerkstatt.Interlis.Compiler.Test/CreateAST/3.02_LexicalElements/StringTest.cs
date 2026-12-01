@@ -11,7 +11,6 @@ public class StringTest
             "\"\"",
             RefHB: "3.2.3-4",
             RefHB23: "2.2.3-4",
-            Versions: InterlisLanguage.All,
             Expected: ""));
 
         yield return Rule(new(
@@ -19,7 +18,6 @@ public class StringTest
             "\"plain text 123\"",
             RefHB: "3.2.3-4",
             RefHB23: "2.2.3-4",
-            Versions: InterlisLanguage.All,
             Expected: "plain text 123"));
 
         yield return Rule(new(
@@ -27,7 +25,6 @@ public class StringTest
             "\"\\\"\"",
             RefHB: "3.2.3-1",
             RefHB23: "2.2.3-1",
-            Versions: InterlisLanguage.All,
             Expected: "\""));
 
         yield return Rule(new(
@@ -35,7 +32,6 @@ public class StringTest
             "\"\\\\\"",
             RefHB: "3.2.3-1",
             RefHB23: "2.2.3-1",
-            Versions: InterlisLanguage.All,
             Expected: "\\"));
 
         yield return Rule(new(
@@ -43,7 +39,6 @@ public class StringTest
             "\"value with spaces and escapes: \\\" \\\\ \\u00f8 \\uD83D\\uDE0E\"",
             RefHB: "3.2.3-1",
             RefHB23: "2.2.3-1",
-            Versions: InterlisLanguage.All,
             Expected: "value with spaces and escapes: \" \\ ø \U0001F60E"));
 
         yield return Rule(new(
@@ -52,7 +47,6 @@ public class StringTest
             ExpectedErrors: [@"Compile error at 1:17-1:19 Invalid escape sequence inside String: '\n'."],
             RefHB: "3.2.3-1",
             RefHB23: "2.2.3-1",
-            Versions: InterlisLanguage.All,
             Expected: "invalid escape: \\n "));
 
         yield return Rule(new(
@@ -64,7 +58,6 @@ public class StringTest
             ],
             RefHB: "3.2.3-1",
             RefHB23: "2.2.3-1",
-            Versions: InterlisLanguage.All,
             Expected: "invalid unicode: \\\r\nmore text"));
 
         yield return Rule(new(
@@ -73,7 +66,6 @@ public class StringTest
             ExpectedErrors: [@"Compile error at 1:28-1:29 extraneous input '<EOF>' expecting {DOUBLE_QUOTE_CLOSE, LITERAL_NEWLINE, LITERAL_TEXT, '\\', '\""', UNICODE, INVALID_UNICODE, UNKNOWN_ESCAPE}."],
             RefHB: "3.2.3-1",
             RefHB23: "2.2.3-1",
-            Versions: InterlisLanguage.All,
             Expected: "Text without closing quotes",
             Ili2cDivergenceReason: "ili2c hangs on an unterminated string literal (hits the compile timeout); our compiler rejects it with a parse error (RefHB 3.2.3)"));
 
@@ -83,7 +75,6 @@ public class StringTest
             ExpectedErrors: ["Compile error at 1:11-2:0 Strings cannot span multiple lines."],
             RefHB: "3.2.3-1",
             RefHB23: "2.2.3-1",
-            Versions: InterlisLanguage.All,
             Expected: "first line\r\nsecond line",
             Ili2cDivergenceReason: "we reject strings spanning multiple lines (RefHB 3.2.3), ili2c accepts them"));
 
@@ -92,7 +83,6 @@ public class StringTest
             "\"\\u00e4\"",
             RefHB: "3.2.3-2",
             RefHB23: "2.2.3-2",
-            Versions: InterlisLanguage.All,
             Expected: "ä"));
 
         yield return Rule(new(
@@ -100,7 +90,6 @@ public class StringTest
             "\"\\uD83D\\uDE00\"",
             RefHB: "3.2.3-2",
             RefHB23: "2.2.3-2",
-            Versions: InterlisLanguage.All,
             Expected: "😀"));
 
         yield return Rule(new(
@@ -109,7 +98,6 @@ public class StringTest
             ExpectedErrors: [@"Compile error at 1:17-1:23 Unicode escape sequence with invalid characters: '\udefg'."],
             RefHB: "3.2.3-2",
             RefHB23: "2.2.3-2",
-            Versions: InterlisLanguage.All,
             Expected: "invalid escape: \\udefg "));
 
         yield return Rule(new(
@@ -118,7 +106,6 @@ public class StringTest
             ExpectedErrors: [@"Compile error at 1:17-1:20 Unicode escape sequence with invalid characters: '\ug'."],
             RefHB: "3.2.3-2",
             RefHB23: "2.2.3-2",
-            Versions: InterlisLanguage.All,
             Expected: "invalid escape: \\ug"));
 
         yield return Rule(new(
@@ -127,7 +114,6 @@ public class StringTest
             ExpectedErrors: [@"Compile error at 1:17-1:22 Unicode escape sequence with invalid characters: '\u123'."],
             RefHB: "3.2.3-2",
             RefHB23: "2.2.3-2",
-            Versions: InterlisLanguage.All,
             Expected: "invalid escape: \\u123ø"));
 
         yield return Rule(new(
@@ -136,7 +122,6 @@ public class StringTest
             ExpectedErrors: [@"Compile error at 1:1-1:6 Unicode escape sequence with invalid characters: '\u048'."],
             RefHB: "3.2.3-2",
             RefHB23: "2.2.3-2",
-            Versions: InterlisLanguage.All,
             Expected: "\\u048"));
 
         yield return Rule(new(
@@ -148,7 +133,6 @@ public class StringTest
             ],
             RefHB: "3.2.3-2",
             RefHB23: "2.2.3-2",
-            Versions: InterlisLanguage.All,
             Expected: "invalid unicode: \\u1\r\nmore text"));
     }
 

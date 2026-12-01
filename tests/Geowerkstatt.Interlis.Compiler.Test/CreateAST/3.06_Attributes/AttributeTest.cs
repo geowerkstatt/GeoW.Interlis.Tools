@@ -14,7 +14,6 @@ public class AttributeTest
             "Name : TEXT;",
             RefHB: "3.6.1-1",
             RefHB23: "2.6.1-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -31,7 +30,6 @@ public class AttributeTest
             "Name (FINAL) : TEXT;",
             RefHB: "3.6.1-1",
             RefHB23: "2.6.1-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -63,7 +61,6 @@ public class AttributeTest
                 """,
             RefHB: "3.6.1-5",
             RefHB23: "2.6.1-3",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -80,7 +77,6 @@ public class AttributeTest
             ExpectedErrors: ["Type check error in 'Model.Topic.ClassName -> Name' at 5:12-5:39: is TRANSIENT but has no factor assignment fixing its value."],
             RefHB: "3.6.1-5",
             RefHB23: "2.6.1-4",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -88,7 +84,6 @@ public class AttributeTest
             "Name (TRANSIENT) : TEXT;",
             RefHB: "3.6.1-5",
             RefHB23: "2.6.1-3",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -120,7 +115,6 @@ public class AttributeTest
             """,
             RefHB: "3.6.1-1",
             RefHB23: "2.6.1-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -135,7 +129,6 @@ public class AttributeTest
             """,
             RefHB: "3.6.1-1",
             RefHB23: "2.6.1-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -150,7 +143,6 @@ public class AttributeTest
             """,
             RefHB: "3.6.1-1",
             RefHB23: "2.6.1-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -165,7 +157,6 @@ public class AttributeTest
             """,
             RefHB: "3.6.1-1",
             RefHB23: "2.6.1-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -179,7 +170,6 @@ public class AttributeTest
             """,
             RefHB: "3.6.1-1",
             RefHB23: "2.6.1-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -191,7 +181,6 @@ public class AttributeTest
             """,
             RefHB: "3.6.1-3",
             RefHB23: "2.6.1-3",
-            Versions: InterlisLanguage.All,
             Ech0117: "5-11",
             Expected: new AttributeDef
             {
@@ -214,7 +203,6 @@ public class AttributeTest
             "halfCircumference: 0.000 .. 5.000 := PI [INTERLIS.m];",
             RefHB: "3.6.1-3",
             RefHB23: "2.6.1-3",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "halfCircumference",
@@ -250,7 +238,6 @@ public class AttributeTest
             """,
             RefHB: "3.6.1-4",
             RefHB23: "2.6.1-4",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -270,7 +257,6 @@ public class AttributeTest
             ExpectedErrors: ["Type check error in 'Model.Topic.ClassB -> attr' at 8:12-8:38: the value range must not be wider than the inherited range."],
             RefHB: "3.6.1-7",
             RefHB23: "2.6.1-6",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -296,7 +282,6 @@ public class AttributeTest
             ExpectedErrors: ["Type check error in 'Model.Topic.ClassB -> attr' at 10:12-10:34: the value range must not be wider than the inherited range."],
             RefHB: "3.6.1-7",
             RefHB23: "2.6.1-6",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -322,7 +307,6 @@ public class AttributeTest
             ],
             RefHB: "3.6.1-1",
             RefHB23: "2.6.1-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -347,7 +331,6 @@ public class AttributeTest
             ExpectedErrors: ["Type check error in 'Model.Topic.ClassB -> attr' at 8:12-8:38: an abstract NUMERIC can not extend a concrete numeric range."],
             RefHB: "3.8.5-1",
             RefHB23: "2.8.5-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -376,7 +359,6 @@ public class AttributeTest
                 """,
             RefHB: "3.6.1-6",
             RefHB23: "2.6.1-5",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -405,7 +387,6 @@ public class AttributeTest
             ],
             RefHB: "3.6.1-6",
             RefHB23: "2.6.1-5",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -426,7 +407,6 @@ public class AttributeTest
             ExpectedErrors: ["Type check error in 'Model.Topic.ClassB -> attr' at 8:12-8:49: the inherited concrete unit 'm' can not be overridden."],
             RefHB: "3.8.5-10",
             RefHB23: "2.8.5-13",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -434,7 +414,6 @@ public class AttributeTest
             "Name : 0 .. 100 := 50;",
             RefHB: "3.6.1-8",
             RefHB23: "2.6.1-7",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -464,6 +443,7 @@ public class AttributeTest
                 own node (see 'Attribute with constant value').
                 """,
             RefHB: "3.6.1-3",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "we accept an expression after ':=' as RefHB 2.4 3.6.1-3 defines it (':=' Expression { ',' Expression }), ili2c 5.6.8 still parses only a factor there (the RefHB 2.3 2.6.1-3 rule) and rejects every operator",
             Expected: new AttributeDef
             {
@@ -495,6 +475,7 @@ public class AttributeTest
                 in the list still yields the constant node it yielded before expressions were allowed.
                 """,
             RefHB: "3.6.1-3",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "we accept an expression after ':=' as RefHB 2.4 3.6.1-3 defines it (':=' Expression { ',' Expression }), ili2c 5.6.8 still parses only a factor there (the RefHB 2.3 2.6.1-3 rule) and rejects every operator",
             Expected: new AttributeDef
             {
@@ -540,6 +521,7 @@ public class AttributeTest
                 are accepted.
                 """,
             RefHB: "3.6.1-3",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "we accept an expression after ':=' as RefHB 2.4 3.6.1-3 defines it (':=' Expression { ',' Expression }), ili2c 5.6.8 still parses only a factor there (the RefHB 2.3 2.6.1-3 rule) and rejects every operator",
             AssertOutput: false));
 
@@ -560,7 +542,6 @@ public class AttributeTest
             Description: "A constant-fixed attribute is implicitly final and must not be overridden in an extension.",
             RefHB: "3.6.1-8",
             RefHB23: "2.6.1-7",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -568,7 +549,6 @@ public class AttributeTest
             "Name : MANDATORY TEXT;",
             RefHB: "3.6.1-11",
             RefHB23: "2.6.1-11",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -584,6 +564,7 @@ public class AttributeTest
             "Bag of type attribute",
             "Name : BAG OF TEXT;",
             RefHB: "3.6.1-11",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -599,6 +580,7 @@ public class AttributeTest
             "List of type attribute",
             "Name : LIST OF TEXT;",
             RefHB: "3.6.1-11",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -614,6 +596,7 @@ public class AttributeTest
             "Bag of type attribute with cardinality",
             "Name : BAG {1..5} OF TEXT;",
             RefHB: "3.6.1-11",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -630,7 +613,6 @@ public class AttributeTest
             "Name : MyDomain;",
             RefHB: "3.6.2-1",
             RefHB23: "2.6.2-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Name",
@@ -662,7 +644,6 @@ public class AttributeTest
             """,
             RefHB: "3.6.1-18",
             RefHB23: "2.6.1-18",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -687,7 +668,6 @@ public class AttributeTest
                 """,
             RefHB: "3.5.3-13",
             RefHB23: "2.5.3-13",
-            Versions: InterlisLanguage.All,
             ExpectedErrors:
             [
                 "Type check error in 'Model.Topic.B' at 4:8-5:14: the class transitively EXTENDS itself.",

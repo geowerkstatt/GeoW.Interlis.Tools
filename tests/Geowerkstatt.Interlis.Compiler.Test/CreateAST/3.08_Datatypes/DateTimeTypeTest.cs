@@ -12,6 +12,7 @@ public class DateTimeTypeTest
             "Date attribute",
             "Attr : DATE;",
             RefHB: "3.8.7-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -27,6 +28,7 @@ public class DateTimeTypeTest
             "Time attribute",
             "Attr : TIMEOFDAY;",
             RefHB: "3.8.7-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -42,6 +44,7 @@ public class DateTimeTypeTest
             "Date time attribute",
             "Attr : DATETIME;",
             RefHB: "3.8.7-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -58,7 +61,6 @@ public class DateTimeTypeTest
             "Start : FORMAT INTERLIS.XMLDateTime \"2000-01-01T00:00:00.000\" .. \"2005-12-31T23:59:59.999\";",
             RefHB: "3.8.7-20",
             RefHB23: "2.8.7-12",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Start",
@@ -87,7 +89,6 @@ public class DateTimeTypeTest
             """,
             RefHB: "3.8.7-20",
             RefHB23: "2.8.7-12",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -101,6 +102,7 @@ public class DateTimeTypeTest
                 END Struct;
             END ModelName.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,

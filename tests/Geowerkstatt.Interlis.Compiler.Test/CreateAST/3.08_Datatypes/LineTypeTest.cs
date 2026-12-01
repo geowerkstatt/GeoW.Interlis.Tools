@@ -14,7 +14,6 @@ public class LineTypeTest
             Description: "Abstract line range: line form and vertex range may be omitted (a bare POLYLINE).",
             RefHB: "3.8.12.2-1",
             RefHB23: "2.8.12.2-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -45,7 +44,6 @@ public class LineTypeTest
             Description: "Extensibility: the curve form may be reduced (ARCS dropped), not extended, in an attribute extension.",
             RefHB: "3.8.12.2-2",
             RefHB23: "2.8.12.2-3",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -68,7 +66,6 @@ public class LineTypeTest
             Description: "Extensibility: the coordinate range of an extended line must be a restriction of the base range.",
             RefHB: "3.8.12.2-3",
             RefHB23: "2.8.12.2-4",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -88,7 +85,6 @@ public class LineTypeTest
                 """,
             RefHB: "3.8.12.2-23",
             RefHB23: "2.8.12.2-15",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -107,7 +103,6 @@ public class LineTypeTest
                 """,
             RefHB: "3.8.13.4-3",
             RefHB23: "2.8.13.4-3",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -116,7 +111,6 @@ public class LineTypeTest
             Description: "Explicit overlap tolerance on a single polyline: a decimal > 0 follows WITHOUT OVERLAPS >.",
             RefHB: "3.8.12.2-16",
             RefHB23: "2.8.12.2-13",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -136,6 +130,7 @@ public class LineTypeTest
             "Attr : POLYLINE VERTEX CoordD WITHOUT OVERLAPS;",
             Description: "Single polyline overlap-freedom: WITHOUT OVERLAPS may be requested on a POLYLINE.",
             RefHB: "3.8.12.2-19",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -155,7 +150,6 @@ public class LineTypeTest
             Description: "Overlap-freedom is mandatory for SURFACE, so WITHOUT OVERLAPS may be omitted.",
             RefHB: "3.8.12.2-22",
             RefHB23: "2.8.12.2-20",
-            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
             Expected: new AttributeDef
             {
@@ -189,7 +183,6 @@ public class LineTypeTest
             Description: "3.8.12.2-24 Extensibility: an undirected polyline may be extended to a directed polyline.",
             RefHB: "3.8.12.2-23",
             RefHB23: "2.8.12.2-15",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -216,7 +209,6 @@ public class LineTypeTest
                 """,
             RefHB: "3.8.12.2-23",
             RefHB23: "2.8.12.2-15",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -239,7 +231,6 @@ public class LineTypeTest
             ExpectedErrors: ["Type check error in 'Model.Topic.LineStruct -> Geom' at 7:12-7:66: must be declared ABSTRACT because its type is not fully defined."],
             RefHB: "3.8.12.2-26",
             RefHB23: "2.8.12.2-18",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -248,7 +239,6 @@ public class LineTypeTest
             Description: "LineType alternatives: [DIRECTED] POLYLINE.",
             RefHB: "3.8.12.2-28",
             RefHB23: "2.8.12.2-20",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -268,6 +258,7 @@ public class LineTypeTest
             "Attr : MULTIPOLYLINE WITH (STRAIGHTS, ARCS) VERTEX CoordD;",
             Description: "LineType alternatives: MULTIPOLYLINE.",
             RefHB: "3.8.12.2-28",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -287,6 +278,7 @@ public class LineTypeTest
             "Attr : DIRECTED MULTIPOLYLINE WITH (STRAIGHTS, ARCS) VERTEX CoordD;",
             Description: "LineType alternatives: DIRECTED MULTIPOLYLINE.",
             RefHB: "3.8.12.2-28",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -308,7 +300,6 @@ public class LineTypeTest
             Description: "LineType alternatives: SURFACE (single surface) with explicit overlap tolerance.",
             RefHB: "3.8.12.2-28",
             RefHB23: "2.8.12.2-20",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -329,7 +320,6 @@ public class LineTypeTest
             Description: "LineType alternatives: AREA (area partition).",
             RefHB: "3.8.12.2-28",
             RefHB23: "2.8.12.2-20",
-            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
             Expected: new AttributeDef
             {
@@ -350,6 +340,7 @@ public class LineTypeTest
             "Attr : MULTISURFACE WITH (STRAIGHTS, ARCS) VERTEX CoordD;",
             Description: "LineType alternatives: MULTISURFACE.",
             RefHB: "3.8.12.2-28",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
             Expected: new AttributeDef
             {
@@ -370,6 +361,7 @@ public class LineTypeTest
             "Attr : MULTIAREA WITH (STRAIGHTS, ARCS) VERTEX CoordD;",
             Description: "LineType alternatives: MULTIAREA.",
             RefHB: "3.8.12.2-28",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
             Expected: new AttributeDef
             {
@@ -391,7 +383,6 @@ public class LineTypeTest
             "Attr : POLYLINE WITH (STRAIGHTS, ARCS) VERTEX CoordD;",
             RefHB: "3.8.12.2-29",
             RefHB23: "2.8.12.2-21",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -411,7 +402,6 @@ public class LineTypeTest
             Description: "3.8.12.2-30 LineForm with a single LineFormType (STRAIGHTS only).",
             RefHB: "3.8.12.2-29",
             RefHB23: "2.8.12.2-21",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -437,7 +427,6 @@ public class LineTypeTest
                 """,
             RefHB: "3.8.12.2-30",
             RefHB23: "2.8.12.2-22",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -474,6 +463,7 @@ public class LineTypeTest
                 as every line structure must (RefHB 3.8.12.3-4).
                 """,
             RefHB: "3.8.12.2-30",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires the model to be CONTRACTED to define line forms — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept line form definitions in any model.",
             AssertOutput: false));
 
@@ -493,7 +483,6 @@ public class LineTypeTest
             ExpectedErrors: ["Could not resolve 'reference 'Klothoide' from Model.Topic.ClassA' at 7:45-7:54"],
             RefHB: "3.8.12.2-30",
             RefHB23: "2.8.12.2-22",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -502,7 +491,6 @@ public class LineTypeTest
             Description: "3.8.12.2-32 ControlPoints: VERTEX only, no LineForm (line form may be omitted).",
             RefHB: "3.8.12.2-31",
             RefHB23: "2.8.12.2-23",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -520,6 +508,7 @@ public class LineTypeTest
             "Attr : SURFACE VERTEX CoordD WITHOUT OVERLAPS;",
             Description: "3.8.12.2-33 IntersectionDef: WITHOUT OVERLAPS without an explicit decimal tolerance.",
             RefHB: "3.8.12.2-32",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -544,6 +533,7 @@ public class LineTypeTest
             """,
             Description: "3.8.12.2-36 Worked example: line type built on a generic coordinate domain.",
             RefHB: "3.8.12.2-34",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -565,7 +555,6 @@ public class LineTypeTest
             Description: "Extensibility: SURFACE may be redefined as AREA in an extension.",
             RefHB: "3.8.13.4-3",
             RefHB23: "2.8.13.4-3",
-            Versions: InterlisLanguage.All,
             Ili2cDivergenceReason: "ili2c requires an explicit WITHOUT OVERLAPS on surface and area types and rejects the omission as incomplete; RefHB 3.8.12.2-22 explicitly permits omitting it (overlap-freedom is mandatory for surfaces and area partitions anyway, and the tolerance is implicit or inherited per 3.8.13.1-13), so we accept.",
             AssertOutput: false));
     }

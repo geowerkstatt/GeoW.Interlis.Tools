@@ -14,7 +14,6 @@ public class UnitTest
             "Length (ABSTRACT);",
             RefHB: "3.9.1-1",
             RefHB23: "2.9.1-1",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Name = "Length",
@@ -29,7 +28,6 @@ public class UnitTest
             ExpectedErrors: ["Compile error at 1:11-1:12 mismatched input '(' expecting {';', '=', 'EXTENDS'}."],
             RefHB: "3.9.1-1",
             RefHB23: "2.9.1-1",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Name = "m",
@@ -50,7 +48,6 @@ public class UnitTest
             ExpectedErrors: ["Type check error in 'ModelName.x' at 5:8-5:32: can not extend 'ModelName.m' because it is not ABSTRACT."],
             RefHB: "3.9.1-1",
             RefHB23: "2.9.1-1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return Rule(new(
@@ -58,7 +55,6 @@ public class UnitTest
             "Meter [m] EXTENDS Length;",
             RefHB: "3.9.1-3",
             RefHB23: "2.9.1-3",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Name = "m",
@@ -76,7 +72,6 @@ public class UnitTest
             """,
             RefHB: "3.9.1-3",
             RefHB23: "2.9.1-3",
-            Versions: InterlisLanguage.All,
             Ech0117: "5-22",
             Expected: new UnitDef
             {
@@ -93,7 +88,6 @@ public class UnitTest
             "AngleDegree [deg] = 360 / 2 / PI [rad];",
             RefHB: "3.9.2-1",
             RefHB23: "2.9.2-1",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Name = "deg",
@@ -121,6 +115,7 @@ public class UnitTest
             "Function defined unit",
             "Celsius = FUNCTION // conv // [K];",
             RefHB: "3.9.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new UnitDef
             {
                 Name = "Celsius",
@@ -135,7 +130,6 @@ public class UnitTest
             "Kilometer [km] = 1000 [m];",
             RefHB: "3.9.2-2",
             RefHB23: "2.9.2-2",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Term = "Kilometer",
@@ -157,7 +151,6 @@ public class UnitTest
             "Centimeter [cm] = 1 / 100 [m];",
             RefHB: "3.9.2-3",
             RefHB23: "2.9.2-2",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Term = "Centimeter",
@@ -187,7 +180,6 @@ public class UnitTest
             "Inch [in] = 0.0254 [m]; !! 1 Zoll ist 2.54 cm",
             RefHB: "3.9.2-4",
             RefHB23: "2.9.2-2",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Term = "Inch",
@@ -208,6 +200,7 @@ public class UnitTest
             "Function derived unit with short name",
             "Fahrenheit [oF] = FUNCTION // (oF + 459.67) / 1.8 // [K];",
             RefHB: "3.9.2-5",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new UnitDef
             {
                 Term = "Fahrenheit",
@@ -222,7 +215,6 @@ public class UnitTest
             "Area (ABSTRACT) = (Length * Length);",
             RefHB: "3.9.3-1",
             RefHB23: "2.9.3-1",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Name = "Area",
@@ -242,7 +234,6 @@ public class UnitTest
             "KilometersPerHour [kmh] EXTENDS Speed = (km / h);",
             RefHB: "3.9.3-1",
             RefHB23: "2.9.3-1",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Name = "kmh",
@@ -262,7 +253,6 @@ public class UnitTest
             "Speed (ABSTRACT) = ( Length / Time );",
             RefHB: "3.9.3-3",
             RefHB23: "2.9.3-3",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Term = "Speed",
@@ -282,7 +272,6 @@ public class UnitTest
             "Volume (ABSTRACT) = ( Length * Length * Length );",
             RefHB: "3.9.3-7",
             RefHB23: "2.9.3-7",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Term = "Volume",
@@ -307,7 +296,6 @@ public class UnitTest
             "Acceleration (ABSTRACT) = ( Length / Time / Time );",
             RefHB: "3.9.3-7",
             RefHB23: "2.9.3-7",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Term = "Acceleration",
@@ -332,7 +320,6 @@ public class UnitTest
             "kmh [kmh] EXTENDS Speed = ( OtherModel.km / OtherModel.h );",
             RefHB: "3.9.3-8",
             RefHB23: "2.9.3-8",
-            Versions: InterlisLanguage.All,
             Expected: new UnitDef
             {
                 Term = "kmh",
@@ -359,6 +346,7 @@ public class UnitTest
                     Height = 0.00 .. 10.00 [m];
             END ModelName.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var lengthUnit = new UnitDef { Name = "Length", Term = "Length", Properties = { Property.Abstract } };
@@ -420,7 +408,6 @@ public class UnitTest
                 """,
             RefHB: "3.9.1-4",
             RefHB23: "2.9.1-4",
-            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.u' at 4:8-4:31: the unit transitively EXTENDS itself."],
             AssertOutput: false));
 

@@ -13,7 +13,6 @@ public class BooleanTypeTest
             "Attr : BOOLEAN;",
             RefHB: "3.8.4-1",
             RefHB23: "2.8.4-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -26,7 +25,6 @@ public class BooleanTypeTest
             "Attr : INTERLIS.BOOLEAN;",
             RefHB: "3.8.4-1",
             RefHB23: "2.8.4-1",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -39,7 +37,6 @@ public class BooleanTypeTest
             "Attr : MANDATORY BOOLEAN;",
             RefHB: "3.8.4-4",
             RefHB23: "2.8.4-4",
-            Versions: InterlisLanguage.All,
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -60,7 +57,6 @@ public class BooleanTypeTest
             """,
             RefHB: "3.8.4-2",
             RefHB23: "2.8.4-2",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
     }
 

@@ -19,7 +19,6 @@ public class ViewTest
                 """,
             RefHB: "3.15-6",
             RefHB23: "2.15-41",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -55,7 +54,6 @@ public class ViewTest
             Description: "ViewDef property ABSTRACT (RefHB 3.15-3 / 3.15-7 Properties).",
             RefHB: "3.15-7",
             RefHB23: "2.15-6",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -76,7 +74,6 @@ public class ViewTest
             Description: "ViewDef property TRANSIENT (RefHB 3.15-2 / 3.15-7 Properties).",
             RefHB: "3.15-7",
             RefHB23: "2.15-6",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -97,7 +94,6 @@ public class ViewTest
             Description: "ViewDef EXTENDS another view, no formation (RefHB 3.15-4).",
             RefHB: "3.15-7",
             RefHB23: "2.15-6",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -111,7 +107,6 @@ public class ViewTest
             Description: "ViewDef EXTENDS combined with a property (RefHB 3.15-4).",
             RefHB: "3.15-7",
             RefHB23: "2.15-6",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -126,7 +121,6 @@ public class ViewTest
             Description: "ViewRef qualified with Model '.' Topic '.' View-Name used in an EXTENDS (RefHB 3.15-9).",
             RefHB: "3.15-8",
             RefHB23: "2.15-7",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -140,7 +134,6 @@ public class ViewTest
             Description: "Implicit AGGREGATES attribute assigned to a view attribute inside an aggregation view (RefHB 3.15-16).",
             RefHB: "3.15-14",
             RefHB23: "2.15-12",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -178,7 +171,6 @@ public class ViewTest
                 """,
             RefHB: "3.15-29",
             RefHB23: "2.15-24",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -211,6 +203,7 @@ public class ViewTest
             END Model.
             """,
             RefHB: "3.15-29",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var classDef = new ClassDef
@@ -297,7 +290,6 @@ public class ViewTest
             Description: "Projection with a plain ViewableRef (no Base '~' alias) (RefHB 3.15-38 RenamedViewableRef).",
             RefHB: "3.15-36",
             RefHB23: "2.15-31",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -317,7 +309,6 @@ public class ViewTest
             Description: "JOIN OF several viewables (RefHB 3.15-13 / 3.15-32).",
             RefHB: "3.15-30",
             RefHB23: "2.15-25",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -347,7 +338,6 @@ public class ViewTest
             Description: "JOIN with an outer-join source marked (OR NULL) (RefHB 3.15-13 / 3.15-32).",
             RefHB: "3.15-30",
             RefHB23: "2.15-25",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -381,7 +371,6 @@ public class ViewTest
                 """,
             RefHB: "3.15-30",
             RefHB23: "2.15-25",
-            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Compile error at 1:28-1:29 mismatched input '(' expecting ','."],
             AssertOutput: false));
 
@@ -391,7 +380,6 @@ public class ViewTest
             Description: "UNION OF several viewables (RefHB 3.15-14 / 3.15-33).",
             RefHB: "3.15-31",
             RefHB23: "2.15-26",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -415,7 +403,6 @@ public class ViewTest
             Description: "AGGREGATION OF a viewable, grouping ALL objects (RefHB 3.15-15 / 3.15-34).",
             RefHB: "3.15-32",
             RefHB23: "2.15-27",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -436,7 +423,6 @@ public class ViewTest
             Description: "AGGREGATION OF a viewable, grouping by EQUAL ( UniqueEl ) (RefHB 3.15-15 / 3.15-34).",
             RefHB: "3.15-32",
             RefHB23: "2.15-27",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -462,7 +448,6 @@ public class ViewTest
             Description: "INSPECTION OF a viewable following a structure attribute (RefHB 3.15-17 / 3.15-35).",
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -483,7 +468,6 @@ public class ViewTest
             Description: "AREA INSPECTION OF an area-partitioning viewable (RefHB 3.15-19 / 3.15-35).",
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -505,7 +489,6 @@ public class ViewTest
             Description: "INSPECTION following a chained attribute path (-> Attr1 -> Attr2) (RefHB 3.15-35).",
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -526,7 +509,6 @@ public class ViewTest
             Description: "ViewableRef qualified with Model '.' Topic '.' Name (RefHB 3.15-39).",
             RefHB: "3.15-37",
             RefHB23: "2.15-32",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -546,7 +528,6 @@ public class ViewTest
             Description: "BASE base EXTENDED BY RenamedViewableRef (RefHB 3.15-42).",
             RefHB: "3.15-40",
             RefHB23: "2.15-35",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -575,7 +556,6 @@ public class ViewTest
             Description: "WHERE selection restricting the view's objects (RefHB 3.15-45).",
             RefHB: "3.15-43",
             RefHB23: "2.15-38",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -607,7 +587,6 @@ public class ViewTest
             Description: "Views carry consistency constraints just like classes/structures (RefHB 3.15-46).",
             RefHB: "3.15-44",
             RefHB23: "2.15-39",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -644,7 +623,6 @@ public class ViewTest
             Description: "ALL OF Base view attribute, taking over all base attributes (RefHB 3.15-48).",
             RefHB: "3.15-46",
             RefHB23: "2.15-41",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -665,7 +643,6 @@ public class ViewTest
             Description: "View attribute defined as a full AttributeDef (RefHB 3.15-48 AttributeDef alternative).",
             RefHB: "3.15-46",
             RefHB23: "2.15-41",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -695,7 +672,6 @@ public class ViewTest
             Description: "View attribute derived by assignment Attr := Factor (RefHB 3.15-10 / 3.15-48 / 3.15-49).",
             RefHB: "3.15-47",
             RefHB23: "2.15-42",
-            Versions: InterlisLanguage.All,
             Expected: new ViewDef
             {
                 Name = "V",
@@ -729,6 +705,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~Class; = ATTRIBUTE NewAttr := base->Attr > 5; END V;",
             Description: "ViewAttributes 'Attribute-Name Properties := Expression' (RefHB 3.15-6): the value is a full expression, here a comparison of a base attribute path with a constant.",
             RefHB: "3.15-6",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ViewDef
             {
                 Name = "V",
@@ -786,7 +763,6 @@ public class ViewTest
             Description: "Self-contained JOIN view (both compilers accept) (RefHB 3.15-32).",
             RefHB: "3.15-30",
             RefHB23: "2.15-25",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -816,6 +792,7 @@ public class ViewTest
                 the DMAV pattern (e.g. DMAV_Nomenklatur_V1_0.Flurname_Gueltig: areAreas over >> Geometrie).
                 """,
             RefHB: "3.15",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -853,7 +830,6 @@ public class ViewTest
                 """,
             RefHB: "3.15",
             RefHB23: "2.15",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -884,7 +860,6 @@ public class ViewTest
                 """,
             RefHB: "3.13-35",
             RefHB23: "2.13-37",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -902,7 +877,6 @@ public class ViewTest
             ExpectedErrors: ["'THISAREA' at 6:20-6:28 can only be used within the inspection of an area partition (in 'Model.Topic.ExpressionView')"],
             RefHB: "3.13-35",
             RefHB23: "2.13-37",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -920,7 +894,6 @@ public class ViewTest
             ExpectedErrors: ["'AGGREGATES' at 6:20-6:30 can only be used within an aggregation view (in 'Model.Topic.ExpressionView')"],
             RefHB: "3.13-43",
             RefHB23: "2.13-50",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -947,7 +920,6 @@ public class ViewTest
             Description: "Self-contained INSPECTION view over a sub-structure attribute (RefHB 3.15-35).",
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -980,7 +952,6 @@ public class ViewTest
                 """,
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1008,7 +979,6 @@ public class ViewTest
             ExpectedErrors: ["Could not resolve 'Nope' in 'Model.Topic.ClassA' at 12:38-12:42"],
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1035,7 +1005,6 @@ public class ViewTest
             ExpectedErrors: ["Could not resolve 'Nope' in 'Model.Outer' at 12:47-12:51"],
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1067,7 +1036,6 @@ public class ViewTest
             ExpectedErrors: ["the inspection path at 13:38-13:43 can not continue after 'Model.Topic.ClassA -> Label' because it is not a substructure attribute"],
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1095,7 +1063,6 @@ public class ViewTest
             ExpectedErrors: ["'Model.Topic.ClassA -> Label' at 9:38-9:43 can not be inspected because its type is not a substructure or a single polyline, surface or area"],
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1121,7 +1088,6 @@ public class ViewTest
             Description: "A line attribute is inspectable: the inspection yields its curve segments (RefHB 3.15-15).",
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1147,7 +1113,6 @@ public class ViewTest
             Description: "A plain INSPECTION of a surface attribute yields the boundaries of the surfaces (RefHB 3.15-16; the Anhang E Surface_Boundary pattern).",
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1184,7 +1149,6 @@ public class ViewTest
                 """,
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1215,7 +1179,6 @@ public class ViewTest
             ExpectedErrors: ["'Model.Topic.ClassA -> Geom' at 11:43-11:47 can not be inspected by an AREA INSPECTION because its type is not an area partition (AREA)"],
             RefHB: "3.15-33",
             RefHB23: "2.15-28",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1244,6 +1207,7 @@ public class ViewTest
                 """,
             ExpectedErrors: ["'Model.Topic.ClassA -> Geom' at 11:38-11:42 can not be inspected because its type is not a substructure or a single polyline, surface or area"],
             RefHB: "3.15-33",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1279,6 +1243,7 @@ public class ViewTest
                 relying on SURFACE geometry detail not central to the view construct.
                 """,
             RefHB: "3.15-49",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         // --- Base-name ("Basissicht") resolution and object-path checking (RefHB 3.15 / 3.5.4) ---
@@ -1309,7 +1274,6 @@ public class ViewTest
                 """,
             RefHB: "3.15-38",
             RefHB23: "2.15-33",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1337,7 +1301,6 @@ public class ViewTest
             ExpectedErrors: ["Could not resolve 'reference 'NoSuchBase' from Model.Topic.V' at 12:23-12:33"],
             RefHB: "3.15-38",
             RefHB23: "2.15-33",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1365,7 +1328,6 @@ public class ViewTest
             ExpectedErrors: ["Could not resolve 'other' in 'Model.Topic.V' at 12:21-12:34"],
             RefHB: "3.15-38",
             RefHB23: "2.15-33",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1393,6 +1355,7 @@ public class ViewTest
                 'attr' needs no 'Class ->'.
                 """,
             RefHB: "3.13-40",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1419,6 +1382,7 @@ public class ViewTest
                 3.13-33), so its path can start at a derived view attribute.
                 """,
             RefHB: "3.13-40",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1451,6 +1415,7 @@ public class ViewTest
                 can start at the attributes of both join bases.
                 """,
             RefHB: "3.13-40",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1484,6 +1449,7 @@ public class ViewTest
                 3.5.4, 3.15-44). Without the 'ALL OF V1', ili2c rejects 'b1' as not applicable to V2.
                 """,
             RefHB: "3.13-40",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1512,6 +1478,7 @@ public class ViewTest
                 """,
             ExpectedErrors: ["Could not resolve 'attr' in 'Model.Topic.V' at 13:33-13:37"],
             RefHB: "3.13-40",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1538,6 +1505,7 @@ public class ViewTest
                 it is formulated over the view object, and 'attr' is the attribute taken over with 'ALL OF Class'.
                 """,
             RefHB: "3.15-41",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: """
                 ili2c resolves names in the order of declaration and the selection precedes the ATTRIBUTE block, so it
                 reports "Name attr is not applicable to VIEW"; the reference manual defines no such order, the view's
@@ -1571,7 +1539,6 @@ public class ViewTest
             ExpectedErrors: ["Compile error at 8:13-8:14 An element with name Class already exists in the scope V."],
             RefHB: "3.5.4",
             RefHB23: "2.5.4",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1601,7 +1568,6 @@ public class ViewTest
             ExpectedErrors: ["Type check error in 'Model.TopicB.V' at 9:8-14:14: the base viewable 'Class' is in topic 'TopicA' and requires a topic dependency."],
             RefHB: "3.15-38",
             RefHB23: "2.15-33",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1629,6 +1595,7 @@ public class ViewTest
                 (RefHB 3.5.2-17).
                 """,
             RefHB: "3.5.4-11",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1655,6 +1622,7 @@ public class ViewTest
                 allowed only a Factor), so the arithmetic over the attribute taken over with 'ALL OF Class' is accepted.
                 """,
             RefHB: "3.15-6",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "we accept an expression after ':=' as RefHB 2.4 3.15-6 defines it ('Attribute-Name Properties := Expression'), ili2c 5.6.8 still parses only a factor there (the RefHB 2.3 2.15-41 rule) and rejects every operator",
             AssertOutput: false));
 
@@ -1683,7 +1651,6 @@ public class ViewTest
                 """,
             RefHB: "3.15-38",
             RefHB23: "2.15-33",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -1703,7 +1670,6 @@ public class ViewTest
                 """,
             RefHB: "3.15-4",
             RefHB23: "2.15-4",
-            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Topic.V' at 4:8-6:14: the view transitively EXTENDS itself."],
             AssertOutput: false));
 

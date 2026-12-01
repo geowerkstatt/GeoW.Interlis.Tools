@@ -12,6 +12,7 @@ public class ReferenceAttributeTest
             "Reference attribute",
             "attr: REFERENCE TO Target;",
             RefHB: "3.6.3-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -30,6 +31,7 @@ public class ReferenceAttributeTest
             "Reference attribute with RESTRICTION",
             "attr: REFERENCE TO Base RESTRICTION (Sub);",
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -49,6 +51,7 @@ public class ReferenceAttributeTest
             "Reference attribute with multiple RESTRICTION classes",
             "attr: REFERENCE TO Base RESTRICTION (SubA; SubB);",
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -72,6 +75,7 @@ public class ReferenceAttributeTest
             "External reference attribute",
             "attr: REFERENCE TO (EXTERNAL) Target;",
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -91,6 +95,7 @@ public class ReferenceAttributeTest
             "External reference attribute with RESTRICTION",
             "attr: REFERENCE TO (EXTERNAL) Base RESTRICTION (Sub);",
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -111,6 +116,7 @@ public class ReferenceAttributeTest
             "Reference attribute to ANYCLASS",
             "attr: REFERENCE TO ANYCLASS;",
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -126,6 +132,7 @@ public class ReferenceAttributeTest
             "Reference attribute to ANYCLASS with RESTRICTION",
             "attr: REFERENCE TO ANYCLASS RESTRICTION (Base);",
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -159,6 +166,7 @@ public class ReferenceAttributeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Class -> attr' at 7:12-7:38: a reference attribute may only reference a class."],
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -175,6 +183,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -198,6 +207,7 @@ public class ReferenceAttributeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Source -> attr' at 13:12-13:37: a reference attribute may only reference a class."],
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -216,6 +226,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -235,6 +246,7 @@ public class ReferenceAttributeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Source -> attr' at 9:12-9:56: RESTRICTION 'Other' must be an extension of 'Base'."],
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -251,6 +263,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -271,6 +284,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -294,6 +308,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -317,6 +332,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -336,6 +352,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -356,6 +373,7 @@ public class ReferenceAttributeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.TopicB.Source -> attr' at 10:12-10:51: a cross-topic reference requires property EXTERNAL."],
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -380,6 +398,7 @@ public class ReferenceAttributeTest
                 its Planungsperimeter class.
                 """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -399,6 +418,7 @@ public class ReferenceAttributeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.TopicB.Source -> attr' at 9:12-9:62: the EXTERNAL reference requires a topic dependency on 'TopicA'."],
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -424,6 +444,7 @@ public class ReferenceAttributeTest
                 base topic." Extended inherits Base's DEPENDS ON TopicA, so the EXTERNAL reference needs no own declaration.
                 """,
             RefHB: "3.5.2-17",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: """
                 ili2c only looks at the DEPENDS ON of the attribute's own topic and rejects with "This reference attribute
                 requires a topic dependency between Extended and Model.TopicA"; RefHB 3.5.2-17 states that an extended topic
@@ -453,6 +474,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -472,6 +494,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -488,6 +511,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -504,6 +528,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -522,6 +547,7 @@ public class ReferenceAttributeTest
             END Model.
             """,
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -541,6 +567,7 @@ public class ReferenceAttributeTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Class -> attr' at 5:12-5:44: ANYSTRUCTURE is not allowed as a reference target."],
             RefHB: "3.6.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -572,6 +599,7 @@ public class ReferenceAttributeTest
                 "Type check error in 'Model.Topic.D -> r' at 11:12-11:52: RESTRICTION 'B' must be an extension of 'Target'.",
             ],
             RefHB: "3.6.3-3",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -594,6 +622,7 @@ public class ReferenceAttributeTest
                 explicit opt-out counts: a class without any OID definition stays referenceable.
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Type check error in 'Model.Topic.S -> r' at 8:12-8:31: can not reference 'N' because it has no stable object identification (NO OID)."],
             Ili2cDivergenceReason: """
                 ili2c accepts references to classes declared with NO OID; RefHB 3.5.3-2 states such references can
@@ -623,7 +652,6 @@ public class ReferenceAttributeTest
                 """,
             RefHB: "3.5.3-2",
             RefHB23: "2.5.3-2",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -647,6 +675,7 @@ public class ReferenceAttributeTest
                 the assignment as an unknown name.
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Type check error in 'Model.Topic.S -> r' at 8:12-8:31: can not reference 'N' because it has no stable object identification (NO OID)."],
             AssertOutput: false));
 
@@ -674,7 +703,6 @@ public class ReferenceAttributeTest
                 """,
             RefHB: "3.5.3-2",
             RefHB23: "2.5.3-2",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
     }

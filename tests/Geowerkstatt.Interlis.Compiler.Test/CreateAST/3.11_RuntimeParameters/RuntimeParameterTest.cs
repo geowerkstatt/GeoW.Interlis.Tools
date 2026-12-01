@@ -12,6 +12,7 @@ public class RuntimeParameterTest
             "Runtime parameters",
             "PARAMETER Scale : 0 .. 1000; Detail : 0 .. 9;",
             RefHB: "3.11-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<ParameterDef>
             {
                 new ParameterDef
@@ -32,6 +33,7 @@ public class RuntimeParameterTest
             "Single runtime parameter with numeric range",
             "PARAMETER Scale : 1 .. 1000000;",
             RefHB: "3.11-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<ParameterDef>
             {
                 new ParameterDef
@@ -46,6 +48,7 @@ public class RuntimeParameterTest
             "Runtime parameter with text type",
             "PARAMETER Symbology : TEXT*30;",
             RefHB: "3.11-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<ParameterDef>
             {
                 new ParameterDef
@@ -60,6 +63,7 @@ public class RuntimeParameterTest
             "Runtime parameter with boolean type",
             "PARAMETER Active : BOOLEAN;",
             RefHB: "3.11-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<ParameterDef>
             {
                 new ParameterDef
@@ -74,6 +78,7 @@ public class RuntimeParameterTest
             "Runtime parameter with enumeration type",
             "PARAMETER Mode : (draft, final);",
             RefHB: "3.11-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<ParameterDef>
             {
                 new ParameterDef
@@ -101,6 +106,7 @@ public class RuntimeParameterTest
                 SurfaceType), so this documents the current behaviour.
                 """,
             RefHB: "3.11-4",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<ParameterDef>
             {
                 new ParameterDef
@@ -116,6 +122,7 @@ public class RuntimeParameterTest
             "PARAMETER CurrentDate : FORMAT INTERLIS.XMLDate \"2000-01-01\" .. \"2099-12-31\";",
             Description: "Typical runtime parameter is the current date.",
             RefHB: "3.11-5",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<ParameterDef>
             {
                 new ParameterDef

@@ -16,7 +16,6 @@ public class IdentifierTest
             ExpectedErrors: ["Compile error at 1:11-1:12 mismatched input '-' expecting {'(', 'AT', 'NOINCREMENTALTRANSFER'}."],
             RefHB: "3.2.2-1",
             RefHB23: "2.2.2-1",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "snake",
@@ -33,7 +32,6 @@ public class IdentifierTest
             ExpectedErrors: ["Compile error at 1:6-1:10 mismatched input 'ARCS' expecting IDENTIFIER."],
             RefHB: "3.2.2-1",
             RefHB23: "2.2.2-1",
-            Versions: InterlisLanguage.All,
             Expected: null));
 
         yield return Rule(new(
@@ -44,6 +42,7 @@ public class IdentifierTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 mismatched input 'TABLE' expecting IDENTIFIER."],
             RefHB: "3.2.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: null,
             Ili2cDivergenceReason: "we reserve TABLE for compatibility with older INTERLIS and reject it as a name, ili2c accepts it"));
 
@@ -59,7 +58,6 @@ public class IdentifierTest
             ],
             RefHB: "3.2.2-1",
             RefHB23: "2.2.2-1",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -81,7 +79,6 @@ public class IdentifierTest
             ],
             RefHB: "3.2.2-1",
             RefHB23: "2.2.2-1",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -100,7 +97,6 @@ public class IdentifierTest
             ExpectedErrors: ["Compile error at 1:8-1:9 mismatched input '.' expecting {'(', 'AT', 'NOINCREMENTALTRANSFER'}."],
             RefHB: "3.2.2-1",
             RefHB23: "2.2.2-1",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "my",
@@ -117,7 +113,6 @@ public class IdentifierTest
             ExpectedErrors: ["Compile error at 2:4-2:7 Start name 'Foo' and end name 'foo' do not match."],
             RefHB: "3.2.2-1",
             RefHB23: "2.2.2-1",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "Foo",
@@ -136,7 +131,6 @@ public class IdentifierTest
             ExpectedErrors: null,
             RefHB: "3.2.2-3",
             RefHB23: "2.2.2-3",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "MyModel_2",
@@ -155,7 +149,6 @@ public class IdentifierTest
             ExpectedErrors: null,
             RefHB: "3.2.7-1",
             RefHB23: "2.2.7-1",
-            Versions: InterlisLanguage.All,
             Expected: new ModelDef
             {
                 Name = "model",
@@ -174,7 +167,6 @@ public class IdentifierTest
             ExpectedErrors: ["Compile error at 1:6-1:11 mismatched input 'CLASS' expecting IDENTIFIER."],
             RefHB: "3.2.7-3",
             RefHB23: "2.2.7-3",
-            Versions: InterlisLanguage.All,
             Expected: null));
     }
 

@@ -13,6 +13,7 @@ public class FunctionTest
             "Function with argument and explanation",
             "FUNCTION Area (Region : 0 .. 100) : 0 .. 9999 // area //;",
             RefHB: "3.14-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "Area",
@@ -34,6 +35,7 @@ public class FunctionTest
             "FUNCTION f (): TEXT;",
             Description: "Empty parameter list ('(' [ ... ] ')'): the argument list is optional.",
             RefHB: "3.14-10",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "f",
@@ -50,6 +52,7 @@ public class FunctionTest
             "FUNCTION f (o: OBJECT OF ANYCLASS): BOOLEAN;",
             Description: "ArgumentType: 'OBJECT' 'OF' RestrictedClassOrAssRef (singular).",
             RefHB: "3.14-11",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "f",
@@ -83,6 +86,7 @@ public class FunctionTest
                 unknown class is reported').
                 """,
             RefHB: "3.14-11",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "f",
@@ -117,6 +121,7 @@ public class FunctionTest
             END Model.
             """,
             RefHB: "3.14-11",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -128,6 +133,7 @@ public class FunctionTest
             """,
             ExpectedErrors: ["Could not resolve 'reference 'MyClass' from Model' at 3:36-3:43"],
             RefHB: "3.14-11",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -144,6 +150,7 @@ public class FunctionTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.f' at 3:4-3:59: the object argument 'Objects' can not take ANYSTRUCTURE; a class, an association or ANYCLASS is required."],
             RefHB: "3.14-12",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return Rule(new(
@@ -151,6 +158,7 @@ public class FunctionTest
             "FUNCTION myClass (Object: ANYSTRUCTURE): STRUCTURE;",
             Description: "Standard function myClass (Object: ANYSTRUCTURE): STRUCTURE; — ANYSTRUCTURE argument, STRUCTURE result.",
             RefHB: "3.14-13",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "myClass",
@@ -181,6 +189,7 @@ public class FunctionTest
             "FUNCTION isSubClass (potSubClass: STRUCTURE; potSuperClass: STRUCTURE): BOOLEAN;",
             Description: "Standard function isSubClass — two STRUCTURE arguments, BOOLEAN result.",
             RefHB: "3.14-15",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "isSubClass",
@@ -220,6 +229,7 @@ public class FunctionTest
             "FUNCTION isOfClass (Object: ANYSTRUCTURE; Class: STRUCTURE): BOOLEAN;",
             Description: "Standard function isOfClass — ANYSTRUCTURE and STRUCTURE arguments, BOOLEAN result.",
             RefHB: "3.14-17",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "isOfClass",
@@ -259,6 +269,7 @@ public class FunctionTest
             "FUNCTION elementCount (bag: BAG OF ANYSTRUCTURE): NUMERIC;",
             Description: "Standard function elementCount — BAG OF ANYSTRUCTURE argument.",
             RefHB: "3.14-19",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "elementCount",
@@ -288,6 +299,7 @@ public class FunctionTest
             "FUNCTION objectCount (Objects: OBJECTS OF ANYCLASS): NUMERIC;",
             Description: "Standard function objectCount — OBJECTS OF ANYCLASS argument.",
             RefHB: "3.14-21",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "objectCount",
@@ -317,6 +329,7 @@ public class FunctionTest
             "FUNCTION len (TextVal: TEXT): NUMERIC;",
             Description: "Standard function len — TEXT argument, NUMERIC result, no explanation (Explanation is optional).",
             RefHB: "3.14-23",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "len",
@@ -345,6 +358,7 @@ public class FunctionTest
             "FUNCTION lenM (TextVal: MTEXT): NUMERIC;",
             Description: "Standard function lenM — MTEXT argument.",
             RefHB: "3.14-23",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "lenM",
@@ -374,6 +388,7 @@ public class FunctionTest
             "FUNCTION trim (TextVal: TEXT): TEXT;",
             Description: "Standard function trim — TEXT argument, TEXT result.",
             RefHB: "3.14-25",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "trim",
@@ -402,6 +417,7 @@ public class FunctionTest
             "FUNCTION isEnumSubVal (SubVal: ENUMTREEVAL; NodeVal: ENUMTREEVAL): BOOLEAN;",
             Description: "Standard function isEnumSubVal — two ENUMTREEVAL arguments (EnumerationValuesType accepting tree node values too).",
             RefHB: "3.14-27",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "isEnumSubVal",
@@ -439,6 +455,7 @@ public class FunctionTest
             "FUNCTION inEnumRange (Enum: ENUMVAL; MinVal: ENUMTREEVAL; MaxVal: ENUMTREEVAL): BOOLEAN;",
             Description: "Standard function inEnumRange — an ENUMVAL argument (leaf values only) and two ENUMTREEVAL arguments (tree node values too), distinguished on EnumerationValuesType.LeafsOnly.",
             RefHB: "3.14-29",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "inEnumRange",
@@ -485,6 +502,7 @@ public class FunctionTest
             "FUNCTION convertUnit (from: NUMERIC): NUMERIC;",
             Description: "Standard function convertUnit — NUMERIC argument and NUMERIC result (unit conversion).",
             RefHB: "3.14-31",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "convertUnit",
@@ -513,6 +531,7 @@ public class FunctionTest
             "FUNCTION length (geom: POLYLINE): NUMERIC;",
             Description: "Standard function length — POLYLINE argument.",
             RefHB: "3.14-33",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "length",
@@ -541,6 +560,7 @@ public class FunctionTest
             "FUNCTION multilength (geom: MULTIPOLYLINE): NUMERIC;",
             Description: "Standard function multilength — MULTIPOLYLINE argument.",
             RefHB: "3.14-34",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "multilength",
@@ -570,6 +590,7 @@ public class FunctionTest
             "FUNCTION surface (geom: SURFACE): NUMERIC;",
             Description: "Standard function surface — SURFACE argument.",
             RefHB: "3.14-36",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "surface",
@@ -598,6 +619,7 @@ public class FunctionTest
             "FUNCTION multisurface (geom: MULTISURFACE): NUMERIC;",
             Description: "Standard function multisurface — MULTISURFACE argument.",
             RefHB: "3.14-37",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "multisurface",
@@ -630,6 +652,7 @@ public class FunctionTest
                 3.8.11-4: the '@' argument reference is part of the OF clause).
                 """,
             RefHB: "3.14-39",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "areAreas",
@@ -696,6 +719,7 @@ public class FunctionTest
             "FUNCTION areAreas2 (Objects: OBJECTS OF ANYCLASS; SurfaceBag: TEXT; SurfaceAttr: TEXT): BOOLEAN;",
             Description: "Standard function areAreas2 — TEXT-based attribute-path variant.",
             RefHB: "3.14-41",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "areAreas2",
@@ -746,6 +770,7 @@ public class FunctionTest
                 3.8.11-4: the '@' argument reference is part of the OF clause).
                 """,
             RefHB: "3.14-45",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "areAreasWithoutGaps",
@@ -812,6 +837,7 @@ public class FunctionTest
             "FUNCTION areAreasWithoutGaps2 (Objects: OBJECTS OF ANYCLASS; SurfaceBag: TEXT; SurfaceAttr: TEXT): BOOLEAN;",
             Description: "Standard function areAreasWithoutGaps2 — TEXT-based attribute-path variant (RefHB worked example).",
             RefHB: "3.14-46",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "areAreasWithoutGaps2",

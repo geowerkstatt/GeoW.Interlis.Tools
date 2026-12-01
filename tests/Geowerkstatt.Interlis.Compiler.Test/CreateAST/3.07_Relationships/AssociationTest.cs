@@ -17,7 +17,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-1",
             RefHB23: "2.7.1-1",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "Test",
@@ -41,7 +40,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-1",
             RefHB23: "2.7.1-1",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "Test_A",
@@ -72,7 +70,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-1",
             RefHB23: "2.7.1-1",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "DocumentAction",
@@ -119,7 +116,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-3",
             RefHB23: "2.7.1-3",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -172,7 +168,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-7",
             RefHB23: "2.7.1-6",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -214,7 +209,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-10",
             RefHB23: "2.7.1-8",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -254,7 +248,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-14",
             RefHB23: "2.7.1-11",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "Test",
@@ -306,7 +299,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-15",
             RefHB23: "2.7.1-12",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -325,7 +317,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-16",
             RefHB23: "2.7.1-13",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -378,7 +369,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-16",
             RefHB23: "2.7.1-13",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -433,7 +423,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-16",
             RefHB23: "2.7.1-13",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -511,6 +500,7 @@ public class AssociationTest
                 "Could not resolve 'thePath' in 'Model.Topic.A' at 10:30-10:37",
             ],
             RefHB: "3.7.1-16",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return Rule(new(
@@ -523,7 +513,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.2-3",
             RefHB23: "2.7.2-5",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -577,7 +566,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.2-4",
             RefHB23: "2.7.2-6",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -631,7 +619,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.4-1",
             RefHB23: "2.7.4-1",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -684,7 +671,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.5-1",
             RefHB23: "2.7.5-1",
-            Versions: InterlisLanguage.All,
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -749,7 +735,6 @@ public class AssociationTest
             ExpectedErrors: ["Type check error in 'Model.Topic.Assoc -> role2' at 8:12-8:34: ANYSTRUCTURE is not allowed as an association role target."],
             RefHB: "3.7.1",
             RefHB23: "2.7.1",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -770,7 +755,6 @@ public class AssociationTest
                 """,
             RefHB: "3.7.1-7",
             RefHB23: "2.7.1-6",
-            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Topic.a' at 6:8-7:14: the association transitively EXTENDS itself."],
             AssertOutput: false));
 
@@ -800,7 +784,6 @@ public class AssociationTest
                 """,
             RefHB: "3.7.1-7",
             RefHB23: "2.7.1-6",
-            Versions: InterlisLanguage.All,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -824,7 +807,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.4-1",
             RefHB23: "2.7.4-1",
-            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Topic.A2 -> rx' at 13:12-13:31: an unordered role can not extend an ordered one."],
             AssertOutput: false));
 
@@ -849,7 +831,6 @@ public class AssociationTest
             """,
             RefHB: "3.7.1-7",
             RefHB23: "2.7.1-6",
-            Versions: InterlisLanguage.All,
             ExpectedErrors: ["Type check error in 'Model.Topic.A2 -> rx' at 13:12-13:38: the cardinality must not be wider than the inherited cardinality."],
             AssertOutput: false));
 
@@ -876,6 +857,7 @@ public class AssociationTest
                 may be defined onto the class (RefHB 3.5.3-2).
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Type check error in 'Model.Topic.a -> rn' at 10:12-10:20: can not reference 'N' because it has no stable object identification (NO OID)."],
             Ili2cDivergenceReason: """
                 ili2c accepts roles targeting classes declared with NO OID; RefHB 3.5.3-2 states such references
