@@ -4,10 +4,13 @@ namespace Geowerkstatt.Interlis.Compiler.Test.ToolComparison;
 /// Compares the Geowerkstatt compiler against ili2c on every publicly available INTERLIS model, discovered by
 /// crawling the public model repository tree (see <see cref="RepositoryModelTestCaseSource"/> for how the cases are
 /// assembled and configured). The crawled repository is cached, so after the first run the models are reused from the
-/// cache rather than re-downloaded.
+/// cache rather than re-downloaded. <c>--test-parameter SkipRepositoryComparison=true</c> skips the comparison without
+/// crawling, as CI does on every branch except <c>main</c>.
 /// </summary>
 public class RepositoryModelsComparisonTest
 {
+    private const string SkipParameter = "SkipRepositoryComparison";
+
     private static CompilerComparison? comparison;
 
     [Before(Class)]
@@ -25,9 +28,18 @@ public class RepositoryModelsComparisonTest
         }
     }
 
+    /// <summary>
+    /// The comparison cases, or a single skipped case when <see cref="SkipParameter"/> is <c>true</c>. TUnit evaluates
+    /// data sources at discovery, so the check must happen here to avoid the crawl.
+    /// </summary>
     public static async IAsyncEnumerable<TestDataRow<RepositoryModelTestCase>> GetRepositoryModelCases()
     {
-        foreach (var testCase in await RepositoryModelTestCaseSource.GetCasesAsync())
+        var skip = TestContext.Parameters.TryGetValue(SkipParameter, out var values) && bool.TryParse(values[^1], out var value) && value;
+        IReadOnlyList<RepositoryModelTestCase> cases = skip
+            ? [new RepositoryModelTestCase { DisplayName = "Repository comparison skipped", SkipReason = $"Skipped by --test-parameter {SkipParameter}=true." }]
+            : await RepositoryModelTestCaseSource.GetCasesAsync();
+
+        foreach (var testCase in cases)
         {
             yield return new TestDataRow<RepositoryModelTestCase>(testCase, DisplayName: testCase.DisplayName, Categories: ["RepositoryComparison"]);
         }
