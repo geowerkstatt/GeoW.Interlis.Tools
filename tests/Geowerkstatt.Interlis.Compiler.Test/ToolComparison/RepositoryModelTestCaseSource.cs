@@ -25,13 +25,19 @@ public sealed record RepositoryModelTestCase
     public string? SetupError { get; init; }
 
     /// <summary>
-    /// A reason this case is not compared, or <see langword="null"/>. Either the crawled repository metadata lists
-    /// the model but downloading its file failed (typically a 404 — the repository no longer serves the file — or an
-    /// HTML page instead of the file), or the comparison is a known divergence between the two compilers. The case is
-    /// skipped rather than failed, because re-running the suite fixes neither and a permanent failure would only add
-    /// noise; the reason keeps the skip visible and traceable in the test report.
+    /// A reason this case is not compared, or <see langword="null"/>: the crawled repository metadata lists the model
+    /// but downloading its file failed (typically a 404 — the repository no longer serves the file — or an HTML page
+    /// instead of the file). The case is skipped rather than failed, because re-running the suite does not fix it and a
+    /// permanent failure would only add noise; the reason keeps the skip visible and traceable in the test report.
     /// </summary>
     public string? SkipReason { get; init; }
+
+    /// <summary>
+    /// The reason listed in <see cref="RepositoryModelTestCaseSource.KnownDivergences"/> when the two compilers are
+    /// known to disagree on this file, or <see langword="null"/> when they must agree. A listed file is still compared
+    /// and must keep diverging.
+    /// </summary>
+    public string? Ili2cDivergenceReason { get; init; }
 
     /// <summary>The INTERLIS source of the repository file under test.</summary>
     public string? TargetContent { get; init; }
@@ -83,17 +89,21 @@ public static class RepositoryModelTestCaseSource
     /// </summary>
     private static readonly Regex ObsoleteFileUri = new(@"/obsolete/|/precursorVersion/|_o\d+\.ili$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    /// <summary>The repository files whose comparison is known to diverge, skipped with the reason instead of failing the suite.</summary>
+    private const string OidNumericNotAbstract = """
+        ours rejects the attribute of type 'OID NUMERIC' that is not declared ABSTRACT, its type is not fully defined
+        (RefHB 3.8-3, 3.6.1-1); ili2c accepts it
+        """;
+
+    /// <summary>
+    /// The repository files on which the compilers are known to disagree, with the reason: which compiler rejects what
+    /// and the paragraph of the reference manual that decides it. A listed file must keep diverging, so the list only
+    /// shrinks: a new divergence fails its case, and so does a listed file on which both compilers agree again.
+    /// </summary>
     private static readonly IReadOnlyDictionary<string, string> KnownDivergences = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["https://evd.vd.ch/geo/DGE/VD46.1_PompesChaleur_V1.0.1.ili"] =
-            "Known divergence: <Geowerkstatt.Interlis.Compiler> rejects an attribute of type 'OID NUMERIC' ('must be declared ABSTRACT because its type is not fully defined'), which <ili2c-tool> accepts.",
-        ["https://evd.vd.ch/geo/DGE/VD102.1_ArbresRemarquables_V1.1.0.ili"] =
-            "Known divergence: <Geowerkstatt.Interlis.Compiler> rejects an attribute of type 'OID NUMERIC' ('must be declared ABSTRACT because its type is not fully defined'), which <ili2c-tool> accepts.",
-        ["https://evd.vd.ch/geo/DGE/VD102.1_ArbresRemarquables_V1.2.0.ili"] =
-            "Known divergence: <Geowerkstatt.Interlis.Compiler> rejects an attribute of type 'OID NUMERIC' ('must be declared ABSTRACT because its type is not fully defined'), which <ili2c-tool> accepts.",
-        ["https://evd.vd.ch/geo/DGIP/VD14.1_SitesArcheologiques_V1.0.1.ili"] =
-            "Known divergence: <Geowerkstatt.Interlis.Compiler> rejects an attribute of type 'OID NUMERIC' ('must be declared ABSTRACT because its type is not fully defined'), which <ili2c-tool> accepts.",
+        ["https://evd.vd.ch/geo/DGE/VD102.1_ArbresRemarquables_V1.2.0.ili"] = OidNumericNotAbstract,
+        ["https://evd.vd.ch/geo/DGE/VD46.1_PompesChaleur_V1.0.1.ili"] = OidNumericNotAbstract,
+        ["https://evd.vd.ch/geo/DGIP/VD14.1_SitesArcheologiques_V1.0.1.ili"] = OidNumericNotAbstract,
     };
 
     private static readonly Lazy<Task<IReadOnlyList<RepositoryModelTestCase>>> LazyCases = new(BuildCasesAsync);
@@ -263,7 +273,7 @@ public static class RepositoryModelTestCaseSource
         {
             DisplayName = string.Join(", ", targetModels.Select(m => string.IsNullOrEmpty(m.Version) ? m.Name : $"{m.Name}[{m.Version}]").Order(StringComparer.Ordinal)),
             FileUri = fileUri,
-            SkipReason = KnownDivergences.GetValueOrDefault(fileUri),
+            Ili2cDivergenceReason = KnownDivergences.GetValueOrDefault(fileUri),
             Models = targetModels
                 .Select(model => $"{model.Name} ({model.Version}, {model.SchemaLanguage})")
                 .Distinct(StringComparer.Ordinal)

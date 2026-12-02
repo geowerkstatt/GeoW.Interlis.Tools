@@ -136,8 +136,8 @@ public sealed class CompilerComparison : IAsyncDisposable
     /// When <see langword="null"/> (the default) both compilers must agree (both accept or both reject the
     /// input). When set, the input is a known divergence and the compilers must DISAGREE (one accepts, the other
     /// rejects, or ili2c hangs while the Geowerkstatt compiler terminates); the reason is written to the test
-    /// output, and the assertion fails if ili2c starts agreeing again, surfacing a behaviour change instead of
-    /// masking it.
+    /// output, and the assertion fails if the compilers start agreeing again, surfacing a behaviour change of either
+    /// compiler instead of masking it.
     /// </param>
     public async Task CompareCompilersAsync(string interlisSource, IReadOnlyList<ModelFile> dependencies, string? ili2cDivergenceReason = null)
     {
@@ -182,7 +182,7 @@ public sealed class CompilerComparison : IAsyncDisposable
 
         await Assert.That(compilersAgree).IsEqualTo<bool>(ili2cDivergenceReason is null)
             .Because(ili2cDivergenceReason is not null
-                ? $"<Geowerkstatt.Interlis.Compiler> and <ili2c-tool> are expected to diverge on this input ({ili2cDivergenceReason}); if they now agree, ili2c changed its behaviour and the test case should be revisited"
+                ? $"<Geowerkstatt.Interlis.Compiler> and <ili2c-tool> are expected to diverge on this input ({ili2cDivergenceReason}); if they now agree, one of them changed its behaviour and the test case or known divergence should be revisited"
                 : "<Geowerkstatt.Interlis.Compiler> should accept or reject the input in the same way as the <ili2c-tool> compiler does");
     }
 

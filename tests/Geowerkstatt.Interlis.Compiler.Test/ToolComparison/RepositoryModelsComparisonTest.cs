@@ -50,7 +50,7 @@ public class RepositoryModelsComparisonTest
             Assert.Fail(data.SetupError);
         }
 
-        await comparison!.CompareCompilersAsync(data.TargetContent!, data.Dependencies);
+        await comparison!.CompareCompilersAsync(data.TargetContent!, data.Dependencies, data.Ili2cDivergenceReason);
     }
 
     /// <summary>Writes the repository metadata of the given <paramref name="data"/> to the test output, so a failing model can be traced back to its repository file.</summary>
