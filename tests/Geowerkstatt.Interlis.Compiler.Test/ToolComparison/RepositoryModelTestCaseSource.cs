@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Geowerkstatt.Interlis.RepositoryCrawler;
 using Geowerkstatt.Interlis.RepositoryCrawler.Models;
 using Microsoft.Extensions.Configuration;
@@ -24,10 +26,10 @@ public sealed record RepositoryModelTestCase
 
     /// <summary>
     /// A reason this case is not compared, or <see langword="null"/>. Either the crawled repository metadata lists
-    /// the model but downloading its file failed (typically a 404 — the repository no longer serves the file), or the
-    /// comparison is a known divergence between the two compilers. The case is skipped rather than failed, because
-    /// re-running the suite fixes neither and a permanent failure would only add noise; the reason keeps the skip
-    /// visible and traceable in the test report.
+    /// the model but downloading its file failed (typically a 404 — the repository no longer serves the file — or an
+    /// HTML page instead of the file), or the comparison is a known divergence between the two compilers. The case is
+    /// skipped rather than failed, because re-running the suite fixes neither and a permanent failure would only add
+    /// noise; the reason keeps the skip visible and traceable in the test report.
     /// </summary>
     public string? SkipReason { get; init; }
 
@@ -74,6 +76,13 @@ public static class RepositoryModelTestCaseSource
     /// <summary>The internal INTERLIS model is built into both compilers and is never fetched from a repository.</summary>
     private const string InternalInterlisModelName = "INTERLIS";
 
+    /// <summary>
+    /// A file in an <c>obsolete</c> folder, in a <c>precursorVersion</c> folder (SIA and VSA repositories) or named
+    /// <c>*_oN.ili</c> holds a superseded version of a model. An import resolves to it only when no current file
+    /// provides the model.
+    /// </summary>
+    private static readonly Regex ObsoleteFileUri = new(@"/obsolete/|/precursorVersion/|_o\d+\.ili$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     /// <summary>The repository files whose comparison is known to diverge, skipped with the reason instead of failing the suite.</summary>
     private static readonly IReadOnlyDictionary<string, string> KnownDivergences = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -95,6 +104,16 @@ public static class RepositoryModelTestCaseSource
     /// placeholder case is returned instead so the suite never breaks test discovery.
     /// </summary>
     public static Task<IReadOnlyList<RepositoryModelTestCase>> GetCasesAsync() => LazyCases.Value;
+
+    private static bool IsObsolete(string fileUri) => ObsoleteFileUri.IsMatch(fileUri);
+
+    /// <summary>
+    /// Whether the downloaded <paramref name="file"/> can be an INTERLIS file. Some repositories answer a file request
+    /// with an HTML page (status 200), which is treated like a failed download: such a file is neither compared nor
+    /// supplied as a dependency, where ili2c would fail to scan it while the Geowerkstatt compiler never opens it.
+    /// </summary>
+    private static bool IsInterlisFile(InterlisFile? file)
+        => file is not null && !file.Content.TrimStart('\uFEFF', ' ', '\t', '\r', '\n').StartsWith('<');
 
     private static async Task<IReadOnlyList<RepositoryModelTestCase>> BuildCasesAsync()
     {
@@ -155,7 +174,7 @@ public static class RepositoryModelTestCaseSource
 
         var fileContents = fileGroups.ToDictionary(
             group => group.Key,
-            group => group.Select(model => model.FileContent).FirstOrDefault(file => file is not null),
+            group => group.Select(model => model.FileContent).FirstOrDefault(IsInterlisFile),
             StringComparer.Ordinal);
 
         var repositoryCount = allModels.Select(model => model.ModelRepository).Distinct().Count();
@@ -256,7 +275,7 @@ public static class RepositoryModelTestCaseSource
         var targetFile = fileContents.GetValueOrDefault(fileUri);
         if (targetFile is null)
         {
-            return testCase with { SkipReason = $"The model file <{fileUri}> could not be downloaded (the repository lists the model but does not serve the file)." };
+            return testCase with { SkipReason = $"The model file <{fileUri}> could not be downloaded (the repository lists the model but does not serve the file, or serves an HTML page instead)." };
         }
 
         // A dependency file that could not be downloaded is simply omitted; both compilers then report its models as
@@ -303,13 +322,29 @@ public static class RepositoryModelTestCaseSource
 
         /// <summary>
         /// Resolves the model that provides the dependency <paramref name="name"/> for <paramref name="importer"/>:
-        /// the schema language must match and the latest version wins.
+        /// the schema language must match, a current file wins over an obsolete one, then the latest version wins (see
+        /// <see cref="VersionSortKey"/>). Preferring current files matters because a superseded file may carry a
+        /// newer-looking version than the current one, and a translation (TRANSLATION OF) would then be compiled
+        /// against a base model version it does not translate.
         /// </summary>
         public Model? Resolve(string name, Model importer)
             => modelsByName[name]
                 .Where(candidate => candidate.SchemaLanguage.Equals(importer.SchemaLanguage, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(candidate => candidate.Version, StringComparer.Ordinal)
+                .OrderBy(candidate => IsObsolete(candidate.Uri!.AbsoluteUri))
+                .ThenByDescending(candidate => VersionSortKey(candidate.Version), StringComparer.Ordinal)
                 .ThenBy(candidate => candidate.Uri!.AbsoluteUri, StringComparer.Ordinal)
                 .FirstOrDefault();
+
+        /// <summary>
+        /// The <paramref name="version"/> in a form whose ordinal order is the chronological one: a date version
+        /// (<c>18.6.2014</c>, <c>05.10.2018</c>, <c>2018-10-05</c>) becomes <c>yyyy-MM-dd</c>, so "05.10.2018" sorts
+        /// after "18.06.2014"; any other version is compared as it is written.
+        /// </summary>
+        private static string VersionSortKey(string version)
+            => DateOnly.TryParseExact(version, DateVersionFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+                ? date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : version;
+
+        private static readonly string[] DateVersionFormats = ["d.M.yyyy", "yyyy-M-d"];
     }
 }
