@@ -9,6 +9,9 @@ public sealed class ReferenceDocument
     /// <summary>eCH-0031 INTERLIS 2-Referenzhandbuch (INTERLIS 2.4).</summary>
     public static readonly ReferenceDocument RefHB = new(Path.Combine("docs", "interlis2-referenzhandbuch.html"), "RefHB");
 
+    /// <summary>eCH-0031 INTERLIS 2-Referenzhandbuch, edition 2006-04-13 (INTERLIS 2.3).</summary>
+    public static readonly ReferenceDocument RefHB23 = new(Path.Combine("docs", "interlis2.3-referenzhandbuch.html"), "RefHB 2.3");
+
     /// <summary>eCH-0117 Meta-Attribute für INTERLIS-Modelle.</summary>
     public static readonly ReferenceDocument Ech0117 = new(Path.Combine("docs", "ech0117-meta-attribute.html"), "eCH-0117");
 

@@ -35,6 +35,13 @@ public sealed class ModelDef : InterlisDefinition, IInterlisDefinitionContainer
     public ModelType Type { get; set; }
 
     /// <summary>
+    /// Whether the model is declared <c>CONTRACTED</c>. In INTERLIS 2.3 a model must be, if it uses language elements
+    /// that are allowed only within a contract (RefHB 2.3 2.5.1-11, see <see cref="InterlisLanguage.ContractsRequired"/>);
+    /// in INTERLIS 2.4 the keyword has no function anymore and is kept only for compatibility (RefHB 2.4 3.5.1-12).
+    /// </summary>
+    public bool Contracted { get; set; }
+
+    /// <summary>
     /// The explanation (<c>//...//</c>) following the model version, if any.
     /// Treated as a comment by the standard mechanism (RefHB 3.2.6).
     /// </summary>

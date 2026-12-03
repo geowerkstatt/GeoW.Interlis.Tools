@@ -16,6 +16,7 @@ public class MetaDataBasketTest
                 by the rule-level ReadMetaDataBasketDef test; the comparison is left red as a known compiler-gap signal.
                 """,
             RefHB: "3.10.1-6",
+            RefHB23: "2.10.1-9",
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -32,6 +33,7 @@ public class MetaDataBasketTest
             "Refsystem meta data basket",
             "REFSYSTEM BASKET Coordinates ~ ReferenceSystems;",
             RefHB: "3.10.1-6",
+            RefHB23: "2.10.1-9",
             Expected: new MetaDataBasketDef
             {
                 Name = "Coordinates",
@@ -44,6 +46,7 @@ public class MetaDataBasketTest
             "Final meta data basket",
             "SIGN BASKET B (FINAL) ~ T;",
             RefHB: "3.10.1-6",
+            RefHB23: "2.10.1-9",
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -57,6 +60,7 @@ public class MetaDataBasketTest
             "Refsystem basket single meta object name",
             "REFSYSTEM BASKET B ~ T OBJECTS OF C : single;",
             RefHB: "3.10.1-6",
+            RefHB23: "2.10.1-9",
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -73,6 +77,7 @@ public class MetaDataBasketTest
             "Meta data basket with multiple objects-of clauses",
             "SIGN BASKET B ~ T OBJECTS OF C1 : a OBJECTS OF C2 : b, c;",
             RefHB: "3.10.1-6",
+            RefHB23: "2.10.1-9",
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -90,6 +95,7 @@ public class MetaDataBasketTest
             "Meta data basket extends simple basket ref",
             "SIGN BASKET B EXTENDS Base ~ T;",
             RefHB: "3.10.1-7",
+            RefHB23: "2.10.1-10",
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -103,6 +109,7 @@ public class MetaDataBasketTest
             "Meta data basket extends qualified basket ref",
             "SIGN BASKET B EXTENDS BaseModel.BaseTopic.BaseBasket ~ T;",
             RefHB: "3.10.1-7",
+            RefHB23: "2.10.1-10",
             Expected: new MetaDataBasketDef
             {
                 Name = "B",
@@ -114,7 +121,6 @@ public class MetaDataBasketTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             {fragment}
         END Model.

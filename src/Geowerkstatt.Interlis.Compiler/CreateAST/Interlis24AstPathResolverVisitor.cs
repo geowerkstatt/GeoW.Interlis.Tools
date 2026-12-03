@@ -43,15 +43,24 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// </summary>
     private readonly Scope<IInterlisDefinitionContainer> currentViewable = new();
 
+    /// <summary>The INTERLIS language version of the environment being resolved; its flags guard the version-dependent rules.</summary>
+    private InterlisLanguage language = InterlisLanguage.Interlis24;
+
     protected internal override bool DefaultResult => true;
 
     protected internal override bool AggregateResult(bool aggregate, bool nextResult) => aggregate && nextResult;
+
+    public override bool VisitInterlisEnvironment([NotNull] InterlisEnvironment interlisEnvironment)
+    {
+        language = interlisEnvironment.Language;
+        return base.VisitInterlisEnvironment(interlisEnvironment);
+    }
 
     public override bool VisitModelDef([NotNull] ModelDef modelDef)
     {
         // The predefined INTERLIS model is hand-built with its path targets already set; do not traverse
         // (and re-resolve) it — its constraints use Annex A forms a parsed model could not resolve.
-        if (modelDef == InternalModel.Interlis)
+        if (modelDef == language.PredefinedModel)
         {
             return DefaultResult;
         }
@@ -195,13 +204,17 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
         // The (LOCAL) form (RefHB 3.12): the structure path leads through substructure attributes of the enclosing
         // viewable, and the listed attributes are members of the reached substructure — resolved with the same
         // member lookup the path walk uses (an unknown step empties the container set, so followers stay silent
-        // like in a path).
+        // like in a path). In INTERLIS 2.3 a step may also be a surface or area attribute with line attributes,
+        // whose boundary lines are the structure elements (RefHB 2.3 2.12-12).
         if (uniquenessConstraint.Local is { } local)
         {
             IReadOnlyList<IInterlisDefinitionContainer> containers = currentViewable.Value is { } viewable ? [viewable] : [];
             foreach (var step in local.StructurePath.Path)
             {
-                containers = DescendSubstructures(ResolveMemberStep(local.StructurePath, step, containers));
+                var members = ResolveMemberStep(local.StructurePath, step, containers);
+                containers = language.LineAttributes && members is [AttributeDef attribute] && AttributeInheritance.LineAttributesOf(attribute) is { } lineAttributes
+                    ? [lineAttributes]
+                    : DescendSubstructures(members);
             }
 
             foreach (var attribute in local.AttributeNames)
@@ -418,7 +431,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// structure's; resolving against the elements directly accepts the same models plus an inspection view that
     /// omits the <c>ALL OF</c> (a leniency, not a stricter divergence).
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> InspectionRoots(IInterlisDefinitionContainer? source) =>
+    private IReadOnlyList<IInterlisDefinitionContainer> InspectionRoots(IInterlisDefinitionContainer? source) =>
         EffectiveFormation(source) is InspectionView sourceInspection
             ? InspectedElements(sourceInspection)
             : source == null ? [] : [source];
@@ -426,20 +439,67 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// <summary>
     /// The structure(s) whose elements an inspection yields: the target structure(s) of a substructure tip, the
     /// predefined <c>SurfaceBoundary</c> for a plain inspection of a surface / area attribute (RefHB 3.15-16),
-    /// the predefined <c>SurfaceEdge</c> for an <c>AREA INSPECTION</c> (RefHB 3.15-17). Empty when nothing
+    /// the predefined <c>SurfaceEdge</c> for an <c>AREA INSPECTION</c> (RefHB 3.15-17), both from the predefined
+    /// model of the file's version. Empty when nothing
     /// definite is known: the tip is unresolved or invalid (already reported at the source view), or a polyline —
     /// its elements are the segment structures of its line forms, which is not a single lookup namespace.
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> InspectedElements(InspectionView inspection)
+    private IReadOnlyList<IInterlisDefinitionContainer> InspectedElements(InspectionView inspection)
     {
         var tip = inspection.Path.Target;
         return (tip?.TypeDef.Underlying(), inspection.IsArea) switch
         {
             (ObjectType substructure, false) => DescendTargets(substructure),
-            (SurfaceType { IsMultiGeometry: false }, false) => [(IInterlisDefinitionContainer)InternalModel.Interlis.Content["SurfaceBoundary"]],
-            (SurfaceType { IsCoverage: true, IsMultiGeometry: false }, true) => [(IInterlisDefinitionContainer)InternalModel.Interlis.Content["SurfaceEdge"]],
+            (SurfaceType { IsMultiGeometry: false }, false) => [(IInterlisDefinitionContainer)language.PredefinedModel.Content["SurfaceBoundary"]],
+            (SurfaceType { IsCoverage: true, IsMultiGeometry: false }, true) => [(IInterlisDefinitionContainer)language.PredefinedModel.Content["SurfaceEdge"]],
             _ => [],
         };
+    }
+
+    /// <summary>
+    /// The predefined <c>SurfaceEdge.LineAttrs: ANYSTRUCTURE</c> of the language (RefHB 2.3 2.15-16, Anhang A-33), or
+    /// <see langword="null"/> in INTERLIS 2.4, whose <c>SurfaceEdge</c> has no line attributes (RefHB 2.4 Anhang A-52).
+    /// </summary>
+    private IInterlisDefinition? PredefinedLineAttrs =>
+        (language.PredefinedModel.Content.GetValueOrDefault("SurfaceEdge") as ClassDef)?.Content.GetValueOrDefault("LineAttrs");
+
+    /// <summary>Whether <paramref name="container"/> is declared by the language's predefined model, e.g. <c>SurfaceBoundary</c>.</summary>
+    private bool IsPredefined(IInterlisDefinitionContainer container) => container.Parent == language.PredefinedModel;
+
+    /// <summary>
+    /// Whether <paramref name="attribute"/> is declared by a structure of the language's predefined model, e.g.
+    /// <c>SurfaceBoundary.Lines</c>. Looked up in the structures, since the predefined model links only its own
+    /// content to a parent.
+    /// </summary>
+    private bool IsPredefinedMember(AttributeDef attribute) =>
+        language.PredefinedModel.Content.Values.OfType<ClassDef>().Any(structure => structure.Content.ContainsValue(attribute));
+
+    /// <summary>
+    /// The structure of the line attributes of the surface or area <paramref name="inspection"/> decomposes, or
+    /// <see langword="null"/> without any. The boundary lines of such an attribute carry its line attributes
+    /// (RefHB 2.3 2.8.13.2-2), which the inspection yields as <c>SurfaceEdge.LineAttrs</c> (RefHB 2.3 2.15-14 to
+    /// 2.15-16): the predefined attribute is typed <c>ANYSTRUCTURE</c> to fit every surface, so a path through it
+    /// continues in the declared structure. An inspection of an inspection (<c>INSPECTION OF Base ~ Boundaries -&gt;
+    /// Lines</c>, RefHB 2.3 Anhang C-106) steps through the predefined boundary structures of its source, so the
+    /// source's surface decides.
+    /// </summary>
+    private ClassDef? InspectedLineAttributes(InspectionView inspection)
+    {
+        var visited = new HashSet<InspectionView>();
+        for (var current = inspection; current != null && visited.Add(current); current = EffectiveFormation(current.Source.Viewable?.Target as IInterlisDefinitionContainer) as InspectionView)
+        {
+            if (current.Path.Target is not { } tip)
+            {
+                return null;
+            }
+
+            if (!IsPredefinedMember(tip))
+            {
+                return AttributeInheritance.LineAttributesOf(tip);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -469,6 +529,10 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
         IReadOnlyList<IInterlisDefinitionContainer> containers = root == null ? [] : [root];
         IInterlisDefinition? reached = null;
         var steps = path.Reference.Path;
+
+        // The structure of the line attributes while the walk is among the boundary structures of an inspected
+        // surface or area with line attributes (see InspectedLineAttributes): their LineAttrs then descends into it.
+        ClassDef? lineAttributes = null;
 
         for (var i = 0; i < steps.Count; i++)
         {
@@ -537,7 +601,12 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
 
                     reached = members.Count == 1 ? members[0] : null;
                     step.Target = reached;
-                    containers = DescendAll(members, DescendMember);
+                    containers = lineAttributes != null && reached != null && reached == PredefinedLineAttrs
+                        ? [lineAttributes]
+                        : DescendAll(members, DescendMember);
+                    lineAttributes = reached is BaseView baseView && InspectedBy(baseView) is { } inspection
+                        ? InspectedLineAttributes(inspection)
+                        : containers.All(IsPredefined) ? lineAttributes : null;
                     break;
             }
         }
@@ -555,7 +624,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// AGGREGATES the aggregated objects of the aggregation's source (RefHB 3.13-43). Empty where the keyword has no
     /// such context — misuse, which <see cref="CheckKeywordContext"/> reports, or an unresolved source.
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> KeywordContext(KeywordPathSegment keyword, IInterlisDefinitionContainer? root) => (keyword.Keyword, EffectiveFormation(root)) switch
+    private IReadOnlyList<IInterlisDefinitionContainer> KeywordContext(KeywordPathSegment keyword, IInterlisDefinitionContainer? root) => (keyword.Keyword, EffectiveFormation(root)) switch
     {
         (PathKeyword.Parent, InspectionView inspection) => InspectedParents(inspection),
         (PathKeyword.ThisArea or PathKeyword.ThatArea, InspectionView { IsArea: true } inspection) => InspectedParents(inspection),
@@ -568,7 +637,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// the elements of a source that is itself an inspection, see <see cref="InspectionRoots"/>), the substructure
     /// the previous step reaches for a longer one. Empty while a step is unresolved.
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> InspectedParents(InspectionView inspection)
+    private IReadOnlyList<IInterlisDefinitionContainer> InspectedParents(InspectionView inspection)
     {
         var steps = inspection.Path.Path;
         return steps.Count switch
@@ -734,7 +803,7 @@ public class Interlis24AstPathResolverVisitor(ILoggerFactory loggerFactory) : In
     /// inspected structure elements (see <see cref="InspectedBy"/>) — a class / structure / association / view into
     /// itself.
     /// </summary>
-    private static IReadOnlyList<IInterlisDefinitionContainer> DescendMember(IInterlisDefinition member) => member switch
+    private IReadOnlyList<IInterlisDefinitionContainer> DescendMember(IInterlisDefinition member) => member switch
     {
         AttributeDef attribute => DescendTargets(attribute.TypeDef),
         BaseView baseView when InspectedBy(baseView) is { } inspection => InspectedElements(inspection),

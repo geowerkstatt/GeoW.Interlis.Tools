@@ -81,15 +81,18 @@ Get intermediate output from the compiler:
 var loggerFactory = LoggerFactory.Create(b => b.AddConsole());
 var reader = new InterlisReader(loggerFactory);
 
-// token stream from Lexer
+// token stream from Lexer; in a 2.3 file, the keywords new in 2.4 are names
 var tokenStream = reader.RunLexer(new StringReader("INTERLIS 2.4;"));
+
+// INTERLIS version from the header
+var language = InterlisLanguage.ForVersion(InterlisReader.ReadVersion(tokenStream));
 
 // parse tree from parser
 var interlisParser = reader.GetParser(tokenStream);
 var parseTree = interlisParser.interlis();
 
 // create abstract syntax tree
-var astCreator = new Interlis24Visitor(loggerFactory, tokenStream);
+var astCreator = new Interlis24Visitor(loggerFactory, tokenStream, language);
 var abstractSyntaxTree = (InterlisEnvironment)parseTree.Accept(astCreator);
 
 // resolve references
@@ -101,7 +104,7 @@ var pathResolver = new Interlis24AstPathResolverVisitor(loggerFactory);
 abstractSyntaxTree.Accept(pathResolver);
 ```
 
-The final type-checking pass is internal and runs automatically when using `ReadFile` or `ReadModelWithImports`.
+The syntax version check, which rejects constructs of the other INTERLIS version, and the final type-checking pass are internal and run automatically when using `ReadFile` or `ReadModelWithImportsAsync`.
 
 ### Repository Crawler
 

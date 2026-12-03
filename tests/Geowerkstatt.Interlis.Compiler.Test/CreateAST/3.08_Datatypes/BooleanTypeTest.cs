@@ -12,6 +12,7 @@ public class BooleanTypeTest
             "Boolean attribute",
             "Attr : BOOLEAN;",
             RefHB: "3.8.4-1",
+            RefHB23: "2.8.4-1",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -23,6 +24,7 @@ public class BooleanTypeTest
             "Qualified boolean attribute",
             "Attr : INTERLIS.BOOLEAN;",
             RefHB: "3.8.4-1",
+            RefHB23: "2.8.4-1",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -34,6 +36,7 @@ public class BooleanTypeTest
             "Mandatory boolean attribute",
             "Attr : MANDATORY BOOLEAN;",
             RefHB: "3.8.4-4",
+            RefHB23: "2.8.4-4",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -48,17 +51,16 @@ public class BooleanTypeTest
         yield return FullFile(new(
             "Boolean domain definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN BoolDomain = BOOLEAN;
             END Model.
             """,
             RefHB: "3.8.4-2",
+            RefHB23: "2.8.4-2",
             AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

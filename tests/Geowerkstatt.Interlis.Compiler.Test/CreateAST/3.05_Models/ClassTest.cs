@@ -16,6 +16,7 @@ public class ClassTest
             END A;
             """,
             RefHB: "3.2.5-6",
+            RefHB23: "2.2.5-7",
             Expected: new ClassDef
             {
                 Name = "A",
@@ -30,6 +31,7 @@ public class ClassTest
             END A;
             """,
             RefHB: "3.2.5-6",
+            RefHB23: "2.2.5-7",
             Expected: new ClassDef
             {
                 Name = "A",
@@ -42,7 +44,6 @@ public class ClassTest
         yield return FullFile(new(
             "Multiple classes in a topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -53,6 +54,7 @@ public class ClassTest
             END Model.
             """,
             RefHB: "3.5.3",
+            RefHB23: "2.5.3",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -62,6 +64,7 @@ public class ClassTest
             END Test;
             """,
             RefHB: "3.5.3-1",
+            RefHB23: "2.5.3-1",
             Expected: new ClassDef
             {
                 Name = "Test",
@@ -75,7 +78,6 @@ public class ClassTest
         yield return FullFile(new(
             "Class extends another class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass =
@@ -86,12 +88,12 @@ public class ClassTest
             END Model.
             """,
             RefHB: "3.5.3-1",
+            RefHB23: "2.5.3-1",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Class extends final class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass (FINAL) =
@@ -103,12 +105,12 @@ public class ClassTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.SubClass' at 6:8-7:21: can not extend 'Model.Topic.BaseClass' because it is declared FINAL."],
             RefHB: "3.5.3-1",
+            RefHB23: "2.5.3-1",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Class at model level",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS ClassName =
                 END ClassName;
@@ -116,6 +118,7 @@ public class ClassTest
             """,
             ExpectedErrors: ["Type check error in 'Model.ClassName' at 3:4-4:18: must be declared ABSTRACT because it is not part of a topic."],
             RefHB: "3.5.3-1",
+            RefHB23: "2.5.3-1",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -126,6 +129,7 @@ public class ClassTest
             END ClassName;
             """,
             RefHB: "3.5.3-2",
+            RefHB23: "2.5.3-2",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -145,6 +149,7 @@ public class ClassTest
             END ClassName;
             """,
             RefHB: "3.5.3-2",
+            RefHB23: "2.5.3-2",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -159,7 +164,6 @@ public class ClassTest
         yield return FullFile(new(
             "Reference to class with no oid",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     OID AS INTERLIS.UUIDOID;
@@ -178,12 +182,10 @@ public class ClassTest
                 not be defined, so we reject.
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "Extend No OID with ANYOID",
-            """
-            INTERLIS 2.4;
+        const string noOidExtendedWithAnyOid = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic (ABSTRACT) =
                     CLASS BaseClass =
@@ -194,15 +196,32 @@ public class ClassTest
                     END SubClass;
                 END Topic;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Extend No OID with ANYOID",
+            noOidExtendedWithAnyOid,
             ExpectedErrors: [],
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extend No OID with ANYOID is rejected",
+            noOidExtendedWithAnyOid,
+            Description: """
+                RefHB 2.3 2.5.3-2 allows only one replacement of an inherited OID definition, "dass ein geerbtes ANY durch
+                eine konkrete Definition ersetzt wird"; the step from NO OID to ANY is new in RefHB 2.4 3.5.3-2.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.SubClass' at 7:8-9:21: the inherited NO OID can not be replaced by 'ANYOID' in INTERLIS 2.3."],
+            RefHB23: "2.5.3-2",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c does not check OID redefinitions; RefHB 2.3 2.5.3-2 allows replacing only an inherited ANY, so we reject the replacement of NO OID.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extend ANYOID with concrete OID definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass (ABSTRACT) =
@@ -214,14 +233,15 @@ public class ClassTest
                 END Topic;
             END Model.
             """,
+            Description: "RefHB 2.3 2.5.3-2 allows the same replacement: \"ausser dass ein geerbtes ANY durch eine konkrete Definition ersetzt wird\".",
             ExpectedErrors: [],
             RefHB: "3.5.3-2",
+            RefHB23: "2.5.3-2",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extend ANYOID with NO OID",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass (ABSTRACT) =
@@ -235,10 +255,11 @@ public class ClassTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.SubClass' at 7:8-9:21: the inherited OID definition 'ANYOID' can not be replaced by NO OID."],
             Ili2cDivergenceReason: """
-                ili2c does not check OID redefinitions; RefHB 3.5.3-2 states an inherited ANYOID can not be
-                replaced by NO OID, so we reject.
+                ili2c does not check OID redefinitions; RefHB 3.5.3-2 (RefHB 2.3 2.5.3-2) states an inherited
+                ANYOID can not be replaced by NO OID, so we reject.
                 """,
             RefHB: "3.5.3-2",
+            RefHB23: "2.5.3-2",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -249,6 +270,7 @@ public class ClassTest
             END Test;
             """,
             RefHB: "3.5.3-3",
+            RefHB23: "2.5.3-3",
             Expected: new ClassDef
             {
                 Name = "Test",
@@ -277,6 +299,7 @@ public class ClassTest
             END StructureName;
             """,
             RefHB: "3.5.3-4",
+            RefHB23: "2.5.3-4",
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -297,6 +320,7 @@ public class ClassTest
             """,
             ExpectedErrors: ["Compile error at 2:4-2:7 Structure 'StructureName' cannot have an OID definition."],
             RefHB: "3.5.3-4",
+            RefHB23: "2.5.3-11",
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -319,6 +343,7 @@ public class ClassTest
             """,
             ExpectedErrors: ["Compile error at 2:7-2:10 Structure 'StructureName' cannot have an OID definition."],
             RefHB: "3.5.3-4",
+            RefHB23: "2.5.3-11",
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -335,7 +360,6 @@ public class ClassTest
         yield return FullFile(new(
             "Structure extends another structure",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE BaseStructure =
@@ -346,12 +370,12 @@ public class ClassTest
             END Model.
             """,
             RefHB: "3.5.3-4",
+            RefHB23: "2.5.3-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Class extends a structure",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE BaseStructure =
@@ -362,12 +386,12 @@ public class ClassTest
             END Model.
             """,
             RefHB: "3.5.3-4",
+            RefHB23: "2.5.3-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Structure extends a class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseClass =
@@ -379,18 +403,19 @@ public class ClassTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.SubStructure' at 6:8-7:25: a structure can not extend a class."],
             RefHB: "3.5.3-4",
+            RefHB23: "2.5.3-11",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Structure at model level",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE StructureName =
                 END StructureName;
             END Model.
             """,
             RefHB: "3.5.3-4",
+            RefHB23: "2.5.3-4",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -401,6 +426,7 @@ public class ClassTest
             END ClassName;
             """,
             RefHB: "3.5.3-6",
+            RefHB23: "2.5.3-6",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -431,6 +457,7 @@ public class ClassTest
             END ClassName;
             """,
             RefHB: "3.5.3-6",
+            RefHB23: "2.5.3-6",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -449,6 +476,7 @@ public class ClassTest
             END ClassName;
             """,
             RefHB: "3.5.3-6",
+            RefHB23: "2.5.3-6",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -468,6 +496,7 @@ public class ClassTest
             """,
             ExpectedErrors: ["Compile error at 1:17-1:24 Property 'GENERIC' is not one of the allowed properties ('ABSTRACT', 'EXTENDED', 'FINAL')."],
             RefHB: "3.5.3-6",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -486,6 +515,7 @@ public class ClassTest
             END StructureName;
             """,
             RefHB: "3.5.3-6",
+            RefHB23: "2.5.3-6",
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -505,6 +535,7 @@ public class ClassTest
             END StructureName;
             """,
             RefHB: "3.5.3-6",
+            RefHB23: "2.5.3-6",
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -520,7 +551,6 @@ public class ClassTest
         yield return FullFile(new(
             "Extended class in extended topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS BaseClass (ABSTRACT) =
@@ -535,12 +565,12 @@ public class ClassTest
             END Model.
             """,
             RefHB: "3.5.3-8",
+            RefHB23: "2.5.3-8",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extended and extends from the same baseclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS BaseClass (ABSTRACT) =
@@ -558,13 +588,13 @@ public class ClassTest
             END Model.
             """,
             RefHB: "3.5.3-8",
+            RefHB23: "2.5.3-8",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.3-8 extension rules: we accept this EXTENDED/EXTENDS combination, ili2c rejects it"));
 
         yield return FullFile(new(
             "Extended and extends in baseclass",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS BaseClass (ABSTRACT) =
@@ -582,13 +612,13 @@ public class ClassTest
             END Model.
             """,
             RefHB: "3.5.3-8",
+            RefHB23: "2.5.3-8",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.3-8 extension rules: we accept this EXTENDED/EXTENDS combination, ili2c rejects it"));
 
         yield return FullFile(new(
             "Extended and Extends on a class",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS BaseClass (ABSTRACT) =
@@ -602,6 +632,7 @@ public class ClassTest
             """,
             ExpectedErrors: ["Type check error in 'Model.SubTopic.BaseClass' at 8:8-9:22: can not use both EXTENDED and EXTENDS."],
             RefHB: "3.5.3-8",
+            RefHB23: "2.5.3-8",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -614,6 +645,7 @@ public class ClassTest
             END Test_A;
             """,
             RefHB: "3.5.3-10",
+            RefHB23: "2.5.3-10",
             Expected: new ClassDef
             {
                 Name = "Test_A",
@@ -637,6 +669,7 @@ public class ClassTest
             """,
             ExpectedErrors: ["Compile error at 2:4-2:13 Start name 'ClassName' and end name 'WrongName' do not match."],
             RefHB: "3.5.3-10",
+            RefHB23: "2.5.3-10",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -656,6 +689,7 @@ public class ClassTest
             END Test;
             """,
             RefHB: "3.5.3-11",
+            RefHB23: "2.5.3-11",
             Expected: new ClassDef
             {
                 Name = "Test",
@@ -696,6 +730,7 @@ public class ClassTest
             """,
             ExpectedErrors: ["Compile error at 2:4-2:13 Start name 'StructureName' and end name 'WrongName' do not match."],
             RefHB: "3.5.3-11",
+            RefHB23: "2.5.3-11",
             Expected: new ClassDef
             {
                 Name = "StructureName",
@@ -716,6 +751,7 @@ public class ClassTest
             END Test;
             """,
             RefHB: "3.5.3-12",
+            RefHB23: "2.5.3-12",
             Expected: new ClassDef
             {
                 Name = "Test",
@@ -756,6 +792,7 @@ public class ClassTest
             END ClassName;
             """,
             RefHB: "3.5.3-12",
+            RefHB23: "2.5.3-12",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -787,6 +824,7 @@ public class ClassTest
             END ClassName;
             """,
             RefHB: "3.5.3-12",
+            RefHB23: "2.5.3-12",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -819,6 +857,7 @@ public class ClassTest
             END ClassName;
             """,
             RefHB: "3.5.3-12",
+            RefHB23: "2.5.3-12",
             Expected: new ClassDef
             {
                 Name = "ClassName",
@@ -857,6 +896,7 @@ public class ClassTest
             END SubClass;
             """,
             RefHB: "3.5.3-13",
+            RefHB23: "2.5.3-13",
             Expected: new ClassDef
             {
                 Name = "SubClass",
@@ -871,6 +911,7 @@ public class ClassTest
             END Sub;
             """,
             RefHB: "3.5.3-14",
+            RefHB23: "2.5.3-14",
             Expected: new ClassDef
             {
                 Name = "Sub",
@@ -886,6 +927,7 @@ public class ClassTest
             END SubClass;
             """,
             RefHB: "3.5.3-15",
+            RefHB23: "2.5.3-15",
             Expected: new ClassDef
             {
                 Name = "SubClass",
@@ -900,7 +942,6 @@ public class ClassTest
         yield return FullFile(new(
             "Class and structure extending themselves",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE S EXTENDS S =
                 END S;
@@ -916,6 +957,7 @@ public class ClassTest
                 resolution can not even resolve the self-reference).
                 """,
             RefHB: "3.5.3-13",
+            RefHB23: "2.5.3-13",
             ExpectedErrors:
             [
                 "Type check error in 'Model.S' at 3:4-4:10: the structure transitively EXTENDS itself.",
@@ -924,10 +966,7 @@ public class ClassTest
             AssertOutput: false));
 
 
-        yield return FullFile(new(
-            "OID definitions concretized along the predefined ladder",
-            """
-            INTERLIS 2.4;
+        const string oidLadder = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A =
@@ -944,19 +983,36 @@ public class ClassTest
                     END D;
                 END Topic;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "OID definitions concretized along the predefined ladder",
+            oidLadder,
             Description: """
                 RefHB 3.5.3-2: an inherited NO OID may be replaced by ANYOID and an inherited ANYOID by a concrete
                 definition — the ladder is the predefined domain hierarchy NOOID <- ANYOID <- STANDARDOID
                 (RefHB 3.8.9-6/-8), and repeating an inherited definition unchanged is no replacement at all.
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "OID definitions concretized from NO OID are rejected",
+            oidLadder,
+            Description: """
+                In RefHB 2.3 an inherited NO OID stays (2.5.3-2 allows replacing only an inherited ANY), so 'B' may not
+                assign ANYOID; replacing the ANYOID of 'B' by STANDARDOID and repeating it are fine.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.B' at 7:8-9:14: the inherited NO OID can not be replaced by 'ANYOID' in INTERLIS 2.3."],
+            RefHB23: "2.5.3-2",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c does not check OID redefinitions; RefHB 2.3 2.5.3-2 allows replacing only an inherited ANY, so we reject the replacement of NO OID.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "OID definitions replaced against the predefined ladder",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS C =
@@ -970,13 +1026,14 @@ public class ClassTest
             """,
             Description: """
                 A concrete OID definition can not be replaced by a different concrete one — I32OID does not extend
-                the inherited STANDARDOID.
+                the inherited STANDARDOID. RefHB 2.3 2.5.3-2 allows only an inherited ANY to be replaced.
                 """,
             RefHB: "3.5.3-2",
+            RefHB23: "2.5.3-2",
             ExpectedErrors: ["Type check error in 'Model.Topic.D' at 7:8-9:14: the inherited OID definition 'STANDARDOID' is concrete and can not be changed."],
             Ili2cDivergenceReason: """
-                ili2c does not check OID redefinitions at all; RefHB 3.5.3-2 and 3.8.9-13 only allow replacing an
-                inherited definition by an extension of it, so we reject.
+                ili2c does not check OID redefinitions at all; RefHB 3.5.3-2 (RefHB 2.3 2.5.3-2) and 3.8.9-13 only
+                allow replacing an inherited definition by an extension of it, so we reject.
                 """,
             AssertOutput: false));
 
@@ -984,7 +1041,6 @@ public class ClassTest
         yield return FullFile(new(
             "Concrete class with an open OID definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A =
@@ -995,22 +1051,91 @@ public class ClassTest
             """,
             Description: """
                 An ANYOID assignment declares that identifications are expected while their exact definition is
-                still open — only an abstract class can leave that undecided (RefHB 3.8.9-14). NO OID needs no
-                abstractness: it declares the identification unstable, not undecided.
+                still open — only an abstract class can leave that undecided (RefHB 3.8.9-14, RefHB 2.3 2.8.9-7). NO OID
+                needs no abstractness: it declares the identification unstable, not undecided. The rule reads the
+                OID state, so it holds for the concrete 'ANYOID = OID ANY' of RefHB 2.3 Anhang A-7 as well.
                 """,
             RefHB: "3.8.9-14",
+            RefHB23: "2.8.9-7",
             ExpectedErrors: ["Type check error in 'Model.Topic.A' at 4:8-6:14: must be declared ABSTRACT because its OID definition 'ANYOID' is still open."],
             Ili2cDivergenceReason: """
-                ili2c accepts ANYOID assignments on concrete classes and topics; RefHB 3.8.9-14 reserves ANYOID
-                for abstract topics and classes (otherwise it is only usable as an attribute value range), so we
-                reject.
+                ili2c accepts ANYOID assignments on concrete classes and topics in both versions; RefHB 3.8.9-14 and
+                RefHB 2.3 2.8.9-7 reserve ANYOID for abstract topics and classes (otherwise it is only usable as an
+                attribute value range), so we reject.
                 """,
             AssertOutput: false));
 
+        yield return FullFile(new(
+            "ANYOID as an attribute value range of a concrete class",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Link =
+                        Other : INTERLIS.ANYOID;
+                    END Link;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                Outside an abstract topic or class ANYOID "kann nur als Wertebereich von Attributen verwendet werden";
+                the attribute value then carries the concrete OID value range as well (RefHB 2.3 2.8.9-7). In 2.3
+                ANYOID is a concrete domain (RefHB 2.3 Anhang A-7). RefHB 2.4 3.8.9-14 has the same sentence, but
+                declares ANYOID ABSTRACT (Anhang A-7), and our compiler applies the rule for abstract domains to it, so
+                the 2.4 row is still missing (an open 2.4 question, not a version difference).
+                """,
+            RefHB23: "2.8.9-7",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c 2.3 rejects the attribute ("DomainDef ANYOID is abstract"), although RefHB 2.3 Anhang A-7 declares
+                ANYOID = OID ANY without ABSTRACT and 2.8.9-7 allows it as an attribute value range, so we accept.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Written NOOID assignment",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS A =
+                        OID AS INTERLIS.NOOID;
+                    END A;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.4 Anhang A-7 declares NOOID (RefHB 3.8.9-6), so it can be assigned like any OID domain; it
+                means the same as NO OID.
+                """,
+            RefHB: "3.8.9-6",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: """
+                ili2c's predefined model does not contain the NOOID domain RefHB 2.4 Anhang A-7 declares, so it
+                rejects the reference; we accept it.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Written NOOID assignment is unknown",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS A =
+                        OID AS INTERLIS.NOOID;
+                    END A;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.3 Anhang A-7 (2.8.9-6) declares no NOOID; INTERLIS 2.3 has only the keyword NO OID
+                (RefHB 2.3 2.5.3-2), which still works (see "Class with NO OID").
+                """,
+            RefHB23: "2.8.9-6",
+            Versions: [InterlisLanguage.Interlis23],
+            ExpectedErrors: ["Could not resolve 'reference 'INTERLIS.NOOID' from Model.Topic' at 5:19-5:33"],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 {fragment}

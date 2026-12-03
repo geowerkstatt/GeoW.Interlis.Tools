@@ -286,4 +286,60 @@ public class ObjectPathReferenceTest
             }
         }
     }
+
+    [Test]
+    public async Task ALineAttrsStepContinuesInTheDeclaredLineAttributes()
+    {
+        // INTERLIS 2.3: the boundary lines of an area with LINE ATTRIBUTES carry them as SurfaceEdge.LineAttrs, an
+        // ANYSTRUCTURE that stands for the declared structure (RefHB 2.3 2.8.13.2-2, 2.15-14 to 2.15-16), also behind
+        // an inspection of the boundary lines of an inspection (RefHB 2.3 Anhang C-106), and an UNIQUE (LOCAL) path
+        // reaches the line attributes through the area attribute itself (RefHB 2.3 2.12-12).
+        var environment = await ReadWithoutErrors("""
+            INTERLIS 2.3;
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                        UNIQUE (LOCAL) Geom: LArt;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        Kind := a -> LineAttrs -> LArt;
+                    END Edges;
+
+                    VIEW Boundaries
+                        INSPECTION OF a~ClassA -> Geom;
+                        =
+                    END Boundaries;
+
+                    VIEW BoundaryLines
+                        INSPECTION OF b~Boundaries -> Lines;
+                        =
+                        Kind := b -> LineAttrs -> LArt;
+                    END BoundaryLines;
+                END Topic;
+            END Model.
+            """);
+
+        var topic = (TopicDef)((ModelDef)environment.Content["Model"]).Content["Topic"];
+        var edgeKind = (PathExpression)((AttributeDef)((ViewDef)topic.Content["Edges"]).Content["Kind"]).Values.Single();
+        var lineKind = (PathExpression)((AttributeDef)((ViewDef)topic.Content["BoundaryLines"]).Content["Kind"]).Values.Single();
+        var local = ((ClassDef)topic.Content["ClassA"]).Constraints.OfType<UniquenessConstraint>().Single().Local!;
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(Describe(edgeKind.Reference)).IsEqualTo("a@18:20-18:21->LineAttrs@18:25-18:34->LArt@18:38-18:42 -> Model.Topic.LAttrs -> LArt");
+            await Assert.That(edgeKind.Reference.Path[1].Target).IsSameReferenceAs(((ClassDef)InterlisLanguage.Interlis23.PredefinedModel.Content["SurfaceEdge"]).Content["LineAttrs"]);
+            await Assert.That(Describe(lineKind.Reference)).IsEqualTo("b@29:20-29:21->LineAttrs@29:25-29:34->LArt@29:38-29:42 -> Model.Topic.LAttrs -> LArt");
+            await Assert.That(Describe(local.AttributeNames.Single())).IsEqualTo("LArt@12:33-12:37 -> Model.Topic.LAttrs -> LArt");
+        }
+    }
 }

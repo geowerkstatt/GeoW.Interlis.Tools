@@ -22,13 +22,22 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
 
     /// <param name="loggerFactory">The Factory to create logger instances.</param>
     /// <param name="tokenStream">The <see cref="CommonTokenStream"/> to access hidden tokens.</param>
-    public Interlis24Visitor(ILoggerFactory loggerFactory, CommonTokenStream tokenStream)
+    /// <param name="language">The INTERLIS language version the input is read as (see <see cref="Language"/>).</param>
+    public Interlis24Visitor(ILoggerFactory loggerFactory, CommonTokenStream tokenStream, InterlisLanguage language)
         : base(loggerFactory)
     {
         logger = loggerFactory.CreateLogger<Interlis24Visitor>();
         this.loggerFactory = loggerFactory;
         this.tokenStream = tokenStream;
+        Language = language;
     }
+
+    /// <summary>
+    /// The INTERLIS language version the input is read as: the version of its <c>INTERLIS x.y;</c> header
+    /// (<see cref="InterlisReader.ReadVersion"/>), or the one the caller of <see cref="InterlisReader.ReadRule{TResult}"/>
+    /// chose for a fragment. Version-dependent rules read its flags, never the version number.
+    /// </summary>
+    public InterlisLanguage Language { get; }
 
     private Scope<IInterlisDefinitionContainer> CurrentScope = new Scope<IInterlisDefinitionContainer>();
 
@@ -124,6 +133,18 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
     /// could rewrite.
     /// </summary>
     private static IEnumerable<PathSegment> ImpliedPath(params string[] names) => names.Select(name => new PathSegment { Name = name });
+
+    /// <summary>
+    /// The implied reference a <c>NO OID</c> stands for: <c>INTERLIS.NOOID</c>, resolved to the language's
+    /// <see cref="InterlisLanguage.NoOidDomain"/> right away, because in 2.3 no written name reaches that domain.
+    /// </summary>
+    private Reference<DomainDef> CreateNoOidReference()
+    {
+        var reference = CreateReference<DomainDef>(ImpliedPath(Language.PredefinedModel.Name, Language.NoOidDomain.Name));
+        reference.Path[0].Target = Language.PredefinedModel;
+        reference.SetTarget(Language.NoOidDomain);
+        return reference;
+    }
 
     /// <summary>
     /// Create a <see cref="ReferenceResolution.Member"/> reference from a <c>metaObjectRef</c>
@@ -256,16 +277,18 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
     {
         double? version = (context.numeric()?.Accept(this) as Tuple<ExactNumber, int>)?.Item1.Double;
 
-        var interlisFile = new InterlisEnvironment
-        {
-            Version = version,
-            Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } },
-        };
+        // The environment holds the predefined model of its version (RefHB 2.3 Anhang A, RefHB 2.4 Anhang A).
+        var interlisFile = new InterlisEnvironment { Version = version };
+        var predefinedModel = interlisFile.Language.PredefinedModel;
+        interlisFile.Content.Add(predefinedModel.Name, predefinedModel);
 
-        if (version != 2.4)
+        // RefHB 2.4 3.3-1 / RefHB 2.3 2.3-1: the header states the language version of the file. The compiler knows
+        // 2.3 and 2.4 (see InterlisLanguage); any other version, and a missing header, is flagged and the file is
+        // still compiled (with the 2.4 semantics, see InterlisLanguage.ForVersion), so the rest of it gets diagnostics.
+        if (InterlisLanguage.FindVersion(version) is null)
         {
             var range = context.numeric() is { } versionContext ? versionContext.ToRange() : context.Start.ToRange();
-            logger.LogWarning("Unsupported INTERLIS version {Version} at {Range}. Only version 2.4 is supported.", version, range);
+            logger.LogWarning("Unsupported INTERLIS version {Version} at {Range}. Only versions 2.3 and 2.4 are supported.", version, range);
         }
 
         SetContentDictionary(interlisFile, null, context.Start, context.modelDef().Select(VisitModelDef));
@@ -293,6 +316,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
             Version = context.modelVersion.WhenNotNull(VisitString),
             Xmlns = context.xmlns.WhenNotNull(VisitString),
             Explanation = GetExplanation(context.EXPLANATION()),
+            Contracted = context.CONTRACTED() != null,
             Type =
                 context.TYPE() != null ? ModelDef.ModelType.Type :
                 context.REFSYSTEM() != null ? ModelDef.ModelType.Refsystem :
@@ -346,7 +370,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         }
 
         // Add default INTERLIS import
-        modelDef.Imports.TryAdd(InternalModel.Interlis.Name, (false, CreateReference<ModelDef>(ImpliedPath(InternalModel.Interlis.Name), resolution: ReferenceResolution.Environment)));
+        modelDef.Imports.TryAdd(Language.PredefinedModel.Name, (false, CreateReference<ModelDef>(ImpliedPath(Language.PredefinedModel.Name), resolution: ReferenceResolution.Environment)));
 
         var elements = context
             .modelContents()
@@ -466,7 +490,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         }
         else if (context.noOid != null)
         {
-            classDef.OidType = CreateReference<DomainDef>(ImpliedPath("INTERLIS", "NOOID"));
+            classDef.OidType = CreateNoOidReference();
         }
 
         using var scopeFrame = CurrentScope.NewFrame(classDef);
@@ -503,7 +527,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         }
         else if (context.noOid != null)
         {
-            associationDef.OidType = CreateReference<DomainDef>(ImpliedPath("INTERLIS", "NOOID"));
+            associationDef.OidType = CreateNoOidReference();
         }
 
         using var scopeFrame = CurrentScope.NewFrame(associationDef);
@@ -1056,11 +1080,11 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
                 var cardinalityContext = context.cardinality();
                 if (cardinalityContext == null)
                 {
-                    cardinality = new Cardinality { Min = 0, Max = Cardinality.Unbound, Ordered = isOrdered };
+                    cardinality = new Cardinality { Min = 0, Max = Cardinality.Unbound, Ordered = isOrdered, IsCollection = true };
                 }
                 else
                 {
-                    cardinality = VisitCardinality(cardinalityContext) with { Ordered = isOrdered };
+                    cardinality = VisitCardinality(cardinalityContext) with { Ordered = isOrdered, IsCollection = true };
                 }
             }
         }
@@ -1869,8 +1893,23 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
                 ? new WithoutOverlapsDef.Explicit { Tolerance = overlapValue.Item1.Double }
                 : new WithoutOverlapsDef.Implicit();
 
+        // LINE ATTRIBUTES Structure-Name (RefHB 2.3 2.8.12.2-27); in a 2.4 file the syntax version check rejects the
+        // clause, but the reference is still built so the written name can be navigated. The name can still be
+        // missing right after 'ATTRIBUTES' while typing: an empty path is no reference.
+        var lineAttributes = context.lineAttributes != null && VisitDefinitionRef(context.lineAttributes).Any()
+            ? CreateReference<ClassDef>(context.lineAttributes)
+            : null;
+
         if (context.POLYLINE() != null || context.MULTIPOLYLINE() != null)
         {
+            // RefHB 2.3 2.8.12.2-25: the rule LineAttrDef is allowed only on SURFACE and AREA, so a polyline has no
+            // place for the reference (built above for navigation only). In a 2.4 file the syntax version check
+            // rejects the clause as a whole.
+            if (Language.LineAttributes && IsValidToken(context.LINE()?.Symbol))
+            {
+                ReportError(context.LINE().Symbol, "LINE ATTRIBUTES are only allowed on SURFACE and AREA, not on POLYLINE");
+            }
+
             return new PolyLineType
             {
                 IsMultiGeometry = context.MULTIPOLYLINE() != null,
@@ -1890,6 +1929,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
                 WithoutOverlaps = withoutOverlaps,
                 LineForms = { lineForms },
                 VertexType = CreateReference<DomainDef>(context.vertexType),
+                LineAttributes = lineAttributes,
                 SourceRange = context.ToRange(),
             };
         }
@@ -1909,7 +1949,7 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         if (context.STRAIGHTS() != null || context.ARCS() != null)
         {
             // The keyword is the predefined form's own name, so the written token is the segment.
-            return CreateReference<LineFormTypeDef>([new PathSegment { Name = InternalModel.Interlis.Name }, Segment(context.Start)]);
+            return CreateReference<LineFormTypeDef>([new PathSegment { Name = Language.PredefinedModel.Name }, Segment(context.Start)]);
         }
 
         // A custom form is a (possibly model-qualified) reference to a LINE FORM type (RefHB 3.8.12.3). Its name
@@ -2137,6 +2177,9 @@ public sealed class Interlis24Visitor : LoggingInterlis24ParserBaseVisitor<objec
         var result = new HashSet<Property>();
         if (context == null) return result;
 
+        // A keyword the language uses as a name is no property there: GENERIC is a property only in INTERLIS 2.4
+        // (DomainDef, RefHB 2.4 3.8-10) and a name in INTERLIS 2.3 (RefHB 2.3 2.8-10, Tabelle 1 2.2.7-3).
+        allowedProperties = allowedProperties.Where(property => !Language.KeywordsUsableAsNames.Contains(property)).ToArray();
         var properties = VisitProperties(context);
         foreach (var property in properties)
         {

@@ -2,6 +2,12 @@ name: CI
 
 on:
   push:
+  workflow_dispatch:
+    inputs:
+      full_suite:
+        description: Run the public model repository comparison too
+        type: boolean
+        default: false
 
 jobs:
   ci:
@@ -20,4 +26,7 @@ jobs:
         run: dotnet build -c Release
 
       - name: Run tests
-        run: dotnet test -c Release --no-build --verbosity normal
+        # The public model repository comparison runs only on main or in a manual run with full_suite
+        run: >-
+          dotnet test -c Release --no-build --verbosity normal
+          ${{ github.ref != 'refs/heads/main' && !inputs.full_suite && '--test-parameter SkipRepositoryComparison=true' || '' }}

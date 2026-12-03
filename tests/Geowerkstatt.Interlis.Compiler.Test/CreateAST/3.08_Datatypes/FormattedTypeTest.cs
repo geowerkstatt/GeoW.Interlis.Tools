@@ -18,6 +18,7 @@ public class FormattedTypeTest
                 formatted range restricting an inherited format is accepted'.
                 """,
             RefHB: "3.8.6-1",
+            RefHB23: "2.8.6-1",
             Expected: new FormattedType
             {
                 Min = "00",
@@ -28,7 +29,6 @@ public class FormattedTypeTest
         yield return FullFile(new(
             "Bare formatted range restricting an inherited format is accepted",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 STRUCTURE Struct =
                     Value : 0 .. 90;
@@ -40,12 +40,12 @@ public class FormattedTypeTest
             END ModelName.
             """,
             RefHB: "3.8.6-8",
+            RefHB23: "2.8.6-8",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Bare formatted range without any format is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassName =
@@ -56,12 +56,14 @@ public class FormattedTypeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.ClassName -> attr' at 5:12-5:30: a formatted range without a format definition must extend a formatted domain."],
             RefHB: "3.8.6-3",
+            RefHB23: "2.8.6-3",
             AssertOutput: false));
 
         yield return Rule(new(
             "Formatted based on structure",
             "FORMAT BASED ON GregorianDate ( Year/4 \"-\" Month/2 \"-\" Day/2 )",
             RefHB: "3.8.6-3",
+            RefHB23: "2.8.6-3",
             Expected: new FormattedType
             {
                 BasedOn = new Reference<ClassDef> { Path = { new("GregorianDate") } },
@@ -83,6 +85,7 @@ public class FormattedTypeTest
             "Formatted based on structure with value range",
             "FORMAT BASED ON Struct ( Year/4 \"-\" Month/2 ) \"0000-00\" .. \"9999-12\"",
             RefHB: "3.8.6-3",
+            RefHB23: "2.8.6-3",
             Expected: new FormattedType
             {
                 BasedOn = new Reference<ClassDef> { Path = { new("Struct") } },
@@ -104,6 +107,7 @@ public class FormattedTypeTest
             "Formatted range of domain",
             "FORMAT INTERLIS.XMLDateTime \"2000-01-01T00:00:00.000\" .. \"2000-12-31T23:59:59.999\"",
             RefHB: "3.8.6-3",
+            RefHB23: "2.8.6-3",
             Expected: new FormattedType
             {
                 Min = "2000-01-01T00:00:00.000",
@@ -116,6 +120,7 @@ public class FormattedTypeTest
             "Formatted format definition with inheritance",
             "FORMAT BASED ON Struct ( INHERITANCE \"[\" Value / 3 \"]\" )",
             RefHB: "3.8.6-4",
+            RefHB23: "2.8.6-4",
             Expected: new FormattedType
             {
                 BasedOn = new Reference<ClassDef> { Path = { new("Struct") } },
@@ -136,6 +141,7 @@ public class FormattedTypeTest
             "Formatted numeric attribute reference without position",
             "FORMAT BASED ON Struct ( Year )",
             RefHB: "3.8.6-5",
+            RefHB23: "2.8.6-5",
             Expected: new FormattedType
             {
                 BasedOn = new Reference<ClassDef> { Path = { new("Struct") } },
@@ -153,6 +159,7 @@ public class FormattedTypeTest
             "Formatted structure attribute reference via formatted domain",
             "FORMAT BASED ON Struct ( SubAttr / SomeDomain )",
             RefHB: "3.8.6-5",
+            RefHB23: "2.8.6-5",
             Expected: new FormattedType
             {
                 BasedOn = new Reference<ClassDef> { Path = { new("Struct") } },
@@ -173,7 +180,6 @@ public class FormattedTypeTest
         yield return FullFile(new(
             "Formatted based on custom structure",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 STRUCTURE Struct =
                     Value : 0 .. 90;
@@ -184,6 +190,7 @@ public class FormattedTypeTest
                     Format2 = FORMAT Format "[012]" .. "[034]";
             END ModelName.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var structure = new ClassDef
@@ -268,7 +275,6 @@ public class FormattedTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

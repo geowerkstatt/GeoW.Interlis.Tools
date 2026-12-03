@@ -3,6 +3,7 @@ using Geowerkstatt.Interlis.Compiler.AST.Expression;
 using Geowerkstatt.Interlis.Compiler.AST.Types;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 
 namespace Geowerkstatt.Interlis.Compiler.CreateAST;
 
@@ -21,6 +22,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// </summary>
     private readonly Dictionary<DomainDef, TypeDef> effectiveTypes = new();
 
+    /// <summary>The INTERLIS language version of the environment being checked; its flags guard the version-dependent rules.</summary>
+    private InterlisLanguage language = InterlisLanguage.Interlis24;
+
     protected internal override bool DefaultResult => true;
 
     protected internal override bool AggregateResult(bool aggregate, bool nextResult) => aggregate && nextResult;
@@ -36,10 +40,16 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         logger.LogError("Type check error in '{Name}' at {Range}: {Message}.", element.FullyQualifiedName, location?.SourceRange ?? element.GetNearestSourceRange(), message);
     }
 
+    public override bool VisitInterlisEnvironment([NotNull] InterlisEnvironment interlisEnvironment)
+    {
+        language = interlisEnvironment.Language;
+        return base.VisitInterlisEnvironment(interlisEnvironment);
+    }
+
     public override bool VisitModelDef([NotNull] ModelDef modelDef)
     {
         // The predefined INTERLIS model is trusted; do not type-check (and don't traverse) it.
-        if (modelDef == InternalModel.Interlis)
+        if (modelDef == language.PredefinedModel)
         {
             return DefaultResult;
         }
@@ -58,21 +68,70 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             CheckTranslationConsistency(modelDef, originalModel);
         }
 
+        // RefHB 2.3 2.5.1-4: "Signaturenmodelle sind nur im Zusammenhang mit Kontrakten zulässig".
+        if (modelDef.Type == ModelDef.ModelType.Symbology)
+        {
+            CheckContracted(modelDef, "a SYMBOLOGY model");
+        }
+
         return base.VisitModelDef(modelDef);
+    }
+
+    /// <summary>
+    /// RefHB 2.3 2.5.1-11: "Verwendet ein Modell Sprachelemente, die einen Kontrakt verlangen, ist das Modell speziell zu
+    /// kennzeichnen (Schlüsselwort CONTRACTED)." Called for each of these language elements, which RefHB 2.3 allows
+    /// only within a contract: <c>SYMBOLOGY</c> models (2.5.1-4), further line forms (2.8.12.3-1), runtime parameters
+    /// (2.11-4) and functions (2.14-1). <c>OID AS</c> and <c>BASKET OID AS</c> are deliberately not checked, although
+    /// RefHB 2.3 2.5.2-14 allows them only in contracts too: the sentence stands only in the topic chapter, ili2c does not
+    /// enforce it, and most published 2.3 models assign OIDs without being CONTRACTED. In
+    /// INTERLIS 2.4 CONTRACTED has no function anymore (RefHB 2.4 3.5.1-12), so nothing is checked.
+    /// </summary>
+    /// <param name="element">The element that needs the contract, located in the model that must be CONTRACTED.</param>
+    /// <param name="construct">The language element as named in the message, e.g. <c>a function definition</c>.</param>
+    private void CheckContracted(IInterlisDefinition element, string construct)
+    {
+        if (language.ContractsRequired && ModelOf(element) is { Contracted: false } model)
+        {
+            ReportError(element, element == model
+                ? $"{construct} must be declared CONTRACTED in {language.DisplayName}"
+                : $"{construct} requires the model '{model.Name}' to be declared CONTRACTED in {language.DisplayName}");
+        }
+    }
+
+    /// <summary>The model that contains <paramref name="element"/>, or the element itself if it is a model.</summary>
+    private static ModelDef? ModelOf(IInterlisDefinition element)
+    {
+        for (IInterlisDefinition? current = element; current != null; current = current.Parent)
+        {
+            if (current is ModelDef model)
+            {
+                return model;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
     /// RefHB 3.5.1-10: a translation may only change names, so apart from the names the model must mirror the
     /// original: the same model kind, imports of the same models, and per container the same number and kinds of
     /// elements (ili2c agrees: "The imported models do not match." / "The number of elements in ... do not
-    /// match."). A differing <c>CONTRACTED</c> declaration is deliberately NOT an error (ili2c makes it one):
-    /// CONTRACTED has no function anymore and is kept only for compatibility (RefHB 3.5.1-12).
+    /// match."). In INTERLIS 2.4 a differing <c>CONTRACTED</c> declaration is deliberately NOT an error (ili2c makes
+    /// it one): CONTRACTED has no function anymore and is kept only for compatibility (RefHB 3.5.1-12). In
+    /// INTERLIS 2.3 it has one, marking a model that uses language elements allowed only in a contract
+    /// (RefHB 2.3 2.5.1-11), and a translation matches its original "strukturell exakt" (RefHB 2.3 2.5.1-10), so
+    /// the declarations must match there.
     /// </summary>
     private void CheckTranslationConsistency(ModelDef model, ModelDef original)
     {
         if (model.Type != original.Type)
         {
             ReportError(model, "the model kind does not match the original model's");
+        }
+
+        if (language.ContractsRequired && model.Contracted != original.Contracted)
+        {
+            ReportError(model, $"the CONTRACTED declaration does not match the original model's, which {language.DisplayName} requires");
         }
 
         CheckTranslatedImports(model, original);
@@ -242,10 +301,56 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             {
                 ReportError(classDef, "a structure can not extend a class");
             }
+
+            // RefHB 2.3 2.6.3-1: since a class may not have reference attributes in INTERLIS 2.3, "eine Struktur, die
+            // direkt oder indirekt (über Unterstrukturen) Referenzattribute enthält, darf darum nicht zu einer Klasse
+            // erweitert werden". RefHB 2.4 3.6.3-1 dropped the rule along with the first one (see VisitAttributeDef).
+            if (!language.ReferenceAttributesInClasses && !classDef.IsStructure && baseClass.IsStructure
+                && ContainsReferenceAttributes(baseClass, new HashSet<ClassDef>()))
+            {
+                ReportError(classDef, $"the structure '{baseClass.Name}' contains reference attributes and can not be extended to a class in {language.DisplayName}");
+            }
         }
 
         return base.VisitClassDef(classDef);
     }
+
+    /// <summary>
+    /// Whether the structure contains reference attributes directly or indirectly (RefHB 2.3 2.6.3-1): an attribute
+    /// of the structure or of a structure it extends is a reference attribute, or is typed by a structure
+    /// (<c>Part</c>, <c>BAG OF Part</c>, <c>LIST OF Part</c>) that contains reference attributes. A substructure
+    /// attribute counts by the structures its elements can be: those listed in its <c>RESTRICTION</c>, otherwise its
+    /// declared structure, not the extensions an instance of it might have; an unrestricted <c>ANYSTRUCTURE</c>
+    /// contains nothing known. Guarded against cycles through extensions and substructures.
+    /// </summary>
+    private static bool ContainsReferenceAttributes(ClassDef structure, HashSet<ClassDef> visited)
+    {
+        for (var current = structure; current != null && visited.Add(current); current = current.Extends?.Target)
+        {
+            foreach (var attribute in current.Content.Values.OfType<AttributeDef>())
+            {
+                if (attribute.TypeDef is ReferenceType
+                    || (attribute.TypeDef is ObjectType substructure
+                        && ElementStructures(substructure).Any(element => ContainsReferenceAttributes(element, visited))))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The structures the elements of a substructure attribute can be: the resolved structures of its
+    /// <c>RESTRICTION</c>, or its declared structure when it has none (<see cref="ContainsReferenceAttributes"/>).
+    /// </summary>
+    private static IEnumerable<ClassDef> ElementStructures(ObjectType substructure) => substructure.Targets
+        .SelectMany(target => target.Restrictions.Count > 0
+            ? target.Restrictions.Select(restriction => restriction.Target)
+            : [(target.Value as RestrictedRef.DefinitionRef)?.Reference.Target])
+        .OfType<ClassDef>()
+        .Where(element => element.IsStructure);
 
     public override bool VisitTopicDef([NotNull] TopicDef topicDef)
     {
@@ -402,6 +507,25 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         }
     }
 
+    /// <summary>
+    /// <c>CONSTRAINTS OF</c> may name a view or a structure only in INTERLIS 2.4 (ConstraintsDef, RefHB 2.4 3.12-42:
+    /// <c>ViewableRef</c>, which includes <c>Structure-Name</c>, 3.15-37); RefHB 2.3 allows only a class or an
+    /// association (<c>ClassOrAssociationRef</c>, RefHB 2.3 2.12-37 and 2.6.1-15, where <c>ClassRef</c> names a class,
+    /// 2.5.3-13, and a structure has a rule of its own, <c>StructureRef</c>, 2.5.3-14). They all look alike until the
+    /// name is resolved, so this is the type checker's part of the syntax version check and has its message. An
+    /// unresolved name is already reported by the resolver.
+    /// </summary>
+    public override bool VisitConstraintsBlockDef([NotNull] ConstraintsBlockDef constraintsBlockDef)
+    {
+        if (!language.ConstraintsOfViews && constraintsBlockDef.Target is { Target: ViewDef or ClassDef { IsStructure: true } } target)
+        {
+            var construct = target.Target is ViewDef ? "a view" : "a structure";
+            ReportError(constraintsBlockDef, target, $"CONSTRAINTS OF {construct} is not available in {language.DisplayName}");
+        }
+
+        return base.VisitConstraintsBlockDef(constraintsBlockDef);
+    }
+
     public override bool VisitMandatoryConstraint([NotNull] MandatoryConstraint mandatoryConstraint)
     {
         CheckConstraintCondition(mandatoryConstraint, mandatoryConstraint.Condition);
@@ -515,6 +639,10 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     public override bool VisitFunctionDef([NotNull] FunctionDef functionDef)
     {
+        // RefHB 2.3 2.14-1: a function "ist nur innerhalb von Kontrakten zulässig, da sonst eine automatische
+        // Auswertung der Modelle nicht mehr gewährleistet ist", at model level as well as in a topic.
+        CheckContracted(functionDef, "a function definition");
+
         // RefHB 3.14-12: an OBJECT/OBJECTS argument takes a RestrictedClassOrAssRef — a class, an association or
         // ANYCLASS. ANYSTRUCTURE is not among its alternatives (ili2c's grammar rejects it outright); the merged
         // restricted-reference rule accepts it for uniform parsing, so it is enforced here.
@@ -556,6 +684,10 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     public override bool VisitLineFormTypeDef([NotNull] LineFormTypeDef lineFormTypeDef)
     {
+        // RefHB 2.3 2.8.12.3-1: further line forms "sind nur im Rahmen eines Kontraktes zulässig, da nicht angenommen
+        // werden kann, dass ein System irgendeine Kurvenform unterstützt".
+        CheckContracted(lineFormTypeDef, "a line form definition");
+
         // RefHB 3.8.12.3-4: the structure describing the geometry of a curve segment must always be an
         // extension of the predefined structure INTERLIS.LineSegment (which carries the segment end point every
         // curve form shares). ili2c does not enforce the rule — it accepts any structure, even a class — we
@@ -573,9 +705,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// excluded: RefHB 3.8.12.3-4 demands an extension, and the abstract predefined structure describes no
     /// concrete curve form. Guarded against extension cycles, which are not diagnosed anywhere yet.
     /// </summary>
-    private static bool ExtendsLineSegment(ClassDef structure)
+    private bool ExtendsLineSegment(ClassDef structure)
     {
-        var lineSegment = InternalModel.Interlis.Content["LineSegment"];
+        var lineSegment = language.PredefinedModel.Content["LineSegment"];
         var visited = new HashSet<ClassDef>();
         for (var current = structure.Extends?.Target; current != null && visited.Add(current); current = current.Extends?.Target)
         {
@@ -607,7 +739,7 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         if (!domainDef.Properties.Contains(Property.Abstract) && !domainDef.Properties.Contains(Property.Generic)
             && IsIncompleteType(EffectiveTypeOf(domainDef)))
         {
-            ReportError(domainDef, "must be declared ABSTRACT because its type is not fully defined");
+            ReportError(domainDef, "must be declared ABSTRACT because its type is not fully defined" + OverlapToleranceHint(EffectiveTypeOf(domainDef)));
         }
 
         // RefHB 3.8.5-6: an abstract unit is only allowed while the value range is still undefined (NUMERIC).
@@ -619,6 +751,7 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
         CheckFormattedRangeHasFormat(domainDef, domainDef.TypeDef);
         CheckRefSystems(domainDef, domainDef.TypeDef);
+        CheckLineAttributesStructure(domainDef, domainDef.TypeDef);
         CheckDomainConstraints(domainDef);
 
         return base.VisitDomainDef(domainDef);
@@ -731,8 +864,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// attributes regardless of how complete its type is (RefHB 3.8.8-17).
     /// </para>
     /// </summary>
-    private static bool IsIncompleteType(TypeDef type) => type switch
+    private bool IsIncompleteType(TypeDef type) => type switch
     {
+        _ when LacksOverlapTolerance(type) => true,
         NumericType numeric => numeric.GetType() == typeof(NumericType),
         // An OID value range is as complete as its inner type: OID NUMERIC leaves the range undefined like any
         // bound-less NUMERIC (RefHB 3.8.5-1). The OID ANY and NOOID states are not incomplete definitions — the
@@ -746,6 +880,17 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         TypeRef { Extends.Target: { } domain } => IsAbstractDomain(domain),
         _ => false,
     };
+
+    /// <summary>
+    /// Whether the type is a <c>SURFACE</c> or <c>AREA</c> without <c>WITHOUT OVERLAPS</c> in a language that has no
+    /// implicit tolerance (<see cref="InterlisLanguage.ImplicitOverlapTolerance"/>, RefHB 2.3 2.8.13.1-13).
+    /// </summary>
+    private bool LacksOverlapTolerance(TypeDef type) =>
+        !language.ImplicitOverlapTolerance && type is SurfaceType { WithoutOverlaps: null };
+
+    private string OverlapToleranceHint(TypeDef type) => LacksOverlapTolerance(type)
+        ? $"; a concrete SURFACE or AREA needs WITHOUT OVERLAPS in {language.DisplayName}"
+        : "";
 
     /// <summary>Whether uses of the domain are incomplete: declared ABSTRACT and not GENERIC (RefHB 3.8.8-18).</summary>
     private static bool IsAbstractDomain(DomainDef domain) =>
@@ -826,6 +971,16 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             return;
         }
 
+        CheckTypeRestriction(domainDef, type, baseType, baseDomain);
+    }
+
+    /// <summary>
+    /// Checks that the domain's own <paramref name="type"/> restricts the effective <paramref name="baseType"/> of
+    /// <paramref name="baseDomain"/> (see <see cref="CheckDomainExtension"/>). In INTERLIS 2.3 also applied to the
+    /// value ranges of two concrete OID definitions.
+    /// </summary>
+    private void CheckTypeRestriction(DomainDef domainDef, TypeDef type, TypeDef baseType, DomainDef baseDomain)
+    {
         // A bound-less NUMERIC (a plain NumericType, no notation subtype) declares neither bounds nor notation,
         // so it does not clash with either notation as a kind (a base is concretized in either notation; an
         // extension REMOVING the bounds is rejected below with the more precise message); every other extension
@@ -855,15 +1010,12 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             // RefHB 3.8.5-4: the precision (Stellenzahl) may not be changed in an extension — in either direction
             // (the RefHB 3.8.5-5 example marks the refined 'Genau' as invalid). A changed precision also puts the
             // bounds on a different grid, so the range comparison is only meaningful when the precisions match.
-            // A notation change (DecimalType vs FloatType) is already rejected as a kind change above.
-            else if (IsPrecisionChanged(numeric, baseNumeric))
+            // A notation change (DecimalType vs FloatType) is already rejected as a kind change above. RefHB 2.3
+            // allows a changed precision and compares the rounded bounds instead (RefHB 2.3 2.8.5-6, see CheckNumericRange).
+            else
             {
-                ReportError(domainDef, "the precision must match the inherited precision");
-            }
-            else if (IsRangeWider(numeric, baseNumeric))
-            {
-                // RefHB 3.8.5-4: the bounds may only be narrowed.
-                ReportError(domainDef, "the value range must not be wider than the inherited range");
+                // RefHB 3.8.5-4 / RefHB 2.3 2.8.5-5: the bounds may only be narrowed.
+                CheckNumericRange(domainDef, numeric, baseNumeric);
             }
 
             CheckNumericUnitExtension(domainDef, numeric, baseNumeric);
@@ -890,6 +1042,11 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             CheckEnumerationExtension(domainDef, enumeration, baseEnumeration);
         }
 
+        if (type is SurfaceType surface && baseType is SurfaceType baseSurface)
+        {
+            CheckLineAttributesExtension(domainDef, surface.LineAttributes, baseSurface.LineAttributes?.Target, surface.LineAttributes);
+        }
+
         if (type is OidType oidType && baseType is OidType baseOidType)
         {
             // RefHB 3.8.9-13: an OID definition can not be extended, except that NOOID (the NoOid root) may be
@@ -897,13 +1054,30 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             // definition is therefore final: narrowing an identity value range would invalidate identities
             // existing objects already carry. ili2c does not enforce the rule. A parse-broken value (null) is
             // left unchecked.
-            if (baseOidType.Value is OidType.ValueRange)
+            if (language.OidDomainHierarchy)
             {
-                ReportError(domainDef, "a concrete OID definition can not be extended");
+                if (baseOidType.Value is OidType.ValueRange)
+                {
+                    ReportError(domainDef, "a concrete OID definition can not be extended");
+                }
+                else if (baseOidType.Value is OidType.AnyOid && oidType.Value is OidType.AnyOid)
+                {
+                    ReportError(domainDef, "an OID ANY definition can only be extended by a concrete OID definition (not OID ANY)");
+                }
             }
-            else if (baseOidType.Value is OidType.AnyOid && oidType.Value is OidType.AnyOid)
+
+            // RefHB 2.3 has no counterpart of RefHB 3.8.9-13 (see InterlisLanguage.OidDomainHierarchy): an OID domain
+            // extends like any other domain there, by restricting its base (RefHB 2.3 2.8-5). A concrete value range
+            // (OID TEXT or a numeric one, RefHB 2.3 2.8.9-3) is checked like a domain of that type: same kind, no
+            // longer text, no wider range. OID ANY leaves the value range open, so it restricts nothing concrete,
+            // while it may repeat an OID ANY base or be concretized by any value range.
+            else if (oidType.Value is OidType.ValueRange range && baseOidType.Value is OidType.ValueRange baseRange)
             {
-                ReportError(domainDef, "an OID ANY definition can only be extended by a concrete OID definition (not OID ANY)");
+                CheckTypeRestriction(domainDef, range.Type, baseRange.Type, baseDomain);
+            }
+            else if (oidType.Value is OidType.AnyOid && baseOidType.Value is OidType.ValueRange)
+            {
+                ReportError(domainDef, "an OID ANY definition can not extend a concrete OID definition");
             }
         }
     }
@@ -1038,9 +1212,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// derived from (RefHB 3.9.2-7); composed units referencing several units are not traversed (matching them
     /// against composed abstract units would need a structural comparison).
     /// </summary>
-    private static bool IsOrExtendsUnit(UnitDef unit, UnitDef baseUnit)
+    private bool IsOrExtendsUnit(UnitDef unit, UnitDef baseUnit)
     {
-        if (baseUnit == InternalModel.Interlis.Content["ANYUNIT"])
+        if (baseUnit == language.PredefinedModel.Content["ANYUNIT"])
         {
             return true;
         }
@@ -1075,26 +1249,69 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     /// <summary>
     /// Whether the extension changes the precision (Stellenzahl) of its numeric base (RefHB 3.8.5-4): the step of a
-    /// decimal range, the mantissa length of a float range — and a notation change, which replaces the base's grid
-    /// altogether. Bound-less <c>NUMERIC</c> bases or extensions (plain <see cref="NumericType"/>) are not compared.
+    /// decimal range, the mantissa length of a float range. A notation change (decimal against float) is a kind
+    /// change, which both callers reject before; bound-less <c>NUMERIC</c> bases or extensions (plain
+    /// <see cref="NumericType"/>) are not compared.
     /// </summary>
     private static bool IsPrecisionChanged(NumericType type, NumericType baseType) => (type, baseType) switch
     {
         (DecimalType extension, DecimalType baseDecimal) => extension.Precision != baseDecimal.Precision,
         (FloatType extension, FloatType baseFloat) => extension.MantissaLength != baseFloat.MantissaLength,
-        (DecimalType, FloatType) or (FloatType, DecimalType) => true,
         _ => false,
     };
 
     /// <summary>
-    /// Whether the extending numeric range is wider than the inherited one. The bounds are compared exactly, so
-    /// 9007199254740993 is wider than 9007199254740992, which is the same double. Open (unbounded) ranges on either
-    /// side are not compared.
+    /// Checks the range of a numeric extension against the inherited range: it may only be narrowed (RefHB 3.8.5-4,
+    /// RefHB 2.3 2.8.5-5). In INTERLIS 2.4 the precision may not change either (RefHB 3.8.5-4), so the bounds lie on
+    /// the inherited grid and are compared exactly. INTERLIS 2.3 lets the precision change and compares the bounds
+    /// rounded to the inherited precision (<see cref="InterlisLanguage.PrecisionChangeInExtensions"/>, RefHB 2.3
+    /// 2.8.5-6: <c>0.0000 .. 7.9949</c> is "auch Normal darstellbar" over <c>0.00 .. 7.99</c>, <c>0.0000 .. 7.9999</c> is
+    /// "gerundet ausserhalb Normal"). Open (unbounded) ranges on either side are not compared.
     /// </summary>
-    private static bool IsRangeWider(NumericType type, NumericType baseType) =>
-        type.Min is { } min && type.Max is { } max
-        && baseType.Min is { } baseMin && baseType.Max is { } baseMax
-        && (min < baseMin || max > baseMax);
+    private void CheckNumericRange(IInterlisDefinition element, NumericType type, NumericType baseType)
+    {
+        var precisionChanged = IsPrecisionChanged(type, baseType);
+        if (precisionChanged && !language.PrecisionChangeInExtensions)
+        {
+            ReportError(element, "the precision must match the inherited precision");
+        }
+        else if (type.Min is { } min && type.Max is { } max && baseType.Min is { } baseMin && baseType.Max is { } baseMax
+            && (RoundToPrecisionOf(min, baseType) < baseMin || RoundToPrecisionOf(max, baseType) > baseMax))
+        {
+            ReportError(element, precisionChanged
+                ? "the value range rounded to the inherited precision must not be wider than the inherited range"
+                : "the value range must not be wider than the inherited range");
+        }
+    }
+
+    /// <summary>
+    /// <paramref name="value"/> rounded to the precision of <paramref name="baseType"/> (RefHB 2.3 2.8.5-6), half away
+    /// from zero: to the step of a decimal range, to the mantissa length of a float range as significant digits. The
+    /// rounding is exact, so a value on the base's grid stays as it is.
+    /// </summary>
+    private static ExactNumber RoundToPrecisionOf(ExactNumber value, NumericType baseType)
+    {
+        int? exponent = baseType switch
+        {
+            DecimalType decimalType => decimalType.Precision,
+            FloatType { MantissaLength: > 0 } floatType when !value.Unscaled.IsZero => (int)(value.Magnitude - floatType.MantissaLength),
+            _ => null,
+        };
+
+        if (exponent is not { } targetExponent || value.Exponent >= targetExponent)
+        {
+            return value;
+        }
+
+        var divisor = BigInteger.Pow(10, targetExponent - value.Exponent);
+        var quotient = BigInteger.DivRem(BigInteger.Abs(value.Unscaled), divisor, out var remainder);
+        if (remainder * 2 >= divisor)
+        {
+            quotient++;
+        }
+
+        return new ExactNumber(value.Unscaled.Sign * quotient, targetExponent);
+    }
 
     /// <summary>
     /// Reports a definition whose <c>EXTENDS</c> chain leads back to itself: the definition is transitively its
@@ -1121,7 +1338,8 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// NO OID durch ANY, und ein geerbtes ANY durch eine konkrete Definition" — never backwards. The ladder is
     /// judged on the states (the <see cref="OidType.Target"/> of the effective types), not on the domains'
     /// extension chains: any "konkrete Definition" may replace an inherited ANY, whether or not its domain
-    /// extends the inherited one (domain extensions are policed separately by the RefHB 3.8.9-13 rule).
+    /// extends the inherited one (domain extensions are policed separately, by the RefHB 3.8.9-13 rule in INTERLIS
+    /// 2.4 and as restrictions in INTERLIS 2.3, RefHB 2.3 2.8-5).
     /// Repeating a definition, or replacing one with a definition in the same state, is no replacement. An
     /// unresolved or non-OID side is left unchecked (the kind check reports the latter); ili2c does not enforce
     /// the rule at all.
@@ -1137,8 +1355,11 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     /// <summary>
     /// Reports a replacement that leaves the RefHB 3.5.3-2 state ladder (see <see cref="CheckOidRedefinition{T}"/>):
     /// a concrete inherited definition is final — RefHB 3.8.9-13 makes it inextensible, so no compliant
-    /// replacement exists — and an inherited open definition can not fall back to <c>NO OID</c> ("Ein geerbtes
-    /// ANY kann jedoch nicht durch NO OID ersetzt werden").
+    /// replacement exists; in INTERLIS 2.3, where OID domains extend like other domains, the class rule says so
+    /// itself: "Es ist nicht möglich, eine bereits gemachte OID-Definition zu erweitern, ausser dass ein geerbtes ANY
+    /// durch eine konkrete Definition ersetzt wird" (RefHB 2.3 2.5.3-2) — and an inherited open definition can not
+    /// fall back to <c>NO OID</c> ("Ein geerbtes ANY kann jedoch nicht durch NO OID ersetzt werden", in both
+    /// manuals). In INTERLIS 2.3 an inherited <c>NO OID</c> can not be replaced either (RefHB 2.3 2.5.3-2).
     /// </summary>
     private void ReportOidRedefinition(IInterlisDefinition element, string kind, DomainDef newDomain, DomainDef inherited)
     {
@@ -1150,6 +1371,12 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
             case OidType { Value: OidType.AnyOid } when EffectiveTypeOf(newDomain) is OidType { Value: OidType.NoOid }:
                 ReportError(element, $"the inherited {kind} definition '{inherited.Name}' can not be replaced by NO OID");
+                break;
+
+            // RefHB 2.3 2.5.3-2 allows only "dass ein geerbtes ANY durch eine konkrete Definition ersetzt wird"; the
+            // step from NO OID to ANY is RefHB 2.4 3.5.3-2 only (see InterlisLanguage.OidDomainHierarchy).
+            case OidType { Value: OidType.NoOid } when !language.OidDomainHierarchy && EffectiveTypeOf(newDomain) is not OidType { Value: OidType.NoOid }:
+                ReportError(element, $"the inherited NO OID can not be replaced by '{newDomain.Name}' in {language.DisplayName}");
                 break;
         }
     }
@@ -1304,6 +1531,15 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             CheckReferenceAttribute(attributeDef, reference, target);
         }
 
+        // RefHB 2.3 2.6.3-1: "Referenzattribute sind nur innerhalb von Strukturen zulässig"; relationships between
+        // independent objects are associations (RefHB 2.3 2.7). RefHB 2.4 3.6.3-1 allows them in classes too. The
+        // second half of the rule, a structure with reference attributes extended to a class, is checked in
+        // VisitClassDef.
+        if (!language.ReferenceAttributesInClasses && attributeDef.TypeDef is ReferenceType && attributeDef.Parent is not ClassDef { IsStructure: true })
+        {
+            ReportError(attributeDef, $"a reference attribute is only allowed in a structure in {language.DisplayName}");
+        }
+
         // RefHB 3.7.4: an association role targeting a class in another topic requires a topic dependency.
         if (attributeDef.TypeDef is RoleType roleType)
         {
@@ -1313,11 +1549,13 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         // RefHB 3.6.1-13/-15/-17: the merged grammar rule for restricted references permits ANYCLASS,
         // ANYSTRUCTURE and RESTRICTION in every context; enforce which of them each context actually allows.
         CheckRestrictedRefContext(attributeDef);
+        CheckCollectionOfStructures(attributeDef, attributeDef.TypeDef);
 
         // RefHB 3.6.1-1: an attribute whose type is abstract must itself be declared ABSTRACT.
         if (!attributeDef.Properties.Contains(Property.Abstract) && IsIncompleteAttributeType(attributeDef))
         {
-            ReportError(attributeDef, "must be declared ABSTRACT because its type is not fully defined");
+            var hint = attributeDef.TypeDef is SurfaceType ? OverlapToleranceHint(EffectiveTypeOf(attributeDef)) : "";
+            ReportError(attributeDef, "must be declared ABSTRACT because its type is not fully defined" + hint);
         }
 
         // RefHB 3.6.1-5: TRANSIENT excludes an attribute from the transfer because its value is fixed by a factor
@@ -1330,9 +1568,10 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
         CheckFormattedRangeHasFormat(attributeDef, attributeDef.TypeDef);
         CheckRefSystems(attributeDef, attributeDef.TypeDef);
+        CheckLineAttributesStructure(attributeDef, attributeDef.TypeDef);
 
         // RefHB 3.6.1/3.6.4: an extended attribute may only narrow its base attribute.
-        if (attributeDef.Properties.Contains(Property.Extended) && FindBaseAttribute(attributeDef) is { } baseAttribute)
+        if (attributeDef.Properties.Contains(Property.Extended) && AttributeInheritance.FindBaseAttribute(attributeDef) is { } baseAttribute)
         {
             CheckAttributeNarrowing(attributeDef, baseAttribute);
         }
@@ -1346,6 +1585,39 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         }
 
         return base.VisitAttributeDef(attributeDef);
+    }
+
+    public override bool VisitParameterDef([NotNull] ParameterDef parameterDef)
+    {
+        // RefHB 2.3 2.11-4: runtime parameters (PARAMETER at model level, unlike the parameters of a meta-object
+        // class) "dürfen nur innerhalb von Modellen definiert werden, für die Kontrakte abgeschlossen sind".
+        if (parameterDef.Parent is ModelDef)
+        {
+            CheckContracted(parameterDef, "a runtime parameter");
+        }
+
+        if (parameterDef.TypeDef is { } type)
+        {
+            CheckCollectionOfStructures(parameterDef, type);
+        }
+
+        return base.VisitParameterDef(parameterDef);
+    }
+
+    /// <summary>
+    /// <c>BAG OF</c> and <c>LIST OF</c> hold only structures in INTERLIS 2.3 (<c>'OF' RestrictedStructureRef</c>,
+    /// RefHB 2.3 2.6.1-11); RefHB 2.4 allows any attribute type (3.6.1-11). The syntax version check rejects a type or
+    /// reference written after <c>OF</c>; a name looks the same for a domain and a structure until it is resolved, so a
+    /// name that turned out to be a domain (a <see cref="TypeRef"/> whose path is written, unlike the implied path of a
+    /// keyword type such as <c>BOOLEAN</c>) is rejected here, with the message of the syntax version check. A class
+    /// or association named there is reported as an attribute type of its own (<see cref="CheckRestrictedRefContext"/>).
+    /// </summary>
+    private void CheckCollectionOfStructures(IInterlisDefinition element, TypeDef type)
+    {
+        if (!language.BagOfAnyType && type is TypeRef { Cardinality: { IsCollection: true } cardinality, Extends.Path: [{ Range: not null }, ..] })
+        {
+            ReportError(element, type, $"{(cardinality.Ordered ? "LIST" : "BAG")} OF a type other than a structure is not available in {language.DisplayName}");
+        }
     }
 
     private void CheckAttributeNarrowing(AttributeDef attribute, AttributeDef baseAttribute)
@@ -1383,15 +1655,19 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
                 ReportError(attribute, "an abstract NUMERIC can not extend a concrete numeric range");
             }
 
-            // RefHB 3.6.1/3.8.5-4: the precision may not be changed in an extension; the range comparison is only
-            // meaningful when the precisions match (same grid).
-            else if (IsPrecisionChanged(numeric, baseNumeric))
+            // A decimal and a mantissa (float) range are different kinds, as for domain extensions: a float is
+            // transferred in mantissa notation (RefHB 3.8.5-3, RefHB 2.3 2.8.5-4), so a changed notation is no
+            // restriction (RefHB 3.8-4, RefHB 2.3 2.8-5) — even where the precision may change.
+            else if (numeric is DecimalType or FloatType && baseNumeric is DecimalType or FloatType && numeric.GetType() != baseNumeric.GetType())
             {
-                ReportError(attribute, "the precision must match the inherited precision");
+                ReportError(attribute, "the type must be of the same kind as the inherited type");
             }
-            else if (IsRangeWider(numeric, baseNumeric))
+
+            // RefHB 3.6.1/3.8.5-4: the precision may not be changed in an extension, and the range only narrowed,
+            // as for domain extensions (RefHB 2.3 2.8.5-5/-6 allows a changed precision, see CheckNumericRange).
+            else
             {
-                ReportError(attribute, "the value range must not be wider than the inherited range");
+                CheckNumericRange(attribute, numeric, baseNumeric);
             }
 
             CheckNumericUnitExtension(attribute, numeric, baseNumeric);
@@ -1403,6 +1679,75 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         if (attribute.TypeDef is EnumerationType enumeration && EffectiveTypeOf(baseAttribute) is EnumerationType baseEnumeration)
         {
             CheckEnumerationExtension(attribute, enumeration, baseEnumeration);
+        }
+
+        // The line attributes the extended attribute's type declares itself (inline or through its domain) against
+        // those the base attribute ends up with, found as the path resolver finds them: an intermediate extension
+        // that declares none keeps the inherited ones even when it is typed by a domain, which otherwise replaces
+        // the inherited type (EffectiveTypeOf). Reported at the clause if it is written in the attribute.
+        var lineAttributes = AttributeInheritance.DeclaredLineAttributes(attribute.TypeDef);
+        CheckLineAttributesExtension(attribute, lineAttributes, AttributeInheritance.LineAttributesOf(baseAttribute),
+            lineAttributes == (attribute.TypeDef as SurfaceType)?.LineAttributes ? lineAttributes : null);
+    }
+
+    /// <summary>
+    /// RefHB 2.3 2.8.12.2-25: the line attributes of a surface or area are defined by a structure
+    /// (<c>LINE ATTRIBUTES Structure-Name</c>, RefHB 2.3 2.8.12.2-27), so a class is rejected, "die aber nur lokale
+    /// Attribute und Funktionsaufrufe aufweisen darf". The manual does not define local attributes; read like the
+    /// ili2c message catalogue (err_lineType_inLineTable, err_lineType_compositionLineAttr,
+    /// err_lineType_aggregateLineAttr): a value held by the boundary line itself, so neither a line geometry of its
+    /// own nor a substructure or a reference to another object. Inherited attributes of the structure count too.
+    /// An unresolved name is already reported by the resolver.
+    /// </summary>
+    private void CheckLineAttributesStructure(IInterlisDefinition element, TypeDef type)
+    {
+        if (type is not SurfaceType { LineAttributes: { Target: { } lineAttributes } reference })
+        {
+            return;
+        }
+
+        if (!lineAttributes.IsStructure)
+        {
+            ReportError(element, reference, $"the line attributes '{lineAttributes.Name}' must be a structure, not a class");
+            return;
+        }
+
+        var visited = new HashSet<ClassDef>();
+        for (var structure = lineAttributes; structure != null && visited.Add(structure); structure = structure.Extends?.Target)
+        {
+            foreach (var attribute in structure.InDeclarationOrder().OfType<AttributeDef>())
+            {
+                var kind = attribute.TypeDef.Underlying() switch
+                {
+                    ILineType => "a POLYLINE, SURFACE or AREA attribute",
+                    ObjectType => "a structure attribute",
+                    ReferenceType => "a reference attribute",
+                    _ => null,
+                };
+                if (kind != null)
+                {
+                    ReportError(element, reference, $"the line attributes '{lineAttributes.Name}' may have only local attributes and function calls, but '{attribute.Name}' is {kind}");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// RefHB 2.3 2.8.12.2-25: an extended surface or area either declares no line attributes, and keeps the inherited
+    /// ones (<see cref="SurfaceType.MergeWithBase"/> for domains, <see cref="AttributeInheritance.LineAttributesOf"/> for
+    /// attributes), or declares a structure that is an extension of the inherited
+    /// structure; this is how an extension adds further line attributes (RefHB 2.3 2.8.13.4-5). Repeating the
+    /// inherited structure is allowed, as repeating any unchanged definition part is (RefHB 2.3 2.8-5). Line
+    /// attributes added to a surface without any are always allowed.
+    /// </summary>
+    private void CheckLineAttributesExtension(IInterlisDefinition element, Reference<ClassDef>? declared, ClassDef? inherited, ISourceRange? location)
+    {
+        if (declared?.Target is { } lineAttributes
+            && inherited != null
+            && lineAttributes != inherited
+            && !ExtendsTransitively(lineAttributes, inherited))
+        {
+            ReportError(element, location, $"the line attributes '{lineAttributes.Name}' must be an extension of the inherited line attributes '{inherited.Name}'");
         }
     }
 
@@ -1421,7 +1766,7 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         if (attribute.Properties.Contains(Property.Extended)
             && attribute.TypeDef.Extends == null
             && (visited ??= new HashSet<AttributeDef>()).Add(attribute)
-            && FindBaseAttribute(attribute) is { } baseAttribute)
+            && AttributeInheritance.FindBaseAttribute(attribute) is { } baseAttribute)
         {
             return attribute.TypeDef.MergeWithBase(EffectiveTypeOf(baseAttribute, visited));
         }
@@ -1429,43 +1774,31 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         return EffectiveTypeOf(attribute.TypeDef);
     }
 
-    private static AttributeDef? FindBaseAttribute(AttributeDef attribute) => attribute.Parent switch
-    {
-        ClassDef classDef => FindBaseAttribute(classDef, attribute.Name),
-        AssociationDef associationDef => FindBaseAttribute(associationDef, attribute.Name),
-        _ => null,
-    };
-
-    /// <summary>
-    /// The nearest attribute (or role) of the given name inherited through the container's <c>EXTENDS</c> chain.
-    /// Guarded against an extension cycle (reported by <see cref="CheckExtendsCycle"/>), which would otherwise
-    /// loop this walk forever.
-    /// </summary>
-    private static AttributeDef? FindBaseAttribute<T>(T container, string name) where T : class, IInterlisDefinitionContainer, IExtending<T>
-    {
-        var visited = new HashSet<T>();
-        for (var baseContainer = container.Extends?.Target; baseContainer != null && visited.Add(baseContainer); baseContainer = baseContainer.Extends?.Target)
-        {
-            if (baseContainer.Content.TryGetValue(name, out var element) && element is AttributeDef baseAttribute)
-            {
-                return baseAttribute;
-            }
-        }
-
-        return null;
-    }
-
     private void CheckRoleAttribute(AttributeDef role, RoleType roleType)
     {
-        // RefHB 3.5.3-2: a class without stable object identification can not be referenced. Structure targets
-        // are not judged here — a structure can not carry an OID at all and is rejected as a role target on its
-        // own account.
+        // RefHB 3.5.3-2: a class without stable object identification can not be referenced (a rule RefHB 2.3
+        // 2.5.3-2 does not have, see InterlisLanguage.ReferencesToNoOidClasses). Structure targets are not judged
+        // here — a structure can not carry an OID at all and is rejected as a role target on its own account.
         foreach (var target in roleType.Targets)
         {
-            if (target.Value is RestrictedRef.DefinitionRef { Reference.Target: ClassDef { IsStructure: false } noOidTarget }
+            if (!language.ReferencesToNoOidClasses
+                && target.Value is RestrictedRef.DefinitionRef { Reference.Target: ClassDef { IsStructure: false } noOidTarget }
                 && LacksStableOid(noOidTarget))
             {
                 ReportError(role, $"can not reference '{noOidTarget.Name}' because it has no stable object identification (NO OID)");
+            }
+        }
+
+        // RefHB 2.3 2.5.3-6: "Es ist auch nicht zulässig, Assoziationen zu solchen Klassen zu definieren", that is to
+        // classes defined outside topics (directly in the model). RefHB 2.4 3.5.3-6 dropped the sentence. The
+        // paragraph's first sentence, no reference attributes in such classes, needs no check of its own: a class
+        // has none in 2.3 anyway (2.6.3-1, VisitAttributeDef), and it says classes, so structures are not affected.
+        foreach (var target in roleType.Targets)
+        {
+            if (!language.ModelLevelClassReferences
+                && target.Value is RestrictedRef.DefinitionRef { Reference.Target: ClassDef { IsStructure: false, Parent: ModelDef } modelLevelClass })
+            {
+                ReportError(role, $"an association can not reference the class '{modelLevelClass.Name}' defined outside a topic in {language.DisplayName}");
             }
         }
 
@@ -1502,8 +1835,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             return;
         }
 
-        // RefHB 3.5.3-2: a class without stable object identification can not be referenced.
-        if (LacksStableOid(targetClass))
+        // RefHB 3.5.3-2: a class without stable object identification can not be referenced (a rule RefHB 2.3
+        // 2.5.3-2 does not have, see InterlisLanguage.ReferencesToNoOidClasses).
+        if (!language.ReferencesToNoOidClasses && LacksStableOid(targetClass))
         {
             ReportError(attribute, $"can not reference '{targetClass.Name}' because it has no stable object identification (NO OID)");
         }

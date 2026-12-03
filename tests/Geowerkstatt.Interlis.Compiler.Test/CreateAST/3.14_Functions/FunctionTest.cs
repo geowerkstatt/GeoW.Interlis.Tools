@@ -13,6 +13,7 @@ public class FunctionTest
             "Function with argument and explanation",
             "FUNCTION Area (Region : 0 .. 100) : 0 .. 9999 // area //;",
             RefHB: "3.14-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "Area",
@@ -34,6 +35,26 @@ public class FunctionTest
             "FUNCTION f (): TEXT;",
             Description: "Empty parameter list ('(' [ ... ] ')'): the argument list is optional.",
             RefHB: "3.14-10",
+            Versions: [InterlisLanguage.Interlis24],
+            Expected: new FunctionDef
+            {
+                Name = "f",
+                NameLocations = { new RangePosition(0, 9, 0, 10) },
+                ReturnType = new TextType
+                {
+                    Cardinality = new Cardinality { Min = 0, Max = 1 },
+                    SourceRange = new RangePosition(0, 15, 0, 19),
+                },
+            }));
+
+        yield return Rule(new(
+            "Function without arguments is rejected",
+            "FUNCTION f (): TEXT;",
+            Description: "The FunctionDef of RefHB 2.3 requires at least one argument (2.14-16); RefHB 2.4 made the list optional (3.14-10). The AST is still built.",
+            ExpectedErrors: ["A function definition without arguments is not available in INTERLIS 2.3 at 1:9-1:13."],
+            RefHB: "3.14-10",
+            RefHB23: "2.14-16",
+            Versions: [InterlisLanguage.Interlis23],
             Expected: new FunctionDef
             {
                 Name = "f",
@@ -50,6 +71,7 @@ public class FunctionTest
             "FUNCTION f (o: OBJECT OF ANYCLASS): BOOLEAN;",
             Description: "ArgumentType: 'OBJECT' 'OF' RestrictedClassOrAssRef (singular).",
             RefHB: "3.14-11",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "f",
@@ -83,6 +105,7 @@ public class FunctionTest
                 unknown class is reported').
                 """,
             RefHB: "3.14-11",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "f",
@@ -110,7 +133,6 @@ public class FunctionTest
         yield return FullFile(new(
             "Function argument over a defined class is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS MyClass (ABSTRACT) =
                 END MyClass;
@@ -118,24 +140,24 @@ public class FunctionTest
             END Model.
             """,
             RefHB: "3.14-11",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Function argument over an unknown class is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 FUNCTION f (Objects: OBJECTS OF MyClass): BOOLEAN;
             END Model.
             """,
             ExpectedErrors: ["Could not resolve 'reference 'MyClass' from Model' at 3:36-3:43"],
             RefHB: "3.14-11",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Function argument OBJECTS OF ANYSTRUCTURE is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 FUNCTION f (Objects: OBJECTS OF ANYSTRUCTURE): BOOLEAN;
             END Model.
@@ -147,6 +169,7 @@ public class FunctionTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.f' at 3:4-3:59: the object argument 'Objects' can not take ANYSTRUCTURE; a class, an association or ANYCLASS is required."],
             RefHB: "3.14-12",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return Rule(new(
@@ -154,6 +177,7 @@ public class FunctionTest
             "FUNCTION myClass (Object: ANYSTRUCTURE): STRUCTURE;",
             Description: "Standard function myClass (Object: ANYSTRUCTURE): STRUCTURE; — ANYSTRUCTURE argument, STRUCTURE result.",
             RefHB: "3.14-13",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "myClass",
@@ -184,6 +208,7 @@ public class FunctionTest
             "FUNCTION isSubClass (potSubClass: STRUCTURE; potSuperClass: STRUCTURE): BOOLEAN;",
             Description: "Standard function isSubClass — two STRUCTURE arguments, BOOLEAN result.",
             RefHB: "3.14-15",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "isSubClass",
@@ -223,6 +248,7 @@ public class FunctionTest
             "FUNCTION isOfClass (Object: ANYSTRUCTURE; Class: STRUCTURE): BOOLEAN;",
             Description: "Standard function isOfClass — ANYSTRUCTURE and STRUCTURE arguments, BOOLEAN result.",
             RefHB: "3.14-17",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "isOfClass",
@@ -262,6 +288,7 @@ public class FunctionTest
             "FUNCTION elementCount (bag: BAG OF ANYSTRUCTURE): NUMERIC;",
             Description: "Standard function elementCount — BAG OF ANYSTRUCTURE argument.",
             RefHB: "3.14-19",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "elementCount",
@@ -291,6 +318,7 @@ public class FunctionTest
             "FUNCTION objectCount (Objects: OBJECTS OF ANYCLASS): NUMERIC;",
             Description: "Standard function objectCount — OBJECTS OF ANYCLASS argument.",
             RefHB: "3.14-21",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "objectCount",
@@ -320,6 +348,7 @@ public class FunctionTest
             "FUNCTION len (TextVal: TEXT): NUMERIC;",
             Description: "Standard function len — TEXT argument, NUMERIC result, no explanation (Explanation is optional).",
             RefHB: "3.14-23",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "len",
@@ -348,6 +377,7 @@ public class FunctionTest
             "FUNCTION lenM (TextVal: MTEXT): NUMERIC;",
             Description: "Standard function lenM — MTEXT argument.",
             RefHB: "3.14-23",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "lenM",
@@ -377,6 +407,7 @@ public class FunctionTest
             "FUNCTION trim (TextVal: TEXT): TEXT;",
             Description: "Standard function trim — TEXT argument, TEXT result.",
             RefHB: "3.14-25",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "trim",
@@ -405,6 +436,7 @@ public class FunctionTest
             "FUNCTION isEnumSubVal (SubVal: ENUMTREEVAL; NodeVal: ENUMTREEVAL): BOOLEAN;",
             Description: "Standard function isEnumSubVal — two ENUMTREEVAL arguments (EnumerationValuesType accepting tree node values too).",
             RefHB: "3.14-27",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "isEnumSubVal",
@@ -442,6 +474,7 @@ public class FunctionTest
             "FUNCTION inEnumRange (Enum: ENUMVAL; MinVal: ENUMTREEVAL; MaxVal: ENUMTREEVAL): BOOLEAN;",
             Description: "Standard function inEnumRange — an ENUMVAL argument (leaf values only) and two ENUMTREEVAL arguments (tree node values too), distinguished on EnumerationValuesType.LeafsOnly.",
             RefHB: "3.14-29",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "inEnumRange",
@@ -488,6 +521,7 @@ public class FunctionTest
             "FUNCTION convertUnit (from: NUMERIC): NUMERIC;",
             Description: "Standard function convertUnit — NUMERIC argument and NUMERIC result (unit conversion).",
             RefHB: "3.14-31",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "convertUnit",
@@ -516,6 +550,7 @@ public class FunctionTest
             "FUNCTION length (geom: POLYLINE): NUMERIC;",
             Description: "Standard function length — POLYLINE argument.",
             RefHB: "3.14-33",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "length",
@@ -544,6 +579,7 @@ public class FunctionTest
             "FUNCTION multilength (geom: MULTIPOLYLINE): NUMERIC;",
             Description: "Standard function multilength — MULTIPOLYLINE argument.",
             RefHB: "3.14-34",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "multilength",
@@ -573,6 +609,7 @@ public class FunctionTest
             "FUNCTION surface (geom: SURFACE): NUMERIC;",
             Description: "Standard function surface — SURFACE argument.",
             RefHB: "3.14-36",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "surface",
@@ -601,6 +638,7 @@ public class FunctionTest
             "FUNCTION multisurface (geom: MULTISURFACE): NUMERIC;",
             Description: "Standard function multisurface — MULTISURFACE argument.",
             RefHB: "3.14-37",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "multisurface",
@@ -633,6 +671,7 @@ public class FunctionTest
                 3.8.11-4: the '@' argument reference is part of the OF clause).
                 """,
             RefHB: "3.14-39",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "areAreas",
@@ -699,6 +738,7 @@ public class FunctionTest
             "FUNCTION areAreas2 (Objects: OBJECTS OF ANYCLASS; SurfaceBag: TEXT; SurfaceAttr: TEXT): BOOLEAN;",
             Description: "Standard function areAreas2 — TEXT-based attribute-path variant.",
             RefHB: "3.14-41",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "areAreas2",
@@ -749,6 +789,7 @@ public class FunctionTest
                 3.8.11-4: the '@' argument reference is part of the OF clause).
                 """,
             RefHB: "3.14-45",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "areAreasWithoutGaps",
@@ -815,6 +856,7 @@ public class FunctionTest
             "FUNCTION areAreasWithoutGaps2 (Objects: OBJECTS OF ANYCLASS; SurfaceBag: TEXT; SurfaceAttr: TEXT): BOOLEAN;",
             Description: "Standard function areAreasWithoutGaps2 — TEXT-based attribute-path variant (RefHB worked example).",
             RefHB: "3.14-46",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new FunctionDef
             {
                 Name = "areAreasWithoutGaps2",
@@ -856,10 +898,143 @@ public class FunctionTest
                     },
                 },
             }));
+
+        const string functionsInModelAndTopic = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                FUNCTION Half (Value : NUMERIC) : NUMERIC;
+                TOPIC Topic =
+                    FUNCTION Twice (Value : NUMERIC) : NUMERIC;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Functions in a model that is not CONTRACTED",
+            functionsInModelAndTopic,
+            Description: "In RefHB 2.4 CONTRACTED has no function anymore (3.5.1-12), so any model may define functions.",
+            RefHB: "3.5.1-12",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Functions in a model that is not CONTRACTED are rejected",
+            functionsInModelAndTopic,
+            Description: """
+                A function definition "ist nur innerhalb von Kontrakten zulässig, da sonst eine automatische Auswertung
+                der Modelle nicht mehr gewährleistet ist" (RefHB 2.3 2.14-1), in the model as well as in a topic, and
+                such a model must be declared CONTRACTED (2.5.1-11).
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Half' at 3:4-3:46: a function definition requires the model 'Model' to be declared CONTRACTED in INTERLIS 2.3.",
+                "Type check error in 'Model.Topic.Twice' at 5:8-5:51: a function definition requires the model 'Model' to be declared CONTRACTED in INTERLIS 2.3.",
+            ],
+            RefHB23: "2.14-1",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Functions in a CONTRACTED model",
+            """
+            CONTRACTED MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                FUNCTION Half (Value : NUMERIC) : NUMERIC;
+                TOPIC Topic =
+                    FUNCTION Twice (Value : NUMERIC) : NUMERIC;
+                END Topic;
+            END Model.
+            """,
+            RefHB: "3.14-1",
+            RefHB23: "2.14-1",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Predefined function length is called",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Line : POLYLINE WITH (STRAIGHTS) VERTEX CoordD;
+                        MANDATORY CONSTRAINT INTERLIS.length(Line) > 1.0;
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "RefHB 2.4 Anhang A-11 declares length, multilength, surface and multisurface.",
+            RefHB: "3.14-33",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: """
+                ili2c's predefined 2.4 model lacks the length function RefHB 2.4 Anhang A-11 (3.14-33) declares, so it
+                rejects the call ("There is no FUNCTION length in MODEL INTERLIS"); we accept it.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Predefined function length is unknown",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Line : POLYLINE WITH (STRAIGHTS) VERTEX CoordD;
+                        MANDATORY CONSTRAINT INTERLIS.length(Line) > 1.0;
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "RefHB 2.3 Anhang A-8 has no length (nor multilength, surface or multisurface), so the call does not resolve.",
+            RefHB23: "anhang-A-8",
+            Versions: [InterlisLanguage.Interlis23],
+            ExpectedErrors: ["Could not resolve 'reference 'INTERLIS.length' from Model.Topic.ClassA' at 8:33-8:48"],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Predefined function areAreas3 is called",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                        SET CONSTRAINT INTERLIS.areAreas3(ALL, UNDEFINED, "Geom");
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "RefHB 2.4 Anhang A-13/A-14 declares areAreas2 and areAreas3, which take the attributes by name (UNDEFINED for a surface directly in the class, RefHB 3.14-42).",
+            RefHB: "anhang-A-14",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: """
+                ili2c's predefined 2.4 model lacks the areAreas3 function RefHB 2.4 Anhang A-14 declares, so it rejects
+                the call ("There is no FUNCTION areAreas3 in MODEL INTERLIS"); we accept it.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Predefined function areAreas3 is unknown",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                        SET CONSTRAINT INTERLIS.areAreas3(ALL, UNDEFINED, "Geom");
+                    END ClassA;
+                END Topic;
+            END Model.
+            """,
+            Description: "RefHB 2.3 Anhang A-8 has only areAreas, so the call of areAreas3 does not resolve.",
+            RefHB23: "anhang-A-8",
+            Versions: [InterlisLanguage.Interlis23],
+            ExpectedErrors: ["Could not resolve 'reference 'INTERLIS.areAreas3' from Model.Topic.ClassA' at 8:27-8:45"],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             {fragment}
         END Model.

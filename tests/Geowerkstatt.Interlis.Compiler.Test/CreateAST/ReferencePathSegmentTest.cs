@@ -157,11 +157,18 @@ public class ReferencePathSegmentTest
         }
     }
 
+    /// <summary>
+    /// The same in both versions, although RefHB 2.3 Anhang A-7 declares no NOOID: there the implied path reaches the
+    /// language's <see cref="InterlisLanguage.NoOidDomain"/>, which no written name can reach.
+    /// </summary>
     [Test]
-    public async Task AnImpliedPathHasNoSpansButResolves()
+    [Arguments(2.3)]
+    [Arguments(2.4)]
+    public async Task AnImpliedPathHasNoSpansButResolves(double version)
     {
-        var environment = await ReadWithoutErrors("""
-            INTERLIS 2.4;
+        var language = InterlisLanguage.ForVersion(version);
+        var environment = await ReadWithoutErrors($"""
+            {CompilationTestCase.Header(language)}
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -181,6 +188,8 @@ public class ReferencePathSegmentTest
 
             // ... but the segments still know what they denote, like any other resolved path.
             await Assert.That(DescribeTargets(classA.OidType!)).IsEqualTo("INTERLIS -> INTERLIS\nNOOID -> INTERLIS.NOOID");
+            await Assert.That(classA.OidType!.Path[0].Target).IsSameReferenceAs(language.PredefinedModel);
+            await Assert.That(classA.OidType!.Target).IsSameReferenceAs(language.NoOidDomain);
         }
     }
 

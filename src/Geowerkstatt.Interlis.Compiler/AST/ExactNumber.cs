@@ -163,7 +163,7 @@ public readonly struct ExactNumber : IEquatable<ExactNumber>, IComparable<ExactN
     }
 
     /// <summary>The number of digits before the decimal point (negative for leading zeros after it): 10^(m-1) ≤ |x| &lt; 10^m.</summary>
-    private long Magnitude => (long)Digits.Length + Exponent;
+    internal long Magnitude => (long)Digits.Length + Exponent;
 
     private string Digits => BigInteger.Abs(Unscaled).ToString(CultureInfo.InvariantCulture);
 

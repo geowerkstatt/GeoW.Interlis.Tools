@@ -13,6 +13,7 @@ public class AttributePathTypeTest
             "Attribute path type",
             "Attr : ATTRIBUTE;",
             RefHB: "3.8.11-4",
+            RefHB23: "2.8.11-4",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -28,6 +29,7 @@ public class AttributePathTypeTest
             "Attribute path type with restriction",
             "Attr : ATTRIBUTE RESTRICTION (TEXT);",
             RefHB: "3.8.11-4",
+            RefHB23: "2.8.11-4",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -47,6 +49,7 @@ public class AttributePathTypeTest
             "Attribute path type OF class",
             "Attr : ATTRIBUTE OF SomeClass;",
             RefHB: "3.8.11-4",
+            RefHB23: "2.8.11-4",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -69,6 +72,7 @@ public class AttributePathTypeTest
             "Attribute path type OF class attribute path",
             "Attr : ATTRIBUTE OF OtherClass->SomeAttr;",
             RefHB: "3.8.11-4",
+            RefHB23: "2.8.11-4",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -92,6 +96,7 @@ public class AttributePathTypeTest
             "Attribute path type OF class with restriction",
             "Attr : ATTRIBUTE OF SomeClass RESTRICTION (TEXT);",
             RefHB: "3.8.11-4",
+            RefHB23: "2.8.11-4",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -118,6 +123,7 @@ public class AttributePathTypeTest
             "Attribute path type with multiple restrictions",
             "Attr : ATTRIBUTE RESTRICTION (TEXT; NUMERIC);",
             RefHB: "3.8.11-4",
+            RefHB23: "2.8.11-4",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -136,7 +142,6 @@ public class AttributePathTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

@@ -10,12 +10,15 @@ namespace Geowerkstatt.Interlis.Compiler.Test;
 public sealed record CollectedDiagnostic(LogLevel Level, string Message, RangePosition? Range);
 
 /// <summary>
-/// Collects warnings and errors together with their location the way a diagnostics consumer (e.g. a language
-/// server) would: as an <see cref="ILoggerProvider"/> that reads the <c>Range</c> value off each entry's state.
+/// Collects the entries from <paramref name="minimumLevel"/> up (warnings and errors by default) together with their
+/// location the way a diagnostics consumer (e.g. a language server) would: as an <see cref="ILoggerProvider"/> that
+/// reads the <c>Range</c> value off each entry's state.
 /// </summary>
-public sealed class DiagnosticCollector : ILoggerProvider
+/// <param name="minimumLevel">The least severe level collected.</param>
+public sealed class DiagnosticCollector(LogLevel minimumLevel = LogLevel.Warning) : ILoggerProvider
 {
     private readonly List<CollectedDiagnostic> diagnostics = [];
+    private readonly LogLevel minimumLevel = minimumLevel;
 
     public IReadOnlyList<CollectedDiagnostic> Diagnostics
     {
@@ -38,7 +41,7 @@ public sealed class DiagnosticCollector : ILoggerProvider
     {
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
-        public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Warning;
+        public bool IsEnabled(LogLevel logLevel) => logLevel >= owner.minimumLevel;
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {

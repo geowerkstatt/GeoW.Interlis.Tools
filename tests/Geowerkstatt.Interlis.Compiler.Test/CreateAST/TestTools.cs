@@ -84,7 +84,7 @@ public class TestTools
 
         var testLogger = new TestLoggerProvider();
         using var loggerFactory = LoggerFactory.Create(b => b.AddConsole().AddProvider(testLogger));
-        var actual = new InterlisReader(loggerFactory).ReadRule(new StringReader(data.Input), parseRule);
+        var actual = new InterlisReader(loggerFactory).ReadRule(new StringReader(data.Input), parseRule, language: data.Versions?.Single());
 
         using (Assert.Multiple())
         {
@@ -159,8 +159,8 @@ public class TestTools
         });
 
     /// <summary>
-    /// Writes the reference handbook (and eCH-0117) links of the given <paramref name="data"/>, its description and
-    /// the INTERLIS input to the test output.
+    /// Writes the reference handbook (2.4 and 2.3) and eCH-0117 links of the given <paramref name="data"/>, its
+    /// description and the INTERLIS input to the test output.
     /// </summary>
     internal static void WriteTestCaseInfo(CompilationTestCase data)
     {
@@ -168,7 +168,13 @@ public class TestTools
 
         if (data.RefHB is not null)
         {
-            TestContext.Current!.Output.WriteLine($"Referenzhandbuch: {ReferenceDocument.RefHB.Link(data.RefHB)}");
+            TestContext.Current!.Output.WriteLine($"Referenzhandbuch 2.4: {ReferenceDocument.RefHB.Link(data.RefHB)}");
+            wroteAnything = true;
+        }
+
+        if (data.RefHB23 is not null)
+        {
+            TestContext.Current!.Output.WriteLine($"Referenzhandbuch 2.3: {ReferenceDocument.RefHB23.Link(data.RefHB23)}");
             wroteAnything = true;
         }
 

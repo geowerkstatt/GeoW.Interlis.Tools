@@ -16,6 +16,7 @@ public class AssociationTest
             END Test;
             """,
             RefHB: "3.7.1-1",
+            RefHB23: "2.7.1-1",
             Expected: new AssociationDef
             {
                 Name = "Test",
@@ -38,6 +39,7 @@ public class AssociationTest
             END Test_A;
             """,
             RefHB: "3.7.1-1",
+            RefHB23: "2.7.1-1",
             Expected: new AssociationDef
             {
                 Name = "Test_A",
@@ -67,6 +69,7 @@ public class AssociationTest
             END;
             """,
             RefHB: "3.7.1-1",
+            RefHB23: "2.7.1-1",
             Expected: new AssociationDef
             {
                 Name = "DocumentAction",
@@ -112,6 +115,7 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.1-3",
+            RefHB23: "2.7.1-3",
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -163,6 +167,7 @@ public class AssociationTest
             END A1;
             """,
             RefHB: "3.7.1-7",
+            RefHB23: "2.7.1-6",
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -203,6 +208,7 @@ public class AssociationTest
             END A1;
             """,
             RefHB: "3.7.1-10",
+            RefHB23: "2.7.1-8",
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -241,6 +247,7 @@ public class AssociationTest
             END Test;
             """,
             RefHB: "3.7.1-14",
+            RefHB23: "2.7.1-11",
             Expected: new AssociationDef
             {
                 Name = "Test",
@@ -291,6 +298,7 @@ public class AssociationTest
             END A1;
             """,
             RefHB: "3.7.1-15",
+            RefHB23: "2.7.1-12",
             Expected: new AssociationDef
             {
                 Name = "A1",
@@ -308,6 +316,7 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.1-16",
+            RefHB23: "2.7.1-13",
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -359,6 +368,7 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.1-16",
+            RefHB23: "2.7.1-13",
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -412,6 +422,7 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.1-16",
+            RefHB23: "2.7.1-13",
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -464,7 +475,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Role value takes a factor, not an expression",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Target =
@@ -490,6 +500,7 @@ public class AssociationTest
                 "Could not resolve 'thePath' in 'Model.Topic.A' at 10:30-10:37",
             ],
             RefHB: "3.7.1-16",
+            RefHB23: "2.7.1-13",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -501,6 +512,7 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.2-3",
+            RefHB23: "2.7.2-5",
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -553,6 +565,7 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.2-4",
+            RefHB23: "2.7.2-6",
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -605,6 +618,7 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.4-1",
+            RefHB23: "2.7.4-1",
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -656,6 +670,7 @@ public class AssociationTest
             END A;
             """,
             RefHB: "3.7.5-1",
+            RefHB23: "2.7.5-1",
             Expected: new AssociationDef
             {
                 Name = "A",
@@ -702,7 +717,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Association role to ANYSTRUCTURE is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Target =
@@ -720,12 +734,12 @@ public class AssociationTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Assoc -> role2' at 8:12-8:34: ANYSTRUCTURE is not allowed as an association role target."],
             RefHB: "3.7.1",
+            RefHB23: "2.7.1",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Association extending itself",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS X =
@@ -740,6 +754,7 @@ public class AssociationTest
                 too: its single-pass name resolution can not even resolve the self-reference).
                 """,
             RefHB: "3.7.1-7",
+            RefHB23: "2.7.1-6",
             ExpectedErrors: ["Type check error in 'Model.Topic.a' at 6:8-7:14: the association transitively EXTENDS itself."],
             AssertOutput: false));
 
@@ -747,7 +762,6 @@ public class AssociationTest
         yield return FullFile(new(
             "Extended role narrows cardinality and keeps the order",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS X =
@@ -769,12 +783,12 @@ public class AssociationTest
                 the link population and declaring the link set ORDERED are both restrictions.
                 """,
             RefHB: "3.7.1-7",
+            RefHB23: "2.7.1-6",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extended role drops the inherited order",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS X =
@@ -792,13 +806,13 @@ public class AssociationTest
             END Model.
             """,
             RefHB: "3.7.4-1",
+            RefHB23: "2.7.4-1",
             ExpectedErrors: ["Type check error in 'Model.Topic.A2 -> rx' at 13:12-13:31: an unordered role can not extend an ordered one."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extended role widens the cardinality",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS X =
@@ -816,14 +830,12 @@ public class AssociationTest
             END Model.
             """,
             RefHB: "3.7.1-7",
+            RefHB23: "2.7.1-6",
             ExpectedErrors: ["Type check error in 'Model.Topic.A2 -> rx' at 13:12-13:38: the cardinality must not be wider than the inherited cardinality."],
             AssertOutput: false));
 
 
-        yield return FullFile(new(
-            "Role targeting a NO OID class",
-            """
-            INTERLIS 2.4;
+        const string roleTargetingNoOidClass = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS N =
@@ -837,12 +849,17 @@ public class AssociationTest
                     END a;
                 END Topic;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Role targeting a NO OID class",
+            roleTargetingNoOidClass,
             Description: """
                 NO OID declares the class's object identification unstable, and as a consequence no relationships
                 may be defined onto the class (RefHB 3.5.3-2).
                 """,
             RefHB: "3.5.3-2",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Type check error in 'Model.Topic.a -> rn' at 10:12-10:20: can not reference 'N' because it has no stable object identification (NO OID)."],
             Ili2cDivergenceReason: """
                 ili2c accepts roles targeting classes declared with NO OID; RefHB 3.5.3-2 states such references
@@ -850,10 +867,63 @@ public class AssociationTest
                 """,
             AssertOutput: false));
 
+        yield return FullFile(new(
+            "Role targeting a NO OID class is accepted",
+            roleTargetingNoOidClass,
+            Description: """
+                RefHB 2.3 2.5.3-2 introduces NO OID ("dass keine Objektidentifikationen gefragt sind") without the
+                consequence RefHB 2.4 3.5.3-2 adds, that no relationships or references may be defined onto such a
+                class; no other paragraph of RefHB 2.3 states it, so the role is accepted.
+                """,
+            RefHB23: "2.5.3-2",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        const string roleTargetingModelLevelClass = """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                CLASS Base (ABSTRACT) =
+                END Base;
+                TOPIC Topic =
+                    CLASS Item EXTENDS Model.Base =
+                    END Item;
+                    CLASS Owner =
+                    END Owner;
+                    ASSOCIATION OwnerBase =
+                        owner -- {0..1} Owner;
+                        base -- {0..*} Model.Base;
+                    END OwnerBase;
+                END Topic;
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Role targeting a class defined outside a topic",
+            roleTargetingModelLevelClass,
+            Description: "RefHB 2.4 lets a role target any class (3.7.1-1), also one defined directly in the model (3.5.3-6).",
+            RefHB: "3.5.3-6",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Role targeting a class defined outside a topic is rejected",
+            roleTargetingModelLevelClass,
+            Description: """
+                For classes defined outside topics (directly in the model) RefHB 2.3 states: "Es ist auch nicht
+                zulässig, Assoziationen zu solchen Klassen zu definieren" (2.5.3-6). RefHB 2.4 3.5.3-6 dropped the
+                sentence. The role onto the topic's own class is fine.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Topic.OwnerBase -> base' at 12:12-12:38: an association can not reference the class 'Base' defined outside a topic in INTERLIS 2.3."],
+            RefHB23: "2.5.3-6",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c 2.3 accepts an association role onto a class defined directly in the model; RefHB 2.3 2.5.3-6
+                forbids associations to such classes, so we reject.
+                """,
+            AssertOutput: false));
+
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 {fragment}

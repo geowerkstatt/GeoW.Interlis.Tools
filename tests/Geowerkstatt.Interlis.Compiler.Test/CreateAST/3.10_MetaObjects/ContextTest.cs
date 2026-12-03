@@ -17,6 +17,7 @@ public class ContextTest
                 exercises the comparison with both compilers accepting.
                 """,
             RefHB: "3.8.8-27",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<ContextDef>
             {
                 new ContextDef
@@ -40,7 +41,6 @@ public class ContextTest
         yield return FullFile(new(
             "Context with generic and concrete coordinates",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     GCoord (GENERIC) = COORD NUMERIC, NUMERIC;
@@ -50,12 +50,12 @@ public class ContextTest
             END Model.
             """,
             RefHB: "3.8.8-27",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Reference system axis Unit parameter",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -73,12 +73,12 @@ public class ContextTest
                 parameter Unit (NUMERIC) is allowed, modelled as an AXIS-like structure parameter.
                 """,
             RefHB: "3.10.2.1-1",
+            RefHB23: "2.10.2.1-1",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Signature parameter METAOBJECT",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Sign =
@@ -94,12 +94,12 @@ public class ContextTest
                 modelled as IsMetaObject with no explicit target — like the predefined SIGN class's own Sign parameter.
                 """,
             RefHB: "3.10.2.2-4",
+            RefHB23: "2.10.2.2-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Signature parameter METAOBJECT OF",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS OtherSign =
@@ -115,12 +115,12 @@ public class ContextTest
                 ParameterDef: signature parameter referencing another meta-object (METAOBJECT OF MetaObject-ClassRef).
                 """,
             RefHB: "3.10.2.2-4",
+            RefHB23: "2.10.2.2-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Signature parameter defined like an attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Sign =
@@ -135,12 +135,12 @@ public class ContextTest
                 numeric attribute type).
                 """,
             RefHB: "3.10.2.2-2",
+            RefHB23: "2.10.2.2-2",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Refsystem model metaobject base class",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Systems (ABSTRACT) =
                     CLASS MetaObject (ABSTRACT) =
@@ -156,12 +156,12 @@ public class ContextTest
                 topic). Models the canonical INTERLIS.METAOBJECT definition self-contained.
                 """,
             RefHB: "3.10.3-2",
+            RefHB23: "2.10.3-2",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Refsystem model axis structure",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -176,12 +176,12 @@ public class ContextTest
             """,
             Description: "RefHB 3.10.3-4/-5: AXIS structure with a Unit parameter inside a REFSYSTEM MODEL.",
             RefHB: "3.10.3-4",
+            RefHB23: "2.10.3-3",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Refsystem model extends predefined classes",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -204,13 +204,13 @@ public class ContextTest
                 extends references resolve.
                 """,
             RefHB: "3.10.3-6",
+            RefHB23: "2.10.3-4",
             Ili2cDivergenceReason: "ili2c demands that a unit concretizing the predefined AXIS/SCALSYSTEM parameter (base unit INTERLIS.ANYUNIT) explicitly EXTENDS ANYUNIT and rejects a unit with its own abstract root; RefHB 3.9.1-4 states every unit inherits ANYUNIT implicitly without declaring it, so we accept.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Refsystem model coordinate system with axis list",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -232,12 +232,12 @@ public class ContextTest
                 not extending the predefined COORDSYSTEM).
                 """,
             RefHB: "3.10.3-7",
+            RefHB23: "2.10.3-5",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Refsystem model scalar system extends predefined",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -255,13 +255,13 @@ public class ContextTest
                 model, so the extends reference resolves.
                 """,
             RefHB: "3.10.3-9",
+            RefHB23: "2.10.3-6",
             Ili2cDivergenceReason: "ili2c demands that a unit concretizing the predefined AXIS/SCALSYSTEM parameter (base unit INTERLIS.ANYUNIT) explicitly EXTENDS ANYUNIT and rejects a unit with its own abstract root; RefHB 3.9.1-4 states every unit inherits ANYUNIT implicitly without declaring it, so we accept.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Refsystem model scalar system class",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Temperature (ABSTRACT);
@@ -280,12 +280,12 @@ public class ContextTest
                 predefined INTERLIS.SCALSYSTEM, so both compilers accept it).
                 """,
             RefHB: "3.10.3-10",
+            RefHB23: "2.10.3-6",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Basket-declared meta object reference is accepted",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -313,12 +313,12 @@ public class ContextTest
                 form and reject the undeclared name.
                 """,
             RefHB: "3.10.1-2",
+            RefHB23: "2.10.1-3",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Meta object declared by an inherited basket is accepted",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC HeightSystems =
                     CLASS HeightSystem EXTENDS INTERLIS.SCALSYSTEM =
@@ -339,12 +339,12 @@ public class ContextTest
                 runtime searches the concrete container first, then the inherited ones).
                 """,
             RefHB: "3.10.1-3",
+            RefHB23: "2.10.1-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Undeclared meta object in a basket reference is reported",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC HeightSystems =
                     CLASS HeightSystem EXTENDS INTERLIS.SCALSYSTEM =
@@ -361,12 +361,12 @@ public class ContextTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Height' at 13:8-13:50: the basket 'Heights' does not declare the meta object 'LFP1'."],
             RefHB: "3.10.1-3",
+            RefHB23: "2.10.1-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Basket-declared meta object reference with axis is accepted",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -389,13 +389,13 @@ public class ContextTest
             """,
             Description: "The meta-object form allows an axis index ({basket.metaObject[n]}).",
             RefHB: "3.8.5-19",
+            RefHB23: "2.8.5-23",
             Ili2cDivergenceReason: "ili2c can not parse the axis index of the meta-object reference-system form (expecting '}', found '[') although RefHB 3.8.5-19 allows it in both RefSys forms, so it rejects what we accept.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Numeric value references coordinate system",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -428,12 +428,12 @@ public class ContextTest
                 """,
             ExpectedErrors: ["Could not resolve 'reference 'RefModel.CoordSystems.HeightSystem' from Model' at 24:40-24:74"],
             RefHB: "3.10.3-11",
+            RefHB23: "2.10.3-7",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Numeric value references coordinate system axis",
             """
-            INTERLIS 2.4;
             REFSYSTEM MODEL RefModel (en) AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Meter (ABSTRACT);
@@ -465,11 +465,31 @@ public class ContextTest
                 """,
             ExpectedErrors: ["Could not resolve 'reference 'RefModel.CoordSystems' from Model' at 24:41-24:62"],
             RefHB: "3.10.3-11",
+            RefHB23: "2.10.3-7",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Context in an INTERLIS 2.3 model",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                CONTEXT Ctx =
+                    GCoord = CCoord;
+            END Model.
+            """,
+            Description: """
+                The ModelDef of RefHB 2.3 has no ContextDef (2.5.1-9; RefHB 2.4 3.5.1-9 and 3.8.8-26 added it), and CONTEXT
+                is a name in INTERLIS 2.3 (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 definition is a syntax error
+                plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 3:4-3:11 mismatched input 'CONTEXT' expecting {'CHARSET', 'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'IMPORTS', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW', 'XMLNS'}."],
+            ExpectedInfo: ["'CONTEXT' at 3:4-3:11 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8.8-26",
+            RefHB23: "2.5.1-9",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             {fragment}
         END Model.

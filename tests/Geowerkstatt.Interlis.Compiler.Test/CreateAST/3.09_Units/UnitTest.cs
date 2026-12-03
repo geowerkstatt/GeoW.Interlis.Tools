@@ -13,6 +13,7 @@ public class UnitTest
             "Abstract base unit",
             "Length (ABSTRACT);",
             RefHB: "3.9.1-1",
+            RefHB23: "2.9.1-1",
             Expected: new UnitDef
             {
                 Name = "Length",
@@ -26,6 +27,7 @@ public class UnitTest
             "Length [m] (ABSTRACT);",
             ExpectedErrors: ["Compile error at 1:11-1:12 mismatched input '(' expecting {';', '=', 'EXTENDS'}."],
             RefHB: "3.9.1-1",
+            RefHB23: "2.9.1-1",
             Expected: new UnitDef
             {
                 Name = "m",
@@ -37,7 +39,6 @@ public class UnitTest
         yield return FullFile(new(
             "Extended specific unit",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 UNIT
                     Meter [m];
@@ -46,12 +47,14 @@ public class UnitTest
             """,
             ExpectedErrors: ["Type check error in 'ModelName.x' at 5:8-5:32: can not extend 'ModelName.m' because it is not ABSTRACT."],
             RefHB: "3.9.1-1",
+            RefHB23: "2.9.1-1",
             AssertOutput: false));
 
         yield return Rule(new(
             "Extending base unit",
             "Meter [m] EXTENDS Length;",
             RefHB: "3.9.1-3",
+            RefHB23: "2.9.1-3",
             Expected: new UnitDef
             {
                 Name = "m",
@@ -68,6 +71,7 @@ public class UnitTest
             Temperature (ABSTRACT);
             """,
             RefHB: "3.9.1-3",
+            RefHB23: "2.9.1-3",
             Ech0117: "5-22",
             Expected: new UnitDef
             {
@@ -83,6 +87,7 @@ public class UnitTest
             "Derived unit",
             "AngleDegree [deg] = 360 / 2 / PI [rad];",
             RefHB: "3.9.2-1",
+            RefHB23: "2.9.2-1",
             Expected: new UnitDef
             {
                 Name = "deg",
@@ -110,6 +115,7 @@ public class UnitTest
             "Function defined unit",
             "Celsius = FUNCTION // conv // [K];",
             RefHB: "3.9.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new UnitDef
             {
                 Name = "Celsius",
@@ -123,6 +129,7 @@ public class UnitTest
             "Derived unit single constant",
             "Kilometer [km] = 1000 [m];",
             RefHB: "3.9.2-2",
+            RefHB23: "2.9.2-2",
             Expected: new UnitDef
             {
                 Term = "Kilometer",
@@ -143,6 +150,7 @@ public class UnitTest
             "Derived unit constant division",
             "Centimeter [cm] = 1 / 100 [m];",
             RefHB: "3.9.2-3",
+            RefHB23: "2.9.2-2",
             Expected: new UnitDef
             {
                 Term = "Centimeter",
@@ -171,6 +179,7 @@ public class UnitTest
             "Derived unit decimal constant with line comment",
             "Inch [in] = 0.0254 [m]; !! 1 Zoll ist 2.54 cm",
             RefHB: "3.9.2-4",
+            RefHB23: "2.9.2-2",
             Expected: new UnitDef
             {
                 Term = "Inch",
@@ -191,6 +200,7 @@ public class UnitTest
             "Function derived unit with short name",
             "Fahrenheit [oF] = FUNCTION // (oF + 459.67) / 1.8 // [K];",
             RefHB: "3.9.2-5",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new UnitDef
             {
                 Term = "Fahrenheit",
@@ -204,6 +214,7 @@ public class UnitTest
             "Abstract composed unit",
             "Area (ABSTRACT) = (Length * Length);",
             RefHB: "3.9.3-1",
+            RefHB23: "2.9.3-1",
             Expected: new UnitDef
             {
                 Name = "Area",
@@ -222,6 +233,7 @@ public class UnitTest
             "Composed unit",
             "KilometersPerHour [kmh] EXTENDS Speed = (km / h);",
             RefHB: "3.9.3-1",
+            RefHB23: "2.9.3-1",
             Expected: new UnitDef
             {
                 Name = "kmh",
@@ -240,6 +252,7 @@ public class UnitTest
             "Abstract composed unit with division",
             "Speed (ABSTRACT) = ( Length / Time );",
             RefHB: "3.9.3-3",
+            RefHB23: "2.9.3-3",
             Expected: new UnitDef
             {
                 Term = "Speed",
@@ -258,6 +271,7 @@ public class UnitTest
             "Composed unit with multiple multiplications",
             "Volume (ABSTRACT) = ( Length * Length * Length );",
             RefHB: "3.9.3-7",
+            RefHB23: "2.9.3-7",
             Expected: new UnitDef
             {
                 Term = "Volume",
@@ -281,6 +295,7 @@ public class UnitTest
             "Composed unit with multiple divisions",
             "Acceleration (ABSTRACT) = ( Length / Time / Time );",
             RefHB: "3.9.3-7",
+            RefHB23: "2.9.3-7",
             Expected: new UnitDef
             {
                 Term = "Acceleration",
@@ -304,6 +319,7 @@ public class UnitTest
             "Composed unit with qualified unit reference",
             "kmh [kmh] EXTENDS Speed = ( OtherModel.km / OtherModel.h );",
             RefHB: "3.9.3-8",
+            RefHB23: "2.9.3-8",
             Expected: new UnitDef
             {
                 Term = "kmh",
@@ -321,7 +337,6 @@ public class UnitTest
         yield return FullFile(new(
             "Define and use units",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 UNIT
                     Length (ABSTRACT);
@@ -331,6 +346,7 @@ public class UnitTest
                     Height = 0.00 .. 10.00 [m];
             END ModelName.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var lengthUnit = new UnitDef { Name = "Length", Term = "Length", Properties = { Property.Abstract } };
@@ -381,7 +397,6 @@ public class UnitTest
         yield return FullFile(new(
             "Unit extending itself",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     u (ABSTRACT) EXTENDS u;
@@ -392,13 +407,13 @@ public class UnitTest
                 single-pass name resolution can not even resolve the self-reference).
                 """,
             RefHB: "3.9.1-4",
+            RefHB23: "2.9.1-4",
             ExpectedErrors: ["Type check error in 'Model.u' at 4:8-4:31: the unit transitively EXTENDS itself."],
             AssertOutput: false));
 
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             UNIT
                 {fragment}

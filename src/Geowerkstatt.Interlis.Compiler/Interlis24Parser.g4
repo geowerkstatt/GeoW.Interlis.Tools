@@ -303,9 +303,11 @@ attributePathConst
     ;
 
 lineType
+    // RefHB 2.3 2.8.12.2-20/-27: the trailing LineAttrDef ('LINE' 'ATTRIBUTES' Structure-Name) exists only in
+    // INTERLIS 2.3 (RefHB 2.4 1.2-23 removed it); the syntax version check rejects it in 2.4 files.
     : ((SURFACE | AREA | MULTISURFACE | MULTIAREA) | (DIRECTED? (POLYLINE | MULTIPOLYLINE))) lineForm? (
         VERTEX vertexType=definitionRef
-    )? (WITHOUT OVERLAPS ('>' numeric)?)?
+    )? (WITHOUT OVERLAPS ('>' numeric)?)? (LINE ATTRIBUTES lineAttributes=definitionRef)?
     ;
 
 lineForm

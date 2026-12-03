@@ -12,6 +12,7 @@ public class TextTypeTest
             "Text attribute",
             "Attr : TEXT*12;",
             RefHB: "3.8.1-1",
+            RefHB23: "2.8.1-1",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -23,6 +24,7 @@ public class TextTypeTest
             "Text attribute without length",
             "Attr : TEXT;",
             RefHB: "3.8.1-1",
+            RefHB23: "2.8.1-1",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -34,6 +36,7 @@ public class TextTypeTest
             "MText attribute without length",
             "Attr : MTEXT;",
             RefHB: "3.8.1-3",
+            RefHB23: "2.8.1-3",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -50,6 +53,7 @@ public class TextTypeTest
             "MText attribute with length",
             "Attr : MTEXT*20;",
             RefHB: "3.8.1-3",
+            RefHB23: "2.8.1-3",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -67,6 +71,7 @@ public class TextTypeTest
             "Name attribute",
             "Attr : NAME;",
             RefHB: "3.8.1-6",
+            RefHB23: "2.8.1-6",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -83,6 +88,7 @@ public class TextTypeTest
             "Uri attribute",
             "Attr : URI;",
             RefHB: "3.8.1-7",
+            RefHB23: "2.8.1-7",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -98,7 +104,6 @@ public class TextTypeTest
         yield return FullFile(new(
             "Uri and Name domains as final text ranges",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 MyUri (FINAL) = TEXT*1023;
@@ -106,11 +111,11 @@ public class TextTypeTest
             END Model.
             """,
             RefHB: "3.8.1-8",
+            RefHB23: "2.8.1-8",
             AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

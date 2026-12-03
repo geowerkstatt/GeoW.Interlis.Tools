@@ -12,6 +12,7 @@ public class EnumerationTypeTest
             "Enumeration attribute",
             "Attr : MANDATORY (red (lightRed, darkRed), green, blue (lightBlue, darkBlue : FINAL)) ORDERED;",
             RefHB: "3.8.2-1",
+            RefHB23: "2.8.2-1",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -53,6 +54,7 @@ public class EnumerationTypeTest
             "Farben enumeration worked example",
             "Attr : (rot (dunkelrot, orange, karmin), gelb, gruen (hellgruen, dunkelgruen));",
             RefHB: "3.8.2-2",
+            RefHB23: "2.8.2-2",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -91,6 +93,7 @@ public class EnumerationTypeTest
             "Enumeration with arbitrary nesting depth",
             "Attr : (a (a1 (a1x, a1y), a2), b);",
             RefHB: "3.8.2-5",
+            RefHB23: "2.8.2-5",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -127,6 +130,7 @@ public class EnumerationTypeTest
             "Circular enumeration",
             "Attr : (Werktage (Montag, Dienstag), Sonntag) CIRCULAR;",
             RefHB: "3.8.2-6",
+            RefHB23: "2.8.2-6",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -155,7 +159,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "All of enumeration worked example",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Lage = (unten, mitte, oben) ORDERED;
@@ -166,12 +169,14 @@ public class EnumerationTypeTest
             END Model.
             """,
             RefHB: "3.8.2-10",
+            RefHB23: "2.8.2-10",
             AssertOutput: false));
 
         yield return Rule(new(
             "Ordered enumeration",
             "Attr : (unten, mitte, oben) ORDERED;",
             RefHB: "3.8.2-12",
+            RefHB23: "2.8.2-12",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -194,6 +199,7 @@ public class EnumerationTypeTest
             "All of enumeration type",
             "Attr : ALL OF Wochentage;",
             RefHB: "3.8.2-13",
+            RefHB23: "2.8.2-13",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -211,6 +217,7 @@ public class EnumerationTypeTest
             "Enumeration with final marker on whole enumeration",
             "Attr : (red, green, blue : FINAL);",
             RefHB: "3.8.2-14",
+            RefHB23: "2.8.2-14",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -231,7 +238,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Enumeration extension worked example",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot,
@@ -245,6 +251,7 @@ public class EnumerationTypeTest
             END Model.
             """,
             RefHB: "3.8.2-22",
+            RefHB23: "2.8.2-22",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -256,6 +263,7 @@ public class EnumerationTypeTest
                 enumeration extensions, as this one is (both compilers reject the full file).
                 """,
             RefHB: "3.8.2-17",
+            RefHB23: "2.8.2-17",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -290,7 +298,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Dotted element name in a primary definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot.dunkelrot (hell, dunkel));
@@ -301,13 +308,13 @@ public class EnumerationTypeTest
                 definition can not use one.
                 """,
             RefHB: "3.8.2-17",
+            RefHB23: "2.8.2-17",
             ExpectedErrors: ["Type check error in 'Model.Farbe' at 4:4-4:43: the dotted element name '#rot.dunkelrot' is only allowed in an extension of an enumeration."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extension refines inherited elements via dotted names",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot (tief), orange), gelb);
@@ -319,12 +326,12 @@ public class EnumerationTypeTest
                 sub-enumeration, exactly like refining via authored nesting (gelb).
                 """,
             RefHB: "3.8.2-18",
+            RefHB23: "2.8.2-18",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Dotted names must identify inherited elements",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -336,6 +343,7 @@ public class EnumerationTypeTest
                 are added with plain names and authored nesting.
                 """,
             RefHB: "3.8.2-17",
+            RefHB23: "2.8.2-17",
             ExpectedErrors:
             [
                 "Type check error in 'Model.FarbePlus' at 5:4-5:70: the dotted element name '#violett.hell' must identify an element of the inherited enumeration.",
@@ -350,7 +358,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Dotted element name without a sub-enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -362,6 +369,7 @@ public class EnumerationTypeTest
                 enumeration; without one it merely re-lists the inherited element (ili2c reports both too).
                 """,
             RefHB: "3.8.2-17",
+            RefHB23: "2.8.2-17",
             ExpectedErrors:
             [
                 "Type check error in 'Model.FarbePlus' at 5:4-5:46: the dotted element name '#rot.dunkelrot' must define a sub-enumeration.",
@@ -372,7 +380,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Re-listing inherited elements without extending them",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -384,6 +391,7 @@ public class EnumerationTypeTest
                 the leaf 'gelb' or the nested leaf 'dunkelrot' unchanged duplicates it.
                 """,
             RefHB: "3.8.2-17",
+            RefHB23: "2.8.2-17",
             ExpectedErrors:
             [
                 "Type check error in 'Model.FarbePlus' at 5:4-5:54: the element '#gelb' is already defined by the inherited enumeration.",
@@ -394,13 +402,13 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Duplicate elements in a primary definition",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (a, a), rot (b));
             END Model.
             """,
             RefHB: "3.8.2-5",
+            RefHB23: "2.8.2-5",
             ExpectedErrors:
             [
                 "Type check error in 'Model.Farbe' at 4:4-4:34: duplicate enumeration element '#rot.a'.",
@@ -411,7 +419,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Duplicate element within one extension",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot);
@@ -419,6 +426,7 @@ public class EnumerationTypeTest
             END Model.
             """,
             RefHB: "3.8.2-5",
+            RefHB23: "2.8.2-5",
             ExpectedErrors: ["Type check error in 'Model.FarbePlus' at 5:4-5:41: duplicate enumeration element '#neu'."],
             Ili2cDivergenceReason: """
                 ili2c only checks an extension's elements against the inherited enumeration and accepts re-defining
@@ -430,7 +438,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Same inherited leaf refined twice in one extension",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb);
@@ -443,6 +450,7 @@ public class EnumerationTypeTest
                 even though each occurrence legally refines the inherited 'gelb'.
                 """,
             RefHB: "3.8.2-5",
+            RefHB23: "2.8.2-5",
             ExpectedErrors: ["Type check error in 'Model.FarbePlus' at 5:4-5:59: duplicate enumeration element '#gelb'."],
             Ili2cDivergenceReason: """
                 ili2c merges repeated deltas for the same inherited element and accepts; RefHB 3.8.2-5 requires
@@ -453,7 +461,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extension adds to a FINAL enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb : FINAL);
@@ -461,13 +468,13 @@ public class EnumerationTypeTest
             END Model.
             """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             ExpectedErrors: ["Type check error in 'Model.FarbePlus' at 5:4-5:37: can not add the element '#blau' because the inherited enumeration is FINAL."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extension adds to a FINAL sub-enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot, orange : FINAL), gelb);
@@ -475,13 +482,13 @@ public class EnumerationTypeTest
             END Model.
             """,
             RefHB: "3.8.2-27",
+            RefHB23: "2.8.2-27",
             ExpectedErrors: ["Type check error in 'Model.FarbePlus' at 5:4-5:45: can not add the element '#rot.karmin' because the inherited sub-enumeration 'rot' is FINAL."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "FINAL marker without new elements finalizes the enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb);
@@ -494,13 +501,13 @@ public class EnumerationTypeTest
                 the further extension can not add elements any more.
                 """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             ExpectedErrors: ["Type check error in 'Model.FarbePlusPlus' at 6:4-6:45: can not add the element '#blau' because the inherited enumeration is FINAL."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "FINAL marker on an element without a sub-enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb, blau, transparent (FINAL));
@@ -513,6 +520,7 @@ public class EnumerationTypeTest
                 can be.
                 """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             ExpectedErrors: ["Type check error in 'Model.Farbe' at 4:4-4:51: the element '#transparent' has no sub-enumeration to declare FINAL."],
             Ili2cDivergenceReason: """
                 ili2c accepts the bare (FINAL) on an element without a sub-enumeration and silently drops the
@@ -524,7 +532,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "FINAL marker on an inherited leaf",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -537,6 +544,7 @@ public class EnumerationTypeTest
                 there is nothing to freeze — both would only lose their value to an empty FINAL sub-enumeration.
                 """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             ExpectedErrors:
             [
                 "Type check error in 'Model.FarbePlus' at 5:4-5:58: the element '#gelb' has no sub-enumeration to declare FINAL.",
@@ -552,7 +560,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Refining a leaf inside a FINAL enumeration stays legal",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb : FINAL);
@@ -568,12 +575,12 @@ public class EnumerationTypeTest
                 unmarked sub-enumeration (ili2c agrees).
                 """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             AssertOutput: false));
 
         yield return FullFile(new(
             "FINAL transfers through a dotted refinement",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot (dunkelrot), gelb);
@@ -582,13 +589,13 @@ public class EnumerationTypeTest
             END Model.
             """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             ExpectedErrors: ["Type check error in 'Model.FarbePlusPlus' at 6:4-6:60: can not add the element '#rot.dunkelrot.neu' because the inherited sub-enumeration 'rot.dunkelrot' is FINAL."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Element added by an intermediate extension is inherited",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot);
@@ -597,13 +604,13 @@ public class EnumerationTypeTest
             END Model.
             """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             ExpectedErrors: ["Type check error in 'Model.FarbePlusPlus' at 6:4-6:45: the element '#blau' is already defined by the inherited enumeration."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extending a CIRCULAR enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Wochentage = (Werktage, Sonntag) CIRCULAR;
@@ -616,6 +623,7 @@ public class EnumerationTypeTest
                 both extensions are rejected.
                 """,
             RefHB: "3.8.2-20",
+            RefHB23: "2.8.2-20",
             ExpectedErrors:
             [
                 "Type check error in 'Model.WochentagePlus' at 5:4-5:51: a CIRCULAR enumeration can not be extended.",
@@ -630,7 +638,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Extension of a CIRCULAR enumeration that only refines a leaf",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Wochentage = (Werktage, Sonntag) CIRCULAR;
@@ -643,6 +650,7 @@ public class EnumerationTypeTest
                 with the new leaves.
                 """,
             RefHB: "3.8.2-20",
+            RefHB23: "2.8.2-20",
             ExpectedErrors: ["Type check error in 'Model.WochentagePlus' at 5:4-5:72: a CIRCULAR enumeration can not be extended."],
             Ili2cDivergenceReason: """
                 ili2c accepts extensions of circular enumerations; RefHB 3.8.2-20 states circular enumerations can
@@ -653,7 +661,6 @@ public class EnumerationTypeTest
         yield return FullFile(new(
             "Enumeration extending an ALL OF domain",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Farbe = (rot, gelb);
@@ -666,13 +673,13 @@ public class EnumerationTypeTest
                 enumeration can not extend it (ili2c: enumeration types can only extend other enumeration types).
                 """,
             RefHB: "3.8.2-13",
+            RefHB23: "2.8.2-13",
             ExpectedErrors: ["Type check error in 'Model.WertePlus' at 6:4-6:36: the domain must be of the same kind as its base 'Werte'."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extended attribute refines the inherited enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 CLASS ClassA =
@@ -689,12 +696,12 @@ public class EnumerationTypeTest
                 following the same rules as an enumeration domain extension.
                 """,
             RefHB: "3.8.2-18",
+            RefHB23: "2.8.2-18",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extended attribute adds to a FINAL inherited enumeration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 CLASS ClassA =
@@ -707,13 +714,13 @@ public class EnumerationTypeTest
             END Model.
             """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             ExpectedErrors: ["Type check error in 'Model.Topic.ClassB -> attr' at 8:6-8:31: can not add the element '#blau' because the inherited enumeration is FINAL."],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Extended attribute inherits the delta of an intermediate extension",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 CLASS ClassA =
@@ -733,6 +740,7 @@ public class EnumerationTypeTest
                 enumeration duplicates it.
                 """,
             RefHB: "3.8.2-19",
+            RefHB23: "2.8.2-19",
             ExpectedErrors: ["Type check error in 'Model.Topic.ClassC -> attr' at 11:6-11:31: the element '#blau' is already defined by the inherited enumeration."],
             AssertOutput: false));
 
@@ -740,6 +748,7 @@ public class EnumerationTypeTest
             "Horizontal alignment type",
             "Attr : HALIGNMENT;",
             RefHB: "3.8.3-6",
+            RefHB23: "2.8.3-7",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -755,6 +764,7 @@ public class EnumerationTypeTest
             "Vertical alignment type",
             "Attr : VALIGNMENT;",
             RefHB: "3.8.3-6",
+            RefHB23: "2.8.3-7",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -768,7 +778,6 @@ public class EnumerationTypeTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

@@ -15,6 +15,7 @@ public class DomainTest
             text = TEXT * 12;
             """,
             RefHB: "3.8-1",
+            RefHB23: "2.8-1",
             Expected: new DomainDef
             {
                 Name = "text",
@@ -32,6 +33,7 @@ public class DomainTest
                     !!minLength: INTERLIS.len(THIS) > 6;
             """,
             RefHB: "3.8-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new DomainDef
             {
                 Name = "text",
@@ -70,6 +72,7 @@ public class DomainTest
             "Generic coordinate domain",
             "Koord (GENERIC) = COORD NUMERIC;",
             RefHB: "3.8-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new DomainDef
             {
                 Name = "Koord",
@@ -93,6 +96,7 @@ public class DomainTest
             "Final numeric domain",
             "Wert (FINAL) = 0 .. 100;",
             RefHB: "3.8-4",
+            RefHB23: "2.8-4",
             Expected: new DomainDef
             {
                 Name = "Wert",
@@ -112,6 +116,7 @@ public class DomainTest
             "Abstract numeric domain",
             "Wert (ABSTRACT) = NUMERIC;",
             RefHB: "3.8-5",
+            RefHB23: "2.8-6",
             Expected: new DomainDef
             {
                 Name = "Wert",
@@ -128,6 +133,7 @@ public class DomainTest
             "Domain extends base domain",
             "GenWert EXTENDS Wert = 10.0 .. 100.0;",
             RefHB: "3.8-5",
+            RefHB23: "2.8-6",
             Expected: new DomainDef
             {
                 Name = "GenWert",
@@ -147,6 +153,7 @@ public class DomainTest
             "Mandatory domain type",
             "X = MANDATORY 0 .. 100;",
             RefHB: "3.8-10",
+            RefHB23: "2.8-10",
             Expected: new DomainDef
             {
                 Name = "X",
@@ -165,6 +172,7 @@ public class DomainTest
             "Domain ref qualified extends",
             "X EXTENDS OtherModel.OtherDomain = 0 .. 100;",
             RefHB: "3.8-12",
+            RefHB23: "2.8-12",
             Expected: new DomainDef
             {
                 Name = "X",
@@ -183,7 +191,12 @@ public class DomainTest
         yield return Rule(new(
             "OID any domain",
             "NOOID = OID ANY;",
+            Description: """
+                The NOOID declaration of RefHB 2.4 Anhang A-7 as a domain of a user model: the OID type syntax, the
+                same in both versions (RefHB 2.3 2.8.9-3); InternalModelTest covers the predefined model itself.
+                """,
             RefHB: "3.8.9-6",
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "NOOID",
@@ -199,7 +212,12 @@ public class DomainTest
         yield return Rule(new(
             "Abstract OID any extends",
             "ANYOID (ABSTRACT) EXTENDS NOOID = OID ANY;",
+            Description: """
+                The ANYOID declaration of RefHB 2.4 Anhang A-7 as a domain of a user model. In the ili2c comparison
+                the wrapping model has no domain NOOID, so both compilers reject the file.
+                """,
             RefHB: "3.8.9-8",
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "ANYOID",
@@ -217,7 +235,12 @@ public class DomainTest
         yield return Rule(new(
             "OID numeric range domain",
             "I32OID EXTENDS ANYOID = OID 0 .. 2147483647;",
+            Description: """
+                The I32OID declaration of RefHB 2.4 Anhang A-8 as a domain of a user model. In the ili2c comparison
+                the wrapping model has no domain ANYOID, so both compilers reject the file.
+                """,
             RefHB: "3.8.9-9",
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "I32OID",
@@ -243,7 +266,12 @@ public class DomainTest
         yield return Rule(new(
             "OID text domain",
             "STANDARDOID EXTENDS ANYOID = OID TEXT*16;",
+            Description: """
+                The STANDARDOID declaration of RefHB 2.4 Anhang A-8 as a domain of a user model. In the ili2c
+                comparison the wrapping model has no domain ANYOID, so both compilers reject the file.
+                """,
             RefHB: "3.8.9-10",
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "STANDARDOID",
@@ -267,7 +295,12 @@ public class DomainTest
         yield return Rule(new(
             "OID UUID text domain",
             "UUIDOID EXTENDS ANYOID = OID TEXT*36;",
+            Description: """
+                The UUIDOID declaration of RefHB 2.4 Anhang A-8 as a domain of a user model. In the ili2c comparison
+                the wrapping model has no domain ANYOID, so both compilers reject the file.
+                """,
             RefHB: "3.8.9-12",
+            RefHB23: "2.8.9-3",
             Expected: new DomainDef
             {
                 Name = "UUIDOID",
@@ -291,7 +324,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain extension of a different kind is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     num = 0 .. 10;
@@ -301,12 +333,12 @@ public class DomainTest
             Description: "Domain extension legality: an extension must restrict its base.",
             ExpectedErrors: ["Type check error in 'Model.txt' at 5:8-5:33: the domain must be of the same kind as its base 'num'."],
             RefHB: "3.8.1",
+            RefHB23: "2.8.1",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Domain extension widening the numeric range is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     narrow = 0 .. 10;
@@ -316,12 +348,12 @@ public class DomainTest
             Description: "Domain extension legality (RefHB 3.8.1): an extension must restrict its base.",
             ExpectedErrors: ["Type check error in 'Model.wide' at 5:8-5:38: the value range must not be wider than the inherited range."],
             RefHB: "3.8.5",
+            RefHB23: "2.8.5",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Domain extension widening the numeric range below double resolution is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     narrow = 0 .. 9007199254740992;
@@ -339,19 +371,21 @@ public class DomainTest
                 "Compile info at 5:30-5:31 The range <0 .. 9007199254740993> cannot be represented exactly by a double precision floating point number.",
             ],
             RefHB: "3.8.5-4",
+            RefHB23: "2.8.5-5",
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "Domain extension reducing precision is rejected",
-            """
-            INTERLIS 2.4;
+        const string reducingPrecision = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     precise = 0.000 .. 1000000.000;
                     normal EXTENDS precise = 0 .. 1000000;
                     lenient EXTENDS normal = 0.0000E7 .. 0.1000E7;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Domain extension reducing precision is rejected",
+            reducingPrecision,
             Description: "Domain extension legality (RefHB 3.8.1): an extension must restrict its base.",
             ExpectedErrors:
             [
@@ -359,13 +393,27 @@ public class DomainTest
                 "Type check error in 'Model.lenient' at 6:8-6:54: the domain must be of the same kind as its base 'normal'.",
             ],
             RefHB: "3.8.5",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c does not enforce the precision rule and accepts the coarser precision (and the notation change to mantissa form); RefHB 3.8.5-4 states the precision (Stellenzahl) may not be changed in an extension, so we reject.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Domain extension reducing precision",
+            reducingPrecision,
+            Description: """
+                RefHB 2.3 lets an extension change the precision as long as the rounded bounds stay inside the inherited
+                range (2.8.5-5/-6), so 'normal' is fine. 'lenient' still changes the notation to mantissa form, in which
+                values are transferred (2.8.5-4): a different kind of range, not a restriction of the base (2.8-5).
+                """,
+            ExpectedErrors: ["Type check error in 'Model.lenient' at 6:8-6:54: the domain must be of the same kind as its base 'normal'."],
+            RefHB23: "2.8.5-6",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: "ili2c accepts the notation change from decimal to mantissa form; a float range is transferred in mantissa notation (RefHB 2.3 2.8.5-4) and is therefore no restriction of the decimal base (2.8-5), so we reject.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Domain extension widening the text is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     short = TEXT*5;
@@ -380,12 +428,12 @@ public class DomainTest
                 "Type check error in 'Model.multi' at 6:8-6:38: an MTEXT can not extend a TEXT.",
             ],
             RefHB: "3.8.2",
+            RefHB23: "2.8.2",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Incomplete domain without ABSTRACT declaration is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     size = NUMERIC;
@@ -396,7 +444,8 @@ public class DomainTest
             Description: """
                 An incomplete value-range definition must be declared ABSTRACT — a bound-less NUMERIC counts as abstract
                 (RefHB 3.8.5-1), and a pure alias of an abstract domain concretizes nothing. Only coordinate ranges have
-                the GENERIC alternative (see the accepted "Generic coordinate domain" case).
+                the GENERIC alternative (see the accepted "Generic coordinate domain" case). RefHB 2.3 states the same
+                (2.8-3, 2.8.5-1).
                 """,
             ExpectedErrors:
             [
@@ -404,12 +453,12 @@ public class DomainTest
                 "Type check error in 'Model.width' at 6:8-6:41: must be declared ABSTRACT because its type is not fully defined.",
             ],
             RefHB: "3.8-3",
+            RefHB23: "2.8-3",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Open numeric domain concretized in either notation is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     size (ABSTRACT) = NUMERIC;
@@ -419,12 +468,12 @@ public class DomainTest
             """,
             Description: "A bound-less NUMERIC declares neither bounds nor notation, so it may be concretized in either notation.",
             RefHB: "3.8.5-6",
+            RefHB23: "2.8.5-7",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Bound-less extension of a concrete numeric domain is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     floatSize = 0.10E3 .. 0.99E5;
@@ -439,12 +488,12 @@ public class DomainTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.openFloat' at 5:8-5:57: an abstract NUMERIC can not extend a concrete numeric range."],
             RefHB: "3.8.5-1",
+            RefHB23: "2.8.5-1",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Domain extension changing the notation is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     fixedRange = 1.0 .. 9.9;
@@ -457,13 +506,13 @@ public class DomainTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.floatRange' at 5:8-5:57: the domain must be of the same kind as its base 'fixedRange'."],
             RefHB: "3.8.5-3",
+            RefHB23: "2.8.5-3",
             Ili2cDivergenceReason: "ili2c compares only the bounds of a numeric extension and accepts the notation change; the notation is part of the type for us (a mantissa range has no uniform grid, RefHB 3.8.5-3), so we reject.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Domain extending itself is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     a EXTENDS a = MANDATORY;
@@ -471,12 +520,12 @@ public class DomainTest
             """,
             ExpectedErrors: ["Type check error in 'Model.a' at 4:8-4:32: the domain transitively EXTENDS itself."],
             RefHB: "3.8.1",
+            RefHB23: "2.8.1",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Legal domain extensions are accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     flag = BOOLEAN;
@@ -498,12 +547,10 @@ public class DomainTest
                 (RefHB 3.8.13), and genuine range/length narrowing.
                 """,
             RefHB: "3.8.1",
+            RefHB23: "2.8.1",
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "Domain extension refining precision is rejected",
-            """
-            INTERLIS 2.4;
+        const string refiningPrecision = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     countryPopulation = 0.1E7 .. 0.1E10;
@@ -511,7 +558,11 @@ public class DomainTest
                     number = 5 .. 10;
                     precisionNumber EXTENDS number = 4.501 .. 10.499;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Domain extension refining precision is rejected",
+            refiningPrecision,
             Description: """
                 The precision may not be changed in either direction — refining is as invalid as reducing
                 (the RefHB 3.8.5-5 example marks the refined 'Genau' as "falsch, da Stellenzahl grösser").
@@ -522,12 +573,23 @@ public class DomainTest
                 "Type check error in 'Model.precisionNumber' at 7:8-7:57: the precision must match the inherited precision.",
             ],
             RefHB: "3.8.5",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
-            "Extension of a bound-less middle domain is checked against the inherited range",
-            """
-            INTERLIS 2.4;
+            "Domain extension refining precision",
+            refiningPrecision,
+            Description: """
+                RefHB 2.3 lets an extension change the precision and judges its bounds rounded to the inherited one
+                (2.8.5-5/-6): 4.501 .. 10.499 rounds to 5 .. 10 and stays inside 'number', while 0.501E6 rounds to 0.5E6
+                with the single mantissa digit of 'countryPopulation' and falls below its minimum 0.1E7.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.cityPopulation' at 5:8-5:70: the value range rounded to the inherited precision must not be wider than the inherited range."],
+            RefHB23: "2.8.5-6",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        const string boundLessMiddleDomain = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     size = 0 .. 100;
@@ -537,7 +599,11 @@ public class DomainTest
                     fineSize EXTENDS anySize = 0.00 .. 50.00;
                     floatSize EXTENDS anySize = 0.10E1 .. 0.90E2;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Extension of a bound-less middle domain is checked against the inherited range",
+            boundLessMiddleDomain,
             Description: """
                 The bound-less middle domain is itself illegal ('Bound-less extension of a concrete numeric domain is
                 rejected'), but it still INHERITS its base's bounds, precision and notation into its effective type, so
@@ -553,12 +619,30 @@ public class DomainTest
                 "Type check error in 'Model.floatSize' at 9:8-9:53: the domain must be of the same kind as its base 'anySize'.",
             ],
             RefHB: "3.8-4/3.8.5-4",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extension of a bound-less middle domain is checked against the inherited range with its precision",
+            boundLessMiddleDomain,
+            Description: """
+                As in INTERLIS 2.4, the extensions of the illegal bound-less middle domain are checked against the range
+                it inherits, but RefHB 2.3 lets them change the precision (2.8.5-5/-6): 'fineSize', rounded to whole
+                numbers, lies inside 0 .. 100.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.anySize' at 5:8-5:50: an abstract NUMERIC can not extend a concrete numeric range.",
+                "Type check error in 'Model.wideSize' at 7:8-7:44: the value range must not be wider than the inherited range.",
+                "Type check error in 'Model.floatSize' at 9:8-9:53: the domain must be of the same kind as its base 'anySize'.",
+            ],
+            RefHB23: "2.8.5-6",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Domain extension unit rules are enforced",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     plain = 0 .. 10;
@@ -585,12 +669,12 @@ public class DomainTest
                 "Type check error in 'Model.switched' at 11:8-11:61: the inherited concrete unit 'm' can not be overridden.",
             ],
             RefHB: "3.8.5-8",
+            RefHB23: "2.8.5-9",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Implicit ANYUNIT unit extension is accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     any (ABSTRACT) = NUMERIC [INTERLIS.ANYUNIT];
@@ -603,12 +687,12 @@ public class DomainTest
                 ContextTest comparison cases.)
                 """,
             RefHB: "3.9.1-4",
+            RefHB23: "2.9.1-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Abstract unit on a concrete numeric range is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     bad = 0.0 .. 9.9 [INTERLIS.LENGTH];
@@ -616,12 +700,12 @@ public class DomainTest
             """,
             ExpectedErrors: ["Type check error in 'Model.bad' at 4:8-4:43: the abstract unit 'LENGTH' is only allowed while the value range is undefined."],
             RefHB: "3.8.5-6",
+            RefHB23: "2.8.5-7",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Unlimited text extension of a restricted text is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     short = TEXT*5;
@@ -635,25 +719,28 @@ public class DomainTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.unlimited' at 5:8-5:39: the text length must not exceed the inherited length."],
             RefHB: "3.8.1-3",
+            RefHB23: "2.8.1-3",
             AssertOutput: false));
 
-        yield return FullFile(new(
-            "OID definitions extended outside the predefined ladder",
-            """
-            INTERLIS 2.4;
+        const string oidDomainExtensions = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Oid8 = OID TEXT*8;
                     Oid6 EXTENDS Oid8 = OID TEXT*6;
                     StillAny EXTENDS INTERLIS.ANYOID = OID ANY;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "OID definitions extended outside the predefined ladder",
+            oidDomainExtensions,
             Description: """
                 RefHB 3.8.9-13: an OID definition can not be extended, except that NOOID may be extended by ANYOID
                 and an OID ANY definition by a concrete one (not OID ANY). A concrete OID definition is final —
                 narrowing an identity value range would invalidate identities existing objects already carry.
                 """,
             RefHB: "3.8.9-13",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors:
             [
                 "Type check error in 'Model.Oid6' at 5:8-5:39: a concrete OID definition can not be extended.",
@@ -665,11 +752,75 @@ public class DomainTest
                 """,
             AssertOutput: false));
 
+        yield return FullFile(new(
+            "OID definitions extended like other domains",
+            oidDomainExtensions,
+            Description: """
+                RefHB 2.3 has no counterpart of RefHB 2.4 3.8.9-13: its OID domains form no hierarchy (Anhang A-7) and
+                extend like any other domain, by restricting the base (2.8-5). OID TEXT*6 restricts OID TEXT*8, and
+                OID ANY repeats the base.
+                """,
+            RefHB23: "2.8-5",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "OID definitions widened in an extension are rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Oid8 = OID TEXT*8;
+                    Oid10 EXTENDS Oid8 = OID TEXT*10;
+                    Num = OID 0 .. 100;
+                    NumWide EXTENDS Num = OID 0 .. 100000;
+            END Model.
+            """,
+            Description: """
+                An OID domain extends like any other domain in RefHB 2.3, so the extension must restrict its base
+                (2.8-5): the value range (OID TEXT or a numeric range, 2.8.9-3) is checked like a text or numeric
+                domain and must not grow.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Oid10' at 5:8-5:41: the text length must not exceed the inherited length.",
+                "Type check error in 'Model.NumWide' at 7:8-7:46: the value range must not be wider than the inherited range.",
+            ],
+            RefHB23: "2.8-5",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c 2.3 accepts a longer OID TEXT and a wider numeric OID range in an extension; RefHB 2.3 2.8-5 allows
+                only restricting extensions, so we reject.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "OID definitions changing their kind in an extension are rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Oid8 = OID TEXT*8;
+                    OidNum EXTENDS Oid8 = OID 0 .. 100;
+                    OidAny EXTENDS Oid8 = OID ANY;
+            END Model.
+            """,
+            Description: """
+                An extension must restrict its base (RefHB 2.3 2.8-5): a numeric value range is no restriction of an
+                OID TEXT, and OID ANY, which leaves the value range open again, can not extend a concrete OID
+                definition. ili2c rejects both too.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.OidNum' at 5:8-5:43: the domain must be of the same kind as its base 'Oid8'.",
+                "Type check error in 'Model.OidAny' at 6:8-6:38: an OID ANY definition can not extend a concrete OID definition.",
+            ],
+            RefHB23: "2.8-5",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
 
         yield return FullFile(new(
             "OID definition over a bound-less numeric range",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Open = OID NUMERIC;
@@ -681,6 +832,7 @@ public class DomainTest
                 any bound-less NUMERIC (RefHB 3.8.5-1), so the domain must be declared ABSTRACT (RefHB 3.8-3).
                 """,
             RefHB: "3.8.9-3",
+            RefHB23: "2.8.9-3",
             ExpectedErrors: ["Type check error in 'Model.Open' at 4:8-4:27: must be declared ABSTRACT because its type is not fully defined."],
             Ili2cDivergenceReason: """
                 ili2c accepts a concrete domain defined as OID NUMERIC; a bound-less NUMERIC counts as abstract
@@ -692,7 +844,6 @@ public class DomainTest
         yield return FullFile(new(
             "Domain constraints over the value",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Percent = 0 .. 100 CONSTRAINTS aboveHalf: THIS > 50;
@@ -707,12 +858,30 @@ public class DomainTest
                 THIS passes the boolean check unjudged (its result type is not statically derived).
                 """,
             RefHB: "3.8-8",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Domain constraints are rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    Percent = 0 .. 100 CONSTRAINTS aboveHalf: THIS > 50, notFull: THIS < 100;
+            END Model.
+            """,
+            Description: """
+                The DomainDef of RefHB 2.3 ends with the type (2.8-10); domain constraints came with RefHB 2.4 (3.8-10).
+                The syntax version check covers the whole CONSTRAINTS clause.
+                """,
+            ExpectedErrors: ["CONSTRAINTS in a domain definition is not available in INTERLIS 2.3 at 4:27-4:80."],
+            RefHB: "3.8-10",
+            RefHB23: "2.8-10",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Unknown name in a domain constraint is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ShortText = TEXT*20 CONSTRAINTS c: Unknown > 1;
@@ -723,13 +892,13 @@ public class DomainTest
                 (RefHB 3.8-10; ili2c's grammar rejects any other path outright).
                 """,
             RefHB: "3.8-8",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["'Unknown' at 4:43-4:50 can not be used in domain constraint 'c' of 'Model.ShortText' because the condition can only refer to the domain value itself (THIS)"],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Descending from THIS in a domain constraint is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ShortText = TEXT*20 CONSTRAINTS c: THIS -> Foo > 1;
@@ -737,13 +906,13 @@ public class DomainTest
             """,
             Description: "A domain value has no members to step into; only the bare THIS is resolvable (RefHB 3.8-10).",
             RefHB: "3.8-8",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["'Foo' at 4:43-4:54 can not be used in domain constraint 'c' of 'Model.ShortText' because the condition can only refer to the domain value itself (THIS)"],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Non-boolean domain constraint condition is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ShortText = TEXT*20 CONSTRAINTS c: 5;
@@ -751,6 +920,7 @@ public class DomainTest
             """,
             Description: "RefHB 3.8-10: the condition is a Logical-Expression, so its result must be boolean.",
             RefHB: "3.8-8",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Type check error in 'Model.ShortText' at 4:43-4:44: the condition of domain constraint 'c' must be a boolean expression."],
             Ili2cDivergenceReason: """
                 ili2c does not judge a domain constraint's result type at all (a bare numeric constant is
@@ -761,7 +931,6 @@ public class DomainTest
         yield return FullFile(new(
             "Duplicate domain constraint names are rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ShortText = TEXT*20 CONSTRAINTS c: INTERLIS.len(THIS) > 2, c: INTERLIS.len(THIS) < 8;
@@ -773,6 +942,7 @@ public class DomainTest
                 build time.
                 """,
             RefHB: "3.8-8",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Compile error at 4:67-4:68 Duplicate domain constraint c."],
             Ili2cDivergenceReason: """
                 ili2c accepts duplicate domain constraint names; RefHB 3.8-8 demands per-domain uniqueness
@@ -784,7 +954,6 @@ public class DomainTest
         yield return FullFile(new(
             "Constraint-only domain extension",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Base = TEXT*20 CONSTRAINTS notTiny: INTERLIS.len(THIS) > 2;
@@ -797,12 +966,12 @@ public class DomainTest
                 the chain does (RefHB 3.8-8 "gelten alle").
                 """,
             RefHB: "3.8-8",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Inherited domain constraint name reused in an extension is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Base = TEXT*20 CONSTRAINTS c: INTERLIS.len(THIS) > 2;
@@ -817,6 +986,7 @@ public class DomainTest
                 effective domain, unaddressable for diagnostics and tooling.
                 """,
             RefHB: "3.8-8",
+            Versions: [InterlisLanguage.Interlis24],
             ExpectedErrors: ["Type check error in 'Model.Sub' at 6:8-6:75: the domain constraint name 'c' is already used by an inherited constraint."],
             Ili2cDivergenceReason: """
                 ili2c accepts a domain constraint whose name repeats an inherited one; both restrictions apply
@@ -824,10 +994,28 @@ public class DomainTest
                 effective domain, so we reject the reuse.
                 """,
             AssertOutput: false));
+
+        yield return Rule(new(
+            "Generic domain in an INTERLIS 2.3 model",
+            "Coord (GENERIC) = COORD NUMERIC, NUMERIC;",
+            Description: """
+                The DomainDef of RefHB 2.3 allows only Properties<ABSTRACT,FINAL> (2.8-10; RefHB 2.4 3.8-10 added GENERIC),
+                and GENERIC is a name in INTERLIS 2.3 (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 property is a syntax
+                error plus the keyword message.
+                """,
+            ExpectedErrors:
+            [
+                "Compile error at 1:7-1:14 mismatched input 'GENERIC' expecting {'ABSTRACT', 'EXTENDED', 'EXTERNAL', 'FINAL', 'GENERIC', 'HIDING', 'OID', 'ORDERED', 'TRANSIENT'}.",
+                "Compile error at 1:7-1:14 Property 'GENERIC' is not one of the allowed properties ('ABSTRACT', 'FINAL').",
+            ],
+            ExpectedInfo: ["'GENERIC' at 1:7-1:14 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8-10",
+            RefHB23: "2.8-10",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             DOMAIN
                 {fragment}

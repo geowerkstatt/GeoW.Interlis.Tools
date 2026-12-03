@@ -18,7 +18,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Qualified and UNQUALIFIED import of same model",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     MyDomain = TEXT*20;
@@ -37,12 +36,12 @@ public class NamespaceTest
             Description: "Both the unqualified and the qualified reference resolve against the merged import.",
             ExpectedInfo: ["Compile info at 8:24-8:30 Duplicate import of model 'ModelA', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
+            RefHB23: "2.5.1-12",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Repeated import of a missing model",
             """
-            INTERLIS 2.4;
             MODEL ModelB AT "http://example.com" VERSION "1.0.0" =
                 IMPORTS UNQUALIFIED Missing;
                 IMPORTS Missing;
@@ -56,6 +55,7 @@ public class NamespaceTest
             ],
             ExpectedInfo: ["Compile info at 4:12-4:19 Duplicate import of model 'Missing', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
+            RefHB23: "2.5.1-12",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -70,6 +70,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name TopicA already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -104,6 +105,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 2:10-2:15 An element with name ClassName already exists in the scope Topic."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -138,7 +140,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Duplicate class name in topic extending its namesake",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Anpassung =
@@ -155,6 +156,7 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Compile error at 3:10-3:15 An element with name Anpassung already exists in the scope Topic."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.4-1 requires unique names in a topic: we reject the second 'Anpassung', ili2c accepts it and emits two classes 'Model.Topic.Anpassung' in its IMD"));
 
@@ -172,6 +174,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 3:14-3:23 An element with name Attr1 already exists in the scope ClassName."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -227,6 +230,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name Topic already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -251,7 +255,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Attribute and multiple constraint with same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -268,6 +271,7 @@ public class NamespaceTest
                 (ClassDef.Content). Hence no diagnostics and all three "Attr" coexist.
                 """,
             RefHB: "3.5.4-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 // Hoisted so the resolved object paths can point their Target at this exact attribute.
@@ -360,6 +364,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name StructName already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -392,6 +397,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name D1 already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -426,6 +432,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 2:10-2:15 An element with name LocalDom already exists in the scope Topic."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -480,6 +487,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 2:10-2:15 An element with name Assoc already exists in the scope Topic."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -575,6 +583,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 7:8-7:19 An element with name role already exists in the scope Assoc."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -651,6 +660,7 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:11 An element with name m1 already exists in the scope Model."],
             RefHB: "3.5.4-1",
+            RefHB23: "2.5.4-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -675,7 +685,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Local name shadows unqualified import",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     MyDomain = TEXT*20;
@@ -698,13 +707,13 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Ambiguous 'reference 'MyDomain' from ModelB.Topic.ClassName' at 12:19-12:27 could be resolved to multiple targets: ModelB.MyDomain, ModelA.MyDomain"],
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB-silent (3.5.4 defines no local-vs-UNQUALIFIED-import precedence): we report it ambiguous, ili2c silently accepts (local wins)"));
 
         yield return FullFile(new(
             "Reference to model-level domain from within topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ModelDomain = TEXT*20;
@@ -716,12 +725,12 @@ public class NamespaceTest
             END Model.
             """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Topic-level name shadows model-level name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     ModelDomain = TEXT*20;
@@ -736,13 +745,13 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Ambiguous 'reference 'ModelDomain' from Model.Topic.ClassName' at 9:19-9:30 could be resolved to multiple targets: Model.Topic.ModelDomain, Model.ModelDomain"],
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.4-11 mandates this error (a local name must not collide with a name taken over from the superordinate element): we reject it, ili2c is lenient"));
 
         yield return FullFile(new(
             "Topic class extending model-level class of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS Anpassung (ABSTRACT) =
                 END Anpassung;
@@ -766,12 +775,12 @@ public class NamespaceTest
                 one class C) — and is not ambiguous with its own base.
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             Verify: ReferenceTargets("Model.Topic.Flaeche_Anpassung", "Anpassung -> Model.Topic.Anpassung", "Flaeche -> Model.Topic.Flaeche")));
 
         yield return FullFile(new(
             "Attribute path constant through topic class extending model-level namesake",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -793,12 +802,12 @@ public class NamespaceTest
                 constant is not ambiguous.
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             Verify: ReferenceTargets("Model.Topic.Anpassung", "INTERLIS -> INTERLIS, areAreas -> INTERLIS.areAreas", "Anpassung -> Model.Topic.Anpassung, Geometrie -> Model.Anpassung -> Geometrie")));
 
         yield return FullFile(new(
             "Topic domain extending model-level domain of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Farbe = (rot, gruen);
@@ -818,12 +827,12 @@ public class NamespaceTest
                 qualified 'Model.Farbe' still reaches the model-level one (RefHB 3.5.4-12).
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             Verify: ReferenceTargets("Model.Topic.Flaeche", "Farbe -> Model.Topic.Farbe", "Model -> Model, Farbe -> Model.Farbe")));
 
         yield return FullFile(new(
             "Topic unit extending model-level unit of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 UNIT
                     Laenge (ABSTRACT);
@@ -842,12 +851,12 @@ public class NamespaceTest
                 extends the model-level unit of that name, and the unqualified '[Laenge]' resolves to the topic unit.
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             Verify: ReferenceTargets("Model.Topic.Flaeche", "Laenge -> Model.Topic.Laenge")));
 
         yield return FullFile(new(
             "Extended topic class with model-level base of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS Anpassung (ABSTRACT) =
                 END Anpassung;
@@ -870,12 +879,12 @@ public class NamespaceTest
                 class and not ambiguous with the model-level base (RefHB 3.5.4-11, 3.5.3-8).
                 """,
             RefHB: "3.5.4-11",
+            Versions: [InterlisLanguage.Interlis24],
             Verify: ReferenceTargets("Model.Topic.Flaeche", "Anpassung -> Model.Topic.Anpassung")));
 
         yield return FullFile(new(
             "Extended topic class declared after a reference to it",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS Anpassung (ABSTRACT) =
                 END Anpassung;
@@ -897,12 +906,12 @@ public class NamespaceTest
                 so the base the EXTENDED class implies has to be looked up on demand.
                 """,
             RefHB: "3.5.4-11",
+            Versions: [InterlisLanguage.Interlis24],
             Verify: ReferenceTargets("Model.Topic.Flaeche", "Anpassung -> Model.Topic.Anpassung")));
 
         yield return FullFile(new(
             "Topic class extending its own unqualified name beside a model-level namesake",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 CLASS Anpassung (ABSTRACT) =
                 END Anpassung;
@@ -920,13 +929,13 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Ambiguous 'reference 'Anpassung' from Model.Topic' at 6:32-6:41 could be resolved to multiple targets: Model.Topic.Anpassung, Model.Anpassung"],
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false,
             Ili2cDivergenceReason: "we report the unqualified base ambiguous between the class itself and its model-level namesake; ili2c resolves names in a single pass, before the class is declared, and takes the model-level class"));
 
         yield return FullFile(new(
             "Topic class colliding with model-level domain of the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Serie = (a, b);
@@ -951,13 +960,13 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Ambiguous 'reference 'Serie' from Model.Topic.Serie_Stufe' at 12:25-12:30 could be resolved to multiple targets: Model.Topic.Serie, Model.Serie"],
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB 3.5.4-11 mandates this error (a local name must not collide with a name taken over from the superordinate element unless it extends it): we reject it, ili2c is lenient"));
 
         yield return FullFile(new(
             "Topic domain extending one of two unqualified import namesakes",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Shared = (a, b);
@@ -986,13 +995,13 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["Ambiguous 'reference 'Shared' from ModelC.Topic.ClassName' at 17:19-17:25 could be resolved to multiple targets: ModelC.Topic.Shared, ModelA.Shared, ModelB.Shared"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB-silent (3.5.4 defines no resolution for the same unqualified name from several UNQUALIFIED imports): we report it ambiguous, ili2c silently accepts"));
 
         yield return FullFile(new(
             "Reference to model without IMPORTS",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     MyDomain = TEXT*20;
@@ -1007,12 +1016,12 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Could not resolve 'reference 'ModelA.MyDomain' from ModelB.Topic.ClassName' at 9:19-9:34"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Unqualified reference without UNQUALIFIED import",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     MyDomain = TEXT*20;
@@ -1028,12 +1037,12 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Could not resolve 'reference 'MyDomain' from ModelB.Topic.ClassName' at 10:19-10:27"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Ambiguous unqualified reference from import",
             """
-            INTERLIS 2.4;
             MODEL OtherName AT "foo:test" VERSION "123" =
                 DOMAIN Name = TEXT;
             END OtherName.
@@ -1049,12 +1058,12 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Ambiguous 'reference 'Name' from Name.Name.Name' at 10:19-10:23 could be resolved to multiple targets: Name.Name.Name, OtherName.Name"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Ambiguous unqualified reference from multiple imports",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     SharedName = TEXT*20;
@@ -1075,13 +1084,13 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Ambiguous 'reference 'SharedName' from ModelC.Topic.ClassName' at 15:19-15:29 could be resolved to multiple targets: ModelA.SharedName, ModelB.SharedName"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
             AssertOutput: false,
             Ili2cDivergenceReason: "RefHB-silent (3.5.4 defines no resolution for the same unqualified name from several UNQUALIFIED imports): we report it ambiguous, ili2c silently accepts"));
 
         yield return FullFile(new(
             "Reference to element in different topic without qualification",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     DOMAIN
@@ -1096,12 +1105,12 @@ public class NamespaceTest
             """,
             ExpectedErrors: ["Could not resolve 'reference 'LocalDomain' from Model.TopicB.ClassName' at 9:19-9:30"],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Reference to element in different topic qualified without model",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     DOMAIN
@@ -1121,12 +1130,12 @@ public class NamespaceTest
                 """,
             ExpectedErrors: ["'reference 'TopicA.LocalDomain' from Model.TopicB.ClassName' at 9:19-9:37 must be fully qualified with its model name."],
             RefHB: "3.5.4-12",
+            RefHB23: "2.5.4-15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Reference resolution where Model, Topic and Class have same name",
             """
-            INTERLIS 2.4;
             MODEL Name AT "foo:test" VERSION "123" =
                 TOPIC Name =
                     CLASS Name =
@@ -1140,6 +1149,7 @@ public class NamespaceTest
             END Name.
             """,
             RefHB: "3.5.4-12",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var nameClass = new ClassDef { Name = "Name" };
@@ -1219,7 +1229,6 @@ public class NamespaceTest
         yield return FullFile(new(
             "Projection view base name collides with attribute name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "foo:test" VERSION "123" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1246,11 +1255,11 @@ public class NamespaceTest
             // members are being registered during construction.
             ExpectedErrors: ["Compile error at 8:13-8:14 An element with name base already exists in the scope V."],
             RefHB: "3.5.4",
+            RefHB23: "2.5.4",
             AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         {fragment}
         """;
 

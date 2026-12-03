@@ -12,7 +12,6 @@ public class TopicTest
         yield return FullFile(new(
             "Multiple topics in model",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                 END TopicA;
@@ -21,12 +20,12 @@ public class TopicTest
             END Model.
             """,
             RefHB: "3.5.2",
+            RefHB23: "2.5.2",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Inherited topic definitions are visible in extending topics",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                     CLASS Unit (ABSTRACT) =
@@ -50,12 +49,12 @@ public class TopicTest
                 Countries EXTENDS AdministrativeUnits).
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Topic extension across models with an EXTENDED class",
             """
-            INTERLIS 2.4;
             MODEL Base AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Dictionaries (ABSTRACT) =
                     STRUCTURE Entry (ABSTRACT) =
@@ -86,12 +85,12 @@ public class TopicTest
                 pattern: CLASS Dictionary (EXTENDED) with a constraint on the inherited Language attribute).
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Base model definitions resolve regardless of model order",
             """
-            INTERLIS 2.4;
             MODEL First (en) AT "http://example.com" VERSION "1" =
                 IMPORTS Second;
                 DOMAIN
@@ -116,13 +115,13 @@ public class TopicTest
                 premature demand still finds INTERLIS.METAOBJECT (this is the CHBase/StandardSymbology pattern).
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             Ili2cDivergenceReason: "ili2c reads a multi-model file in a single pass and rejects the import of a model defined later in the same file; we resolve models order-independently (the cross-file dependency closure requires it anyway), so we accept.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "EXTENDED class without an inherited namesake is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A (EXTENDED) =
@@ -136,6 +135,7 @@ public class TopicTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Topic.A' at 4:8-5:14: is marked EXTENDED but there is no inherited element of the same name."],
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -145,6 +145,7 @@ public class TopicTest
             END Test;
             """,
             RefHB: "3.5.2-1",
+            RefHB23: "2.5.2-1",
             Expected: new TopicDef
             {
                 Name = "Test",
@@ -162,6 +163,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-1",
+            RefHB23: "2.5.2-1",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -181,6 +183,7 @@ public class TopicTest
             """,
             ExpectedErrors: ["Compile error at 1:13-1:21 Property 'EXTENDED' is not one of the allowed properties ('ABSTRACT', 'FINAL')."],
             RefHB: "3.5.2-1",
+            RefHB23: "2.5.2-1",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -199,6 +202,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-1",
+            RefHB23: "2.5.2-1",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -219,6 +223,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-1",
+            RefHB23: "2.5.2-1",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -258,6 +263,7 @@ public class TopicTest
             END Test_A;
             """,
             RefHB: "3.5.2-7",
+            Versions: [InterlisLanguage.Interlis24],
             Ech0117: "5-5",
             Expected: new TopicDef
             {
@@ -293,6 +299,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -311,6 +318,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-9",
+            RefHB23: "2.5.2-6",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -331,6 +339,7 @@ public class TopicTest
             END TopicC;
             """,
             RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
             Expected: new TopicDef
             {
                 Name = "TopicC",
@@ -355,6 +364,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -390,6 +400,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -426,6 +437,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -452,7 +464,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic extends final topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC A (FINAL) =
                 END A;
@@ -462,12 +473,12 @@ public class TopicTest
             """,
             ExpectedErrors: ["Type check error in 'Model.B' at 5:4-6:10: can not extend 'Model.A' because it is declared FINAL."],
             RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Topic extends",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC BaseTopic (ABSTRACT) =
                 END BaseTopic;
@@ -476,6 +487,7 @@ public class TopicTest
             END Model.
             """,
             RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -486,6 +498,7 @@ public class TopicTest
             """,
             ExpectedErrors: ["Compile error at 2:4-2:13 Start name 'Topic' and end name 'WrongName' do not match."],
             RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -505,6 +518,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-8",
+            RefHB23: "2.5.2-5",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -539,6 +553,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-8",
+            RefHB23: "2.5.2-5",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -573,6 +588,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-8",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -624,6 +640,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-8",
+            RefHB23: "2.5.2-5",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -711,6 +728,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-8",
+            RefHB23: "2.5.2-5",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -745,6 +763,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-8",
+            RefHB23: "2.5.2-5",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -791,6 +810,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-8",
+            RefHB23: "2.5.2-5",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -847,6 +867,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-8",
+            RefHB23: "2.5.2-5",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -893,6 +914,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -912,6 +934,7 @@ public class TopicTest
             END Topic;
             """,
             RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -932,6 +955,7 @@ public class TopicTest
             """,
             ExpectedErrors: ["Compile error at 2:11-2:13 mismatched input 'NO' expecting {'HALIGNMENT', 'INTERLIS', 'METAOBJECT', 'NAME', 'REFSYSTEM', 'SIGN', 'URI', 'VALIGNMENT', IDENTIFIER}."],
             RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -952,6 +976,7 @@ public class TopicTest
             """,
             ExpectedErrors: ["Compile error at 2:18-2:20 mismatched input 'NO' expecting {'HALIGNMENT', 'INTERLIS', 'METAOBJECT', 'NAME', 'REFSYSTEM', 'SIGN', 'URI', 'VALIGNMENT', IDENTIFIER}."],
             RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
             Expected: new TopicDef
             {
                 Name = "Topic",
@@ -964,9 +989,32 @@ public class TopicTest
             }));
 
         yield return FullFile(new(
+            "OID assignments in a model that is not CONTRACTED",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    BASKET OID AS INTERLIS.UUIDOID;
+                    OID AS INTERLIS.STANDARDOID;
+                    CLASS Parcel =
+                        OID AS INTERLIS.UUIDOID;
+                    END Parcel;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.3 2.5.2-14 allows OID AS and BASKET OID AS "nur im Rahmen von Kontrakten", which would require a
+                CONTRACTED model (2.5.1-11). This is the one deliberate exception to the manual:
+                the sentence stands only in the topic chapter, ili2c does not enforce it, RefHB 2.4 dropped contracts
+                (3.5.1-12), and about a quarter of the published 2.3 models assign OIDs without being CONTRACTED. So the
+                assignments are accepted in both versions.
+                """,
+            RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "Topic redefines OID",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     BASKET OID AS INTERLIS.UUIDOID;
@@ -978,10 +1026,12 @@ public class TopicTest
             """,
             ExpectedErrors: ["Type check error in 'Model.TopicB' at 6:4-8:15: the inherited BASKET OID definition 'UUIDOID' is concrete and can not be changed."],
             Ili2cDivergenceReason: """
-                ili2c does not check topic OID assignments; RefHB 3.5.2-16 states an inherited assignment can not
-                be changed (only repeated or refined along the RefHB 3.5.3-2 / 3.8.9-13 ladder), so we reject.
+                ili2c does not check topic OID assignments in either version; RefHB 3.5.2-16 and RefHB 2.3 2.5.2-14
+                state an inherited assignment can not be changed (only repeated, or an open ANY concretized, RefHB 3.5.3-2,
+                RefHB 2.3 2.5.3-2), so we reject.
                 """,
             RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -992,6 +1042,7 @@ public class TopicTest
             END TopicB;
             """,
             RefHB: "3.5.2-17",
+            RefHB23: "2.5.2-15",
             Expected: new TopicDef
             {
                 Name = "TopicB",
@@ -1009,7 +1060,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic with DEPENDS ON",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                 END TopicA;
@@ -1019,12 +1069,12 @@ public class TopicTest
             END Model.
             """,
             RefHB: "3.5.2-17",
+            RefHB23: "2.5.2-15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Missing depends on declaration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Document =
@@ -1042,12 +1092,12 @@ public class TopicTest
             """,
             ExpectedErrors: ["Type check error in 'Model.TopicB.DocumentObject -> Document' at 11:12-11:57: the cross-topic role requires a topic dependency on 'TopicA'."],
             RefHB: "3.5.2-17",
+            RefHB23: "2.5.2-15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Role to a class of the extended base topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     CLASS Organisation =
@@ -1070,12 +1120,12 @@ public class TopicTest
                 EXTENDS SIA405_Base_Abwasser_LV95.Administration and its DatenherrAssoc targets Administration.Organisation.
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Role to a class of a transitively extended topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     CLASS Organisation =
@@ -1098,12 +1148,12 @@ public class TopicTest
                 passes them on to Leaf in turn, so Leaf sees Base.Organisation as an inherited class.
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Role from an extending topic to an unrelated topic still needs DEPENDS ON",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Other =
                     CLASS Thing =
@@ -1127,12 +1177,12 @@ public class TopicTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Extended.OwnerOwned -> Owner' at 13:12-13:43: the cross-topic role requires a topic dependency on 'Other'."],
             RefHB: "3.5.2-17",
+            RefHB23: "2.5.2-15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Role to a class of a topic the base topic depends on",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Other =
                     CLASS Thing =
@@ -1156,6 +1206,7 @@ public class TopicTest
                 base topic." Extended inherits Base's DEPENDS ON Other, so its role into Other needs no own declaration.
                 """,
             RefHB: "3.5.2-17",
+            RefHB23: "2.5.2-15",
             Ili2cDivergenceReason: """
                 ili2c only looks at the DEPENDS ON of the association's own topic and rejects with "This reference to a
                 viewable requires a topic dependency between Extended and Other"; RefHB 3.5.2-17 (identically RefHB 2.3
@@ -1166,7 +1217,6 @@ public class TopicTest
         yield return FullFile(new(
             "Role to a class of the extended base topic of an imported model",
             """
-            INTERLIS 2.4;
             MODEL BaseModel AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Administration =
                     CLASS Organisation =
@@ -1191,12 +1241,12 @@ public class TopicTest
                 names of RefHB 3.5.4-11 do not depend on where the base topic is defined.
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Cyclic dependency",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     DEPENDS ON TopicB;
@@ -1207,13 +1257,13 @@ public class TopicTest
             END Model.
             """,
             RefHB: "3.5.2-17",
+            RefHB23: "2.5.2-15",
             AssertOutput: false,
             Ili2cDivergenceReason: "we accept a cyclic/forward DEPENDS ON, ili2c rejects it (it requires the depended-on topic to be declared earlier)"));
 
         yield return FullFile(new(
             "Missing deferred generics declaration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Coord (GENERIC) = COORD NUMERIC, NUMERIC;
@@ -1239,12 +1289,12 @@ public class TopicTest
             """,
             ExpectedErrors: ["Type check error in 'Model.TestA' at 18:4-22:14: must declare DEFERRED GENERICS for the generic domain 'Coord'."],
             RefHB: "3.5.2-18",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Deferred generics declaration",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Coord (GENERIC) = COORD NUMERIC, NUMERIC;
@@ -1271,12 +1321,12 @@ public class TopicTest
             """,
             ExpectedErrors: [],
             RefHB: "3.5.2-18",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Topics forming an EXTENDS cycle",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC A EXTENDS B =
                 END A;
@@ -1289,6 +1339,7 @@ public class TopicTest
                 cycle too (err_cyclicExtension).
                 """,
             RefHB: "3.5.2-4",
+            RefHB23: "2.5.2-4",
             ExpectedErrors:
             [
                 "Type check error in 'Model.A' at 3:4-4:10: the topic transitively EXTENDS itself.",
@@ -1300,7 +1351,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic extension keeps or refines the inherited OID assignments",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     OID AS INTERLIS.STANDARDOID;
@@ -1322,15 +1372,17 @@ public class TopicTest
                 and concretizing an inherited ANYOID assignment are all fine: RefHB 3.5.2-16 forbids changing an
                 inherited assignment, read in harmony with the RefHB 3.5.3-2 / 3.8.9-13 replacement ladder — an
                 ANYOID assignment is explicitly "noch offen" (RefHB 3.8.9-14), and for the BASKET OID no
-                class-level concretization exists, so the topic extension is the only place to close it.
+                class-level concretization exists, so the topic extension is the only place to close it. RefHB 2.3
+                says the same: an assignment "kann in Erweiterungen nicht mehr geändert werden" (2.5.2-14), an
+                inherited ANY may be replaced by a concrete definition (2.5.3-2), and ANYOID is open (2.8.9-7).
                 """,
             RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Topic extension changes the inherited OID assignments",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     OID AS INTERLIS.STANDARDOID;
@@ -1341,10 +1393,12 @@ public class TopicTest
             END Model.
             """,
             RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
             ExpectedErrors: ["Type check error in 'Model.Extension' at 6:4-8:18: the inherited OID definition 'STANDARDOID' is concrete and can not be changed."],
             Ili2cDivergenceReason: """
-                ili2c does not check topic OID assignments; RefHB 3.5.2-16 states an inherited assignment can not
-                be changed (only repeated or refined along the RefHB 3.5.3-2 / 3.8.9-13 ladder), so we reject.
+                ili2c does not check topic OID assignments in either version; RefHB 3.5.2-16 and RefHB 2.3 2.5.2-14
+                state an inherited assignment can not be changed (only repeated, or an open ANY concretized, RefHB 3.5.3-2,
+                RefHB 2.3 2.5.3-2), so we reject.
                 """,
             AssertOutput: false));
 
@@ -1352,7 +1406,6 @@ public class TopicTest
         yield return FullFile(new(
             "OID definitions referencing a non-OID domain",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     NotOid = TEXT*8;
@@ -1371,6 +1424,7 @@ public class TopicTest
                 "Domain ... should be an OIDType").
                 """,
             RefHB: "3.8.9-1",
+            RefHB23: "2.8.9-1",
             ExpectedErrors:
             [
                 "Type check error in 'Model.Topic' at 5:4-11:14: the OID definition 'NotOid' must be an OID domain.",
@@ -1383,7 +1437,6 @@ public class TopicTest
         yield return FullFile(new(
             "Topic without OID definitions extended with concrete ones",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Silent =
                 END Silent;
@@ -1399,13 +1452,13 @@ public class TopicTest
                 extension free to introduce concrete definitions.
                 """,
             RefHB: "3.5.2-16",
+            RefHB23: "2.5.2-14",
             AssertOutput: false));
 
 
         yield return FullFile(new(
             "Concrete topic with open OID definitions",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     BASKET OID AS INTERLIS.ANYOID;
@@ -1415,25 +1468,49 @@ public class TopicTest
             """,
             Description: """
                 An ANYOID assignment declares that identifications are expected while their exact definition is
-                still open — only an abstract topic can leave that undecided (RefHB 3.8.9-14).
+                still open — only an abstract topic can leave that undecided (RefHB 3.8.9-14, RefHB 2.3 2.8.9-7, also
+                for the concrete 'ANYOID = OID ANY' of RefHB 2.3 Anhang A-7).
                 """,
             RefHB: "3.8.9-14",
+            RefHB23: "2.8.9-7",
             ExpectedErrors:
             [
                 "Type check error in 'Model.Topic' at 3:4-6:14: must be declared ABSTRACT because its OID definition 'ANYOID' is still open.",
                 "Type check error in 'Model.Topic' at 3:4-6:14: must be declared ABSTRACT because its BASKET OID definition 'ANYOID' is still open.",
             ],
             Ili2cDivergenceReason: """
-                ili2c accepts ANYOID assignments on concrete classes and topics; RefHB 3.8.9-14 reserves ANYOID
-                for abstract topics and classes (otherwise it is only usable as an attribute value range), so we
-                reject.
+                ili2c accepts ANYOID assignments on concrete classes and topics in both versions; RefHB 3.8.9-14 and
+                RefHB 2.3 2.8.9-7 reserve ANYOID for abstract topics and classes (otherwise it is only usable as an
+                attribute value range), so we reject.
                 """,
             AssertOutput: false));
 
+
+        yield return Rule(new(
+            "Deferred generics in an INTERLIS 2.3 model",
+            """
+            TOPIC TestA =
+                DEFERRED GENERICS Coord;
+            END TestA;
+            """,
+            Description: """
+                The TopicDef of RefHB 2.3 has no DEFERRED GENERICS (2.5.2-4; RefHB 2.4 3.5.2-7 added it), and both words are
+                names in INTERLIS 2.3 (Tabelle 1, 2.2.7-3, lacks them): the INTERLIS 2.4 clause is a syntax error plus the
+                keyword messages.
+                """,
+            ExpectedErrors: ["Compile error at 2:4-2:12 mismatched input 'DEFERRED' expecting {'ASSOCIATION', 'BASKET', 'CLASS', 'CONSTRAINTS', 'DEFERRED', 'DEPENDS', 'DOMAIN', 'END', 'FUNCTION', 'GRAPHIC', 'OID', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'UNIT', 'VIEW'}."],
+            ExpectedInfo:
+            [
+                "'DEFERRED' at 2:4-2:12 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+                "'GENERICS' at 2:13-2:21 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4.",
+            ],
+            RefHB: "3.5.2-7",
+            RefHB23: "2.5.2-4",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
         {fragment}
         END Model.

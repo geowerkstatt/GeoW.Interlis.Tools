@@ -12,6 +12,7 @@ public class StructureAttributeTest
             "List of structure attribute",
             "attr: LIST OF Struct;",
             RefHB: "3.6.4-1",
+            RefHB23: "2.6.4-1",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -28,6 +29,7 @@ public class StructureAttributeTest
             "Bag of structure attribute",
             "attr: BAG OF Struct;",
             RefHB: "3.6.4-1",
+            RefHB23: "2.6.4-1",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -44,6 +46,7 @@ public class StructureAttributeTest
             "Concrete structure attribute",
             "attr: Struct;",
             RefHB: "3.6.4-1",
+            RefHB23: "2.6.4-1",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -63,6 +66,7 @@ public class StructureAttributeTest
             "Bag of structure attribute with cardinality",
             "attr: BAG {1..5} OF Struct;",
             RefHB: "3.6.4-1",
+            RefHB23: "2.6.4-1",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -82,6 +86,7 @@ public class StructureAttributeTest
             "List of structure attribute with cardinality",
             "attr: LIST {1..*} OF Struct;",
             RefHB: "3.6.4-1",
+            RefHB23: "2.6.4-1",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -101,6 +106,7 @@ public class StructureAttributeTest
             "Structure attribute restriction",
             "attr: Struct RESTRICTION (Sub1);",
             RefHB: "3.6.4-3",
+            RefHB23: "2.6.4-2",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -123,6 +129,7 @@ public class StructureAttributeTest
             "Structure attribute restriction multiple",
             "attr: Struct RESTRICTION (Sub1; Sub2);",
             RefHB: "3.6.4-3",
+            RefHB23: "2.6.4-2",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -146,6 +153,7 @@ public class StructureAttributeTest
             "List of structure attribute restriction",
             "attr: LIST OF Struct RESTRICTION (Sub1);",
             RefHB: "3.6.4-3",
+            RefHB23: "2.6.4-2",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -168,6 +176,7 @@ public class StructureAttributeTest
             "Mandatory concrete structure attribute",
             "attr: MANDATORY Struct;",
             RefHB: "3.6.4-4",
+            RefHB23: "2.6.4-3",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -187,6 +196,7 @@ public class StructureAttributeTest
             "Anystructure attribute",
             "attr: ANYSTRUCTURE;",
             RefHB: "3.6.4-4",
+            RefHB23: "2.6.4-3",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -203,6 +213,7 @@ public class StructureAttributeTest
             "Mandatory anystructure attribute",
             "attr: MANDATORY ANYSTRUCTURE;",
             RefHB: "3.6.4-4",
+            RefHB23: "2.6.4-3",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -219,6 +230,7 @@ public class StructureAttributeTest
             "Anystructure attribute with restriction",
             "attr: ANYSTRUCTURE RESTRICTION (Struct);",
             RefHB: "3.6.4-4",
+            RefHB23: "2.6.4-3",
             Expected: new AttributeDef
             {
                 Name = "attr",
@@ -242,7 +254,6 @@ public class StructureAttributeTest
         yield return FullFile(new(
             "Extending Struct List as Bag",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE Struct =
@@ -258,12 +269,12 @@ public class StructureAttributeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic.SubClass -> attr' at 10:12-10:43: a BAG (unordered) can not extend a LIST (ordered)."],
             RefHB: "3.6.4-5",
+            RefHB23: "2.6.4-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Anyclass is not allowed as an attribute type",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -278,12 +289,12 @@ public class StructureAttributeTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Class -> attr' at 5:12-5:27: ANYCLASS is not allowed as an attribute type."],
             RefHB: "3.6.1-12",
+            RefHB23: "2.6.1-12",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Domain reference can not be restricted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN MyDomain = TEXT*10;
                 TOPIC Topic =
@@ -299,12 +310,12 @@ public class StructureAttributeTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Class -> attr' at 6:12-6:50: a domain reference can not be restricted."],
             RefHB: "3.6.1-12",
+            RefHB23: "2.6.1-12",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Class is not allowed as an attribute type",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Other =
@@ -321,12 +332,12 @@ public class StructureAttributeTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.Topic.Class -> attr' at 7:12-7:24: a class can only be referenced with REFERENCE TO."],
             RefHB: "3.6.1-12",
+            RefHB23: "2.6.1-12",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Association is not allowed as an attribute type",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A =
@@ -346,11 +357,11 @@ public class StructureAttributeTest
             Description: "An association is not a value domain either (RefHB 3.6.1-13).",
             ExpectedErrors: ["Type check error in 'Model.Topic.Class -> attr' at 13:12-13:24: an association is not allowed as an attribute type."],
             RefHB: "3.6.1-12",
+            RefHB23: "2.6.1-12",
             AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

@@ -14,6 +14,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.2.6-1",
+            RefHB23: "2.2.6-1",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -38,6 +39,7 @@ public class ModelTest
             END Test.
             """,
             RefHB: "3.5.1-1",
+            RefHB23: "2.5.1-1",
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -63,6 +65,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-2",
+            RefHB23: "2.5.1-2",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -102,6 +105,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-3",
+            RefHB23: "2.5.1-3",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -126,6 +130,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-4",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -143,6 +148,41 @@ public class ModelTest
                 },
             }));
 
+        const string symbologyModel = """
+            SYMBOLOGY MODEL Model AT "http://example.com" VERSION "1.0.0" =
+            END Model.
+            """;
+
+        yield return FullFile(new(
+            "Symbology model that is not CONTRACTED",
+            symbologyModel,
+            Description: "In RefHB 2.4 CONTRACTED has no function anymore (3.5.1-12), so a symbology model need not be CONTRACTED.",
+            RefHB: "3.5.1-12",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Symbology model that is not CONTRACTED is rejected",
+            symbologyModel,
+            Description: """
+                "Signaturenmodelle sind nur im Zusammenhang mit Kontrakten zulässig", and a model
+                that needs a contract must be declared CONTRACTED (2.5.1-11).
+                """,
+            ExpectedErrors: ["Type check error in 'Model' at 2:0-3:10: a SYMBOLOGY model must be declared CONTRACTED in INTERLIS 2.3."],
+            RefHB23: "2.5.1-4",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "CONTRACTED symbology model",
+            """
+            CONTRACTED SYMBOLOGY MODEL Model AT "http://example.com" VERSION "1.0.0" =
+            END Model.
+            """,
+            RefHB: "3.5.1-4",
+            RefHB23: "2.5.1-4",
+            AssertOutput: false));
+
         yield return Rule(new(
             "Model language",
             """
@@ -150,6 +190,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-5",
+            RefHB23: "2.5.1-6",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -174,6 +215,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-6",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -195,6 +237,7 @@ public class ModelTest
             """,
             ExpectedErrors: ["Compile error at 1:15-1:16 Model URI 'not a URI!' is not a valid URI."],
             RefHB: "3.5.1-7",
+            RefHB23: "2.5.1-7",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -224,6 +267,7 @@ public class ModelTest
             END Test_A.
             """,
             RefHB: "3.5.1-9",
+            Versions: [InterlisLanguage.Interlis24],
             Ech0117: "5-3",
             Expected: new ModelDef
             {
@@ -235,6 +279,7 @@ public class ModelTest
                 },
                 DocComments = { "/** A model with all optional fields set */" },
                 MetaAttributes = { { "EPSG", "2056" } },
+                Contracted = true,
                 Type = ModelDef.ModelType.Type,
                 NoIncrementalTransfer = true,
                 Language = "en",
@@ -260,6 +305,7 @@ public class ModelTest
             """,
             ExpectedErrors: ["Compile error at 1:36-1:37 mismatched input '=' expecting 'VERSION'."],
             RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -282,6 +328,7 @@ public class ModelTest
             """,
             ExpectedErrors: ["Compile error at 1:6-1:8 missing IDENTIFIER at 'AT'."],
             RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
             Expected: null));
 
         yield return Rule(new(
@@ -292,6 +339,7 @@ public class ModelTest
             """,
             ExpectedErrors: ["Compile error at 1:12-1:19 mismatched input 'VERSION' expecting {'(', 'AT', 'NOINCREMENTALTRANSFER'}."],
             RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -308,11 +356,11 @@ public class ModelTest
         yield return FullFile(new(
             "Model translation of",
             """
-            INTERLIS 2.4;
             MODEL Deutsch (de_CH) AT "http://example.com" VERSION "1.0.0" = END Deutsch.
             MODEL English (en) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Deutsch [ "1.0.0" ] = END English.
             """,
             RefHB: "3.5.1-10",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var deutsch = new ModelDef
@@ -357,7 +405,6 @@ public class ModelTest
         yield return FullFile(new(
             "Model translation links the elements to the original",
             """
-            INTERLIS 2.4;
             MODEL Deutsch (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse =
@@ -377,6 +424,7 @@ public class ModelTest
                 of a translated model a navigable reference to the definition it translates.
                 """,
             RefHB: "3.5.1-10",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var klasse = new ClassDef { Name = "Klasse" };
@@ -450,28 +498,27 @@ public class ModelTest
         yield return FullFile(new(
             "Model translation of wrong version",
             """
-            INTERLIS 2.4;
             MODEL Deutsch (de_CH) AT "http://example.com" VERSION "1.0.0" = END Deutsch.
             MODEL English (en) AT "http://example.com" VERSION "0.0.5" TRANSLATION OF Deutsch [ "0.0.5" ] = END English.
             """,
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Model translation of missing version",
             """
-            INTERLIS 2.4;
             MODEL Deutsch (de_CH) AT "http://example.com" VERSION "1.0.0" = END Deutsch.
             MODEL English (en) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Deutsch = END English.
             """,
             ExpectedErrors: ["Compile error at 3:82-3:83 mismatched input '=' expecting '['."],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated topic declares OID domains the original lacks",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse = END Klasse;
@@ -497,12 +544,12 @@ public class ModelTest
                 "Type check error in 'Translated.Theme' at 8:4-12:14: the OID domain does not match the original topic's.",
             ],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated topic declares a different BASKET OID domain",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     BASKET OID AS INTERLIS.STANDARDOID;
@@ -520,12 +567,12 @@ public class ModelTest
             """,
             ExpectedErrors: ["Type check error in 'Translated.Theme' at 10:4-14:14: the BASKET OID domain does not match the original topic's."],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated topic declares the matching OID domains",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     BASKET OID AS INTERLIS.UUIDOID;
@@ -542,12 +589,12 @@ public class ModelTest
             END Translated.
             """,
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated topic uses the translated OID domain",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Kennung = OID TEXT*20;
@@ -566,12 +613,12 @@ public class ModelTest
             END Translated.
             """,
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated model imports a model the original does not",
             """
-            INTERLIS 2.4;
             MODEL Extra (de) AT "http://example.com" VERSION "1.0.0" = END Extra.
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
             MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] =
@@ -585,12 +632,12 @@ public class ModelTest
                 """,
             ExpectedErrors: ["Type check error in 'Translated' at 4:0-6:15: the imported models do not match the original model's."],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated model imports the translation of the model the original imports",
             """
-            INTERLIS 2.4;
             MODEL Base (de) AT "http://example.com" VERSION "1.0.0" = END Base.
             MODEL BaseFr (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Base ["1.0.0"] = END BaseFr.
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
@@ -601,12 +648,12 @@ public class ModelTest
             END Translated.
             """,
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated model declares the original's imports in a different order",
             """
-            INTERLIS 2.4;
             MODEL BaseA (de) AT "http://example.com" VERSION "1.0.0" = END BaseA.
             MODEL BaseB (de) AT "http://example.com" VERSION "1.0.0" = END BaseB.
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
@@ -617,12 +664,12 @@ public class ModelTest
             END Translated.
             """,
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated topic declares fewer classes than the original",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse1 = END Klasse1;
@@ -643,12 +690,12 @@ public class ModelTest
                 """,
             ExpectedErrors: ["Type check error in 'Translated.Theme' at 9:4-11:14: the number of elements does not match the original 'Original.Thema'."],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated model declares a domain where the original declares a topic",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Art = (a, b);
@@ -664,12 +711,12 @@ public class ModelTest
             """,
             ExpectedErrors: ["Type check error in 'Translated.Sorte' at 12:8-12:23: must be the same kind of definition as the original 'Original.Thema'."],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated model mirrors the original's structure",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     Art = (a, b);
@@ -690,12 +737,12 @@ public class ModelTest
             END Translated.
             """,
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated class declares more constraints than the original",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse =
@@ -720,12 +767,12 @@ public class ModelTest
                 """,
             ExpectedErrors: ["Type check error in 'Translated.Theme.Classe' at 12:8-16:19: the number of constraints does not match the original 'Original.Thema.Klasse'."],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated class declares the original's constraints",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse =
@@ -746,12 +793,12 @@ public class ModelTest
             END Translated.
             """,
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Translated class declares a different kind of constraint than the original",
             """
-            INTERLIS 2.4;
             MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Thema =
                     CLASS Klasse =
@@ -771,32 +818,63 @@ public class ModelTest
             """,
             ExpectedErrors: ["Type check error in 'Translated.Theme.Classe' at 12:8-15:19: the constraint 'Constraint1' must be the same kind of constraint as the original's 'Constraint1'."],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
+
+        const string translationNotContractedLikeOriginal = """
+            CONTRACTED MODEL Original (de) AT "http://example.com" VERSION "1.0.0" =
+            END Original.
+
+            MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0"
+              TRANSLATION OF Original ["1.0.0"] =
+            END Translated.
+            """;
 
         yield return FullFile(new(
             "Translated model is not CONTRACTED like the original",
-            """
-            INTERLIS 2.4;
-            CONTRACTED MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
-            MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] = END Translated.
-            """,
+            translationNotContractedLikeOriginal,
             Description: """
-                RefHB 3.5.1-10 / ili2c Model.checkTranslationOf: the model kind (TYPE, REFSYSTEM, SYMBOLOGY) is part
-                of the mirrored structure.
+                A translation mirrors the original apart from the names (RefHB 3.5.1-10), but CONTRACTED has no function
+                anymore in INTERLIS 2.4 (RefHB 3.5.1-12), so it need not be repeated.
                 """,
             RefHB: "3.5.1-12",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false,
             Ili2cDivergenceReason: "ili2c requires a translation to repeat the original's CONTRACTED declaration — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept the mismatch."));
 
         yield return FullFile(new(
+            "Translated model is not CONTRACTED like the original is rejected",
+            translationNotContractedLikeOriginal,
+            Description: """
+                In INTERLIS 2.3 CONTRACTED marks a model that uses language elements allowed only in a contract
+                (RefHB 2.3 2.5.1-11), and a translation matches its original "strukturell exakt" (2.5.1-10): it has the
+                same elements, so it needs the same declaration. ili2c agrees ("If Original is CONTRACTED, Translated
+                should be as well, and vice versa").
+                """,
+            ExpectedErrors: ["Type check error in 'Translated' at 5:0-7:15: the CONTRACTED declaration does not match the original model's, which INTERLIS 2.3 requires."],
+            RefHB23: "2.5.1-10",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Translated model is CONTRACTED like the original",
+            """
+            CONTRACTED MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
+            CONTRACTED MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] = END Translated.
+            """,
+            RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "Translated model is not a TYPE model like the original",
             """
-            INTERLIS 2.4;
             TYPE MODEL Original (de) AT "http://example.com" VERSION "1.0.0" = END Original.
             MODEL Translated (fr) AT "http://example.com" VERSION "1.0.0" TRANSLATION OF Original ["1.0.0"] = END Translated.
             """,
             ExpectedErrors: ["Type check error in 'Translated' at 3:0-3:113: the model kind does not match the original model's."],
             RefHB: "3.5.1-10",
+            RefHB23: "2.5.1-10",
             AssertOutput: false));
 
         yield return Rule(new(
@@ -806,6 +884,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-12",
+            RefHB23: "2.5.1-11",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -814,6 +893,7 @@ public class ModelTest
                 {
                     { "INTERLIS", (false, new Reference<ModelDef> { Path = { new("INTERLIS") } }) },
                 },
+                Contracted = true,
                 URI = "http://example.com",
                 Version = "1.0.0",
             }));
@@ -825,6 +905,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-13",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -849,6 +930,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-14",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -874,6 +956,7 @@ public class ModelTest
             """,
             ExpectedErrors: ["Compile error at 1:60-1:61 extraneous input '=' expecting DOUBLE_QUOTE_OPEN."],
             RefHB: "3.5.1-14",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -899,6 +982,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-15",
+            RefHB23: "2.5.1-12",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -920,6 +1004,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-15",
+            RefHB23: "2.5.1-12",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -944,6 +1029,7 @@ public class ModelTest
             Description: "A repeated import is redundant, not forbidden (RefHB 3.5.1-9, 3.5.1-15): the model is imported once.",
             ExpectedInfo: ["Compile info at 2:17-2:22 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
+            RefHB23: "2.5.1-12",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -968,6 +1054,7 @@ public class ModelTest
             Description: "The later qualified import does not take UNQUALIFIED back (RefHB 3.5.1-15).",
             ExpectedInfo: ["Compile info at 3:10-3:15 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
+            RefHB23: "2.5.1-12",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -992,6 +1079,7 @@ public class ModelTest
             Description: "The later UNQUALIFIED import widens the earlier qualified one (RefHB 3.5.1-15).",
             ExpectedInfo: ["Compile info at 3:22-3:27 Duplicate import of model 'Other', it is imported once and UNQUALIFIED if any of its imports is."],
             RefHB: "3.5.1-15",
+            RefHB23: "2.5.1-12",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -1013,6 +1101,7 @@ public class ModelTest
             END Model.
             """,
             RefHB: "3.5.1-16",
+            RefHB23: "2.5.1-13",
             Expected: new ModelDef
             {
                 Name = "Model",
@@ -1024,10 +1113,60 @@ public class ModelTest
                 URI = "http://example.com",
                 Version = "1.0.0",
             }));
+
+        yield return Rule(new(
+            "Model with no incremental transfer in an INTERLIS 2.3 model",
+            """
+            MODEL Model NOINCREMENTALTRANSFER AT "http://example.com" VERSION "1.0.0" =
+            END Model.
+            """,
+            Description: """
+                The ModelDef of RefHB 2.3 has no NOINCREMENTALTRANSFER (2.5.1-9), and the word is a name in INTERLIS 2.3
+                (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 header is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:12-1:33 extraneous input 'NOINCREMENTALTRANSFER' expecting {'(', 'AT', 'NOINCREMENTALTRANSFER'}."],
+            ExpectedInfo: ["'NOINCREMENTALTRANSFER' at 1:12-1:33 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Model with explicit charset in an INTERLIS 2.3 model",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" = CHARSET "UTF-8";
+            END Model.
+            """,
+            Description: """
+                The ModelDef of RefHB 2.3 has no CHARSET (2.5.1-9), and the word is a name in INTERLIS 2.3 (Tabelle 1,
+                2.2.7-3, lacks it): the INTERLIS 2.4 header is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:54-1:61 mismatched input 'CHARSET' expecting {'CHARSET', 'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'IMPORTS', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW', 'XMLNS'}."],
+            ExpectedInfo: ["'CHARSET' at 1:54-1:61 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Model with explicit XML namespace in an INTERLIS 2.3 model",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" = XMLNS "https://www.example.com/awesomenamespace";
+            END Model.
+            """,
+            Description: """
+                The ModelDef of RefHB 2.3 has no XMLNS (2.5.1-9), and the word is a name in INTERLIS 2.3 (Tabelle 1,
+                2.2.7-3, lacks it): the INTERLIS 2.4 header is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:54-1:59 mismatched input 'XMLNS' expecting {'CHARSET', 'CLASS', 'CONTEXT', 'DOMAIN', 'END', 'FUNCTION', 'IMPORTS', 'LINE', 'PARAMETER', 'REFSYSTEM', 'SIGN', 'STRUCTURE', 'TOPIC', 'UNIT', 'VIEW', 'XMLNS'}."],
+            ExpectedInfo: ["'XMLNS' at 1:54-1:59 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.5.1-9",
+            RefHB23: "2.5.1-9",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         {fragment}
         """;
 

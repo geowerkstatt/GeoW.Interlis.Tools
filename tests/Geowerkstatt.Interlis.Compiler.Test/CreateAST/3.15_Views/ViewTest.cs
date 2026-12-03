@@ -18,6 +18,7 @@ public class ViewTest
                 property (FINAL).
                 """,
             RefHB: "3.15-6",
+            RefHB23: "2.15-41",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -52,6 +53,7 @@ public class ViewTest
             "VIEW V (ABSTRACT) PROJECTION OF base~Class; = ATTRIBUTE END V;",
             Description: "ViewDef property ABSTRACT (RefHB 3.15-3 / 3.15-7 Properties).",
             RefHB: "3.15-7",
+            RefHB23: "2.15-6",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -71,6 +73,7 @@ public class ViewTest
             "VIEW V (TRANSIENT) PROJECTION OF base~Class; = ATTRIBUTE END V;",
             Description: "ViewDef property TRANSIENT (RefHB 3.15-2 / 3.15-7 Properties).",
             RefHB: "3.15-7",
+            RefHB23: "2.15-6",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -90,6 +93,7 @@ public class ViewTest
             "VIEW V EXTENDS BaseView = ATTRIBUTE END V;",
             Description: "ViewDef EXTENDS another view, no formation (RefHB 3.15-4).",
             RefHB: "3.15-7",
+            RefHB23: "2.15-6",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -102,6 +106,7 @@ public class ViewTest
             "VIEW V (ABSTRACT) EXTENDS BaseView = ATTRIBUTE END V;",
             Description: "ViewDef EXTENDS combined with a property (RefHB 3.15-4).",
             RefHB: "3.15-7",
+            RefHB23: "2.15-6",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -115,6 +120,7 @@ public class ViewTest
             "VIEW V EXTENDS ModelX.TopicX.BaseView = ATTRIBUTE END V;",
             Description: "ViewRef qualified with Model '.' Topic '.' View-Name used in an EXTENDS (RefHB 3.15-9).",
             RefHB: "3.15-8",
+            RefHB23: "2.15-7",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -127,6 +133,7 @@ public class ViewTest
             "VIEW V AGGREGATION OF base~Class ALL; = ATTRIBUTE NewAttr := AGGREGATES; END V;",
             Description: "Implicit AGGREGATES attribute assigned to a view attribute inside an aggregation view (RefHB 3.15-16).",
             RefHB: "3.15-14",
+            RefHB23: "2.15-12",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -163,6 +170,7 @@ public class ViewTest
                 compilers accepting.
                 """,
             RefHB: "3.15-29",
+            RefHB23: "2.15-24",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -179,7 +187,6 @@ public class ViewTest
         yield return FullFile(new(
             "Projection view in a topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -196,6 +203,7 @@ public class ViewTest
             END Model.
             """,
             RefHB: "3.15-29",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var classDef = new ClassDef
@@ -281,6 +289,7 @@ public class ViewTest
             "VIEW V PROJECTION OF Class; = ATTRIBUTE END V;",
             Description: "Projection with a plain ViewableRef (no Base '~' alias) (RefHB 3.15-38 RenamedViewableRef).",
             RefHB: "3.15-36",
+            RefHB23: "2.15-31",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -299,6 +308,7 @@ public class ViewTest
             "VIEW V JOIN OF base1~ClassA, base2~ClassB; = ATTRIBUTE END V;",
             Description: "JOIN OF several viewables (RefHB 3.15-13 / 3.15-32).",
             RefHB: "3.15-30",
+            RefHB23: "2.15-25",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -327,6 +337,7 @@ public class ViewTest
             "VIEW V JOIN OF base1~ClassA, base2~ClassB (OR NULL); = ATTRIBUTE END V;",
             Description: "JOIN with an outer-join source marked (OR NULL) (RefHB 3.15-13 / 3.15-32).",
             RefHB: "3.15-30",
+            RefHB23: "2.15-25",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -359,6 +370,7 @@ public class ViewTest
                 rejects it on the base source at parse time (ili2c rejects it likewise).
                 """,
             RefHB: "3.15-30",
+            RefHB23: "2.15-25",
             ExpectedErrors: ["Compile error at 1:28-1:29 mismatched input '(' expecting ','."],
             AssertOutput: false));
 
@@ -367,6 +379,7 @@ public class ViewTest
             "VIEW V UNION OF base1~ClassA, base2~ClassB; = ATTRIBUTE END V;",
             Description: "UNION OF several viewables (RefHB 3.15-14 / 3.15-33).",
             RefHB: "3.15-31",
+            RefHB23: "2.15-26",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -389,6 +402,7 @@ public class ViewTest
             "VIEW V AGGREGATION OF base~Class ALL; = ATTRIBUTE END V;",
             Description: "AGGREGATION OF a viewable, grouping ALL objects (RefHB 3.15-15 / 3.15-34).",
             RefHB: "3.15-32",
+            RefHB23: "2.15-27",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -408,6 +422,7 @@ public class ViewTest
             "VIEW V AGGREGATION OF base~Class EQUAL (Attr); = ATTRIBUTE END V;",
             Description: "AGGREGATION OF a viewable, grouping by EQUAL ( UniqueEl ) (RefHB 3.15-15 / 3.15-34).",
             RefHB: "3.15-32",
+            RefHB23: "2.15-27",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -432,6 +447,7 @@ public class ViewTest
             "VIEW V INSPECTION OF base~Class -> Attr; = ATTRIBUTE END V;",
             Description: "INSPECTION OF a viewable following a structure attribute (RefHB 3.15-17 / 3.15-35).",
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -451,6 +467,7 @@ public class ViewTest
             "VIEW V AREA INSPECTION OF base~Class -> Geometry; = ATTRIBUTE END V;",
             Description: "AREA INSPECTION OF an area-partitioning viewable (RefHB 3.15-19 / 3.15-35).",
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -471,6 +488,7 @@ public class ViewTest
             "VIEW V INSPECTION OF base~Class -> Attr1 -> Attr2; = ATTRIBUTE END V;",
             Description: "INSPECTION following a chained attribute path (-> Attr1 -> Attr2) (RefHB 3.15-35).",
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -490,6 +508,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~ModelX.TopicX.Class; = ATTRIBUTE END V;",
             Description: "ViewableRef qualified with Model '.' Topic '.' Name (RefHB 3.15-39).",
             RefHB: "3.15-37",
+            RefHB23: "2.15-32",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -508,6 +527,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~Class; BASE base EXTENDED BY base2~ClassB = ATTRIBUTE END V;",
             Description: "BASE base EXTENDED BY RenamedViewableRef (RefHB 3.15-42).",
             RefHB: "3.15-40",
+            RefHB23: "2.15-35",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -535,6 +555,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~Class; WHERE DEFINED (base->Attr); = ATTRIBUTE END V;",
             Description: "WHERE selection restricting the view's objects (RefHB 3.15-45).",
             RefHB: "3.15-43",
+            RefHB23: "2.15-38",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -565,6 +586,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~Class; = ATTRIBUTE MANDATORY CONSTRAINT DEFINED (base->Attr); END V;",
             Description: "Views carry consistency constraints just like classes/structures (RefHB 3.15-46).",
             RefHB: "3.15-44",
+            RefHB23: "2.15-39",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -600,6 +622,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~Class; = ATTRIBUTE ALL OF base; END V;",
             Description: "ALL OF Base view attribute, taking over all base attributes (RefHB 3.15-48).",
             RefHB: "3.15-46",
+            RefHB23: "2.15-41",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -619,6 +642,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~Class; = ATTRIBUTE NewAttr : TEXT; END V;",
             Description: "View attribute defined as a full AttributeDef (RefHB 3.15-48 AttributeDef alternative).",
             RefHB: "3.15-46",
+            RefHB23: "2.15-41",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -647,6 +671,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~Class; = ATTRIBUTE NewAttr := base->Attr; END V;",
             Description: "View attribute derived by assignment Attr := Factor (RefHB 3.15-10 / 3.15-48 / 3.15-49).",
             RefHB: "3.15-47",
+            RefHB23: "2.15-42",
             Expected: new ViewDef
             {
                 Name = "V",
@@ -680,6 +705,7 @@ public class ViewTest
             "VIEW V PROJECTION OF base~Class; = ATTRIBUTE NewAttr := base->Attr > 5; END V;",
             Description: "ViewAttributes 'Attribute-Name Properties := Expression' (RefHB 3.15-6): the value is a full expression, here a comparison of a base attribute path with a constant.",
             RefHB: "3.15-6",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new ViewDef
             {
                 Name = "V",
@@ -716,7 +742,6 @@ public class ViewTest
         yield return FullFile(new(
             "Join view in a topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -737,12 +762,12 @@ public class ViewTest
             """,
             Description: "Self-contained JOIN view (both compilers accept) (RefHB 3.15-32).",
             RefHB: "3.15-30",
+            RefHB23: "2.15-25",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Projected attribute is visible in view constraints",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -767,12 +792,12 @@ public class ViewTest
                 the DMAV pattern (e.g. DMAV_Nomenklatur_V1_0.Flurname_Gueltig: areAreas over >> Geometrie).
                 """,
             RefHB: "3.15",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Attribute taken over with ALL OF is visible through a base view path",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS BaseCover (ABSTRACT) =
@@ -804,12 +829,12 @@ public class ViewTest
                 LandCover).
                 """,
             RefHB: "3.15",
+            RefHB23: "2.15",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Area inspection keywords in an area inspection view are accepted",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -834,12 +859,12 @@ public class ViewTest
                 an established context object and are tolerated, as ili2c does).
                 """,
             RefHB: "3.13-35",
+            RefHB23: "2.13-37",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Area inspection keyword outside an area inspection is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Dummy = END Dummy;
@@ -851,12 +876,12 @@ public class ViewTest
             """,
             ExpectedErrors: ["'THISAREA' at 6:20-6:28 can only be used within the inspection of an area partition (in 'Model.Topic.ExpressionView')"],
             RefHB: "3.13-35",
+            RefHB23: "2.13-37",
             AssertOutput: false));
 
         yield return FullFile(new(
             "AGGREGATES outside an aggregation view is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Dummy = END Dummy;
@@ -868,12 +893,12 @@ public class ViewTest
             """,
             ExpectedErrors: ["'AGGREGATES' at 6:20-6:30 can only be used within an aggregation view (in 'Model.Topic.ExpressionView')"],
             RefHB: "3.13-43",
+            RefHB23: "2.13-50",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Inspection view in a topic",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -894,12 +919,12 @@ public class ViewTest
             """,
             Description: "Self-contained INSPECTION view over a sub-structure attribute (RefHB 3.15-35).",
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Chained inspection path through nested substructures",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Inner =
                     Val : TEXT;
@@ -926,12 +951,12 @@ public class ViewTest
                 source viewable, each further step one of the previous step's structure (RefHB 3.15-15).
                 """,
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Unknown attribute in an inspection path is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -953,12 +978,12 @@ public class ViewTest
             Description: "Each step of an inspection path must name a member of the previous step's structure (the first of the source viewable).",
             ExpectedErrors: ["Could not resolve 'Nope' in 'Model.Topic.ClassA' at 12:38-12:42"],
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Unknown attribute in a chained inspection path is reported",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Outer =
                     Val : TEXT;
@@ -979,12 +1004,12 @@ public class ViewTest
             """,
             ExpectedErrors: ["Could not resolve 'Nope' in 'Model.Outer' at 12:47-12:51"],
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Inspection path can not continue after a scalar attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Part =
                     Name : TEXT;
@@ -1010,12 +1035,12 @@ public class ViewTest
                 """,
             ExpectedErrors: ["the inspection path at 13:38-13:43 can not continue after 'Model.Topic.ClassA -> Label' because it is not a substructure attribute"],
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Inspection of a scalar attribute is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS ClassA =
@@ -1037,12 +1062,12 @@ public class ViewTest
                 """,
             ExpectedErrors: ["'Model.Topic.ClassA -> Label' at 9:38-9:43 can not be inspected because its type is not a substructure or a single polyline, surface or area"],
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Inspection of a polyline attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1062,12 +1087,12 @@ public class ViewTest
             """,
             Description: "A line attribute is inspectable: the inspection yields its curve segments (RefHB 3.15-15).",
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Inspection of a surface attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1087,12 +1112,12 @@ public class ViewTest
             """,
             Description: "A plain INSPECTION of a surface attribute yields the boundaries of the surfaces (RefHB 3.15-16; the Anhang E Surface_Boundary pattern).",
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Chained inspection over a surface inspection view",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1123,12 +1148,256 @@ public class ViewTest
                 structure (RefHB 3.15-16), so '-> Lines' names its LIST OF SurfaceEdge attribute.
                 """,
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Area inspection reaches the line attributes of the boundary lines",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Attrs := a -> LineAttrs;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                An AREA INSPECTION yields the boundary lines as the predefined SurfaceEdge structure (RefHB 2.3 2.15-15),
+                which in INTERLIS 2.3 carries their line attributes as 'LineAttrs: ANYSTRUCTURE' (RefHB 2.3 2.15-16,
+                Anhang A-33).
+                """,
+            RefHB23: "2.15-16",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Area inspection has no line attributes of the boundary lines",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Attrs := a -> LineAttrs;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                RefHB 2.4 removed line attributes (RefHB 2.4 1.2-23), and its SurfaceEdge structure has only the
+                Geometry (RefHB 2.4 Anhang A-52), so 'LineAttrs' is not a member of the inspected elements.
+                """,
+            RefHB: "anhang-A-52",
+            Versions: [InterlisLanguage.Interlis24],
+            ExpectedErrors: ["Could not resolve 'LineAttrs' in 'INTERLIS.SurfaceEdge' at 14:25-14:39"],
+            Ili2cDivergenceReason: """
+                ili2c accepts 'LineAttrs' on the elements of an area inspection in a 2.4 model; RefHB 2.4 Anhang A-52
+                gives SurfaceEdge only the Geometry (line attributes were removed, RefHB 2.4 1.2-23), so we reject.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Area inspection reaches the declared line attributes",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Kind := a -> LineAttrs -> LArt;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                The boundary lines of an area with LINE ATTRIBUTES carry them (RefHB 2.3 2.8.13.2-2); the inspection
+                yields them as SurfaceEdge.LineAttrs (RefHB 2.3 2.15-14 to 2.15-16), whose ANYSTRUCTURE stands for the
+                declared structure, so a path continues into its attributes.
+                """,
+            RefHB23: "2.15-16",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Unknown line attribute of an inspected boundary line is reported",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS ClassA =
+                        Geom : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Kind := a -> LineAttrs -> Missing;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: "A path through SurfaceEdge.LineAttrs continues in the declared line attribute structure (RefHB 2.3 2.15-16), so an unknown attribute is reported.",
+            ExpectedErrors: ["Could not resolve 'Missing' in 'Model.Topic.LAttrs' at 17:24-17:49"],
+            RefHB23: "2.15-16",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Inspection of boundary lines reaches the line attributes",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS ClassA =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    END ClassA;
+
+                    VIEW Boundaries
+                        INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ALL OF a;
+                    END Boundaries;
+
+                    VIEW BoundaryLines
+                        INSPECTION OF b~Boundaries -> Lines;
+                        =
+                        ATTRIBUTE
+                            Kind := b -> LineAttrs -> LArt;
+                    END BoundaryLines;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                The Anhang C-106 pattern (RefHB 2.3): a plain inspection yields the boundaries (SurfaceBoundary), an
+                inspection of their Lines the boundary lines (SurfaceEdge, RefHB 2.3 2.15-14), whose LineAttrs stands
+                for the declared line attribute structure.
+                """,
+            RefHB23: "2.15-14",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Area inspection reaches inherited line attributes",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                TOPIC Topic =
+                    STRUCTURE LAttrs =
+                        LArt : (welldefined, fuzzy);
+                    END LAttrs;
+                    CLASS Base =
+                        Geom : SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    END Base;
+                    CLASS Sub EXTENDS Base =
+                        Geom (EXTENDED) : AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                    END Sub;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~Sub -> Geom;
+                        =
+                        ATTRIBUTE
+                            Kind := a -> LineAttrs -> LArt;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                An extended surface or area that declares no line attributes keeps the inherited ones
+                (RefHB 2.3 2.8.12.2-25; omitted definition parts are inherited, 2.8-5), so the boundary lines of the
+                extended area still carry them (RefHB 2.3 2.15-16).
+                """,
+            RefHB23: "2.8.12.2-25",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c does not carry the line attributes of the base attribute into an extended area that omits
+                LINE ATTRIBUTES ("Name LArt is not applicable to STRUCTURE"); RefHB 2.3 2.8.12.2-25 allows the extension
+                to declare none, which keeps the inherited ones like any omitted definition part (2.8-5), so we accept.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Area inspection reaches line attributes inherited through a domain extension",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                DOMAIN
+                    CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                STRUCTURE LAttrs =
+                    LArt : (welldefined, fuzzy);
+                END LAttrs;
+                DOMAIN
+                    Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005 LINE ATTRIBUTES LAttrs;
+                    Territory EXTENDS Surface = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                TOPIC Topic =
+                    CLASS ClassA =
+                        Geom : Territory;
+                        UNIQUE (LOCAL) Geom: LArt;
+                    END ClassA;
+
+                    VIEW Edges
+                        AREA INSPECTION OF a~ClassA -> Geom;
+                        =
+                        ATTRIBUTE
+                            Kind := a -> LineAttrs -> LArt;
+                    END Edges;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                A domain extension that declares no line attributes keeps those of its base domain (RefHB 2.3
+                2.8.12.2-25; omitted definition parts are inherited, 2.8-5), so the boundary lines of an attribute typed
+                by it carry them: an inspection reaches them (RefHB 2.3 2.15-16), and so does a (LOCAL) uniqueness
+                (RefHB 2.3 2.12-12).
+                """,
+            RefHB23: "2.15-16",
+            Versions: [InterlisLanguage.Interlis23],
+            Ili2cDivergenceReason: """
+                ili2c does not carry the line attributes of a base domain into a domain extension that omits
+                LINE ATTRIBUTES, and accepts no surface attribute in a (LOCAL) uniqueness; RefHB 2.3 2.8.12.2-25 (with
+                2.8-5) keeps the inherited line attributes and 2.12-12 names the line attributes of SURFACE and AREA, so
+                we accept.
+                """,
             AssertOutput: false));
 
         yield return FullFile(new(
             "AREA INSPECTION of a surface attribute is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1153,12 +1422,12 @@ public class ViewTest
                 """,
             ExpectedErrors: ["'Model.Topic.ClassA -> Geom' at 11:43-11:47 can not be inspected by an AREA INSPECTION because its type is not an area partition (AREA)"],
             RefHB: "3.15-33",
+            RefHB23: "2.15-28",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Inspection of a MULTISURFACE attribute is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
@@ -1182,12 +1451,12 @@ public class ViewTest
                 """,
             ExpectedErrors: ["'Model.Topic.ClassA -> Geom' at 11:38-11:42 can not be inspected because its type is not a substructure or a single polyline, surface or area"],
             RefHB: "3.15-33",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Derived association from a join view (worked example)",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 DOMAIN
                     CHSurface = (a, b, c);
@@ -1218,14 +1487,12 @@ public class ViewTest
                 relying on SURFACE geometry detail not central to the view construct.
                 """,
             RefHB: "3.15-49",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
-
-        // --- Base-name ("Basissicht") resolution and object-path checking (RefHB 3.15 / 3.5.4) ---
 
         yield return FullFile(new(
             "View base name and paths resolve",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1248,12 +1515,12 @@ public class ViewTest
                 Both compilers accept.
                 """,
             RefHB: "3.15-38",
+            RefHB23: "2.15-33",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View 'ALL OF' references an unknown base",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1275,12 +1542,12 @@ public class ViewTest
                 """,
             ExpectedErrors: ["Could not resolve 'reference 'NoSuchBase' from Model.Topic.V' at 12:23-12:33"],
             RefHB: "3.15-38",
+            RefHB23: "2.15-33",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View object-path head is neither a base nor an attribute of the view",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1302,12 +1569,12 @@ public class ViewTest
                 """,
             ExpectedErrors: ["Could not resolve 'other' in 'Model.Topic.V' at 12:21-12:34"],
             RefHB: "3.15-38",
+            RefHB23: "2.15-33",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View derived attribute starts at an attribute taken over with ALL OF",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1330,12 +1597,12 @@ public class ViewTest
                 'attr' needs no 'Class ->'.
                 """,
             RefHB: "3.13-40",
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View constraint starts at an attribute of the view",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1357,12 +1624,12 @@ public class ViewTest
                 3.13-33), so its path can start at a derived view attribute.
                 """,
             RefHB: "3.13-40",
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View attributes taken over from joined and renamed bases",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1390,12 +1657,12 @@ public class ViewTest
                 can start at the attributes of both join bases.
                 """,
             RefHB: "3.13-40",
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View path starts at a base name taken over from a base view",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1424,12 +1691,12 @@ public class ViewTest
                 3.5.4, 3.15-44). Without the 'ALL OF V1', ili2c rejects 'b1' as not applicable to V2.
                 """,
             RefHB: "3.13-40",
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View path starts at a base attribute that is not taken over",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1453,12 +1720,12 @@ public class ViewTest
                 """,
             ExpectedErrors: ["Could not resolve 'attr' in 'Model.Topic.V' at 13:33-13:37"],
             RefHB: "3.13-40",
+            RefHB23: "2.13-46",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View selection starts at an attribute taken over with ALL OF",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1480,6 +1747,7 @@ public class ViewTest
                 it is formulated over the view object, and 'attr' is the attribute taken over with 'ALL OF Class'.
                 """,
             RefHB: "3.15-41",
+            RefHB23: "2.15-36",
             Ili2cDivergenceReason: """
                 ili2c resolves names in the order of declaration and the selection precedes the ATTRIBUTE block, so it
                 reports "Name attr is not applicable to VIEW"; the reference manual defines no such order, the view's
@@ -1490,7 +1758,6 @@ public class ViewTest
         yield return FullFile(new(
             "View declares two bases with the same name",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1513,12 +1780,12 @@ public class ViewTest
                 """,
             ExpectedErrors: ["Compile error at 8:13-8:14 An element with name Class already exists in the scope V."],
             RefHB: "3.5.4",
+            RefHB23: "2.5.4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View base viewable in another topic requires a dependency",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC TopicA =
                     CLASS Class =
@@ -1542,12 +1809,25 @@ public class ViewTest
                 """,
             ExpectedErrors: ["Type check error in 'Model.TopicB.V' at 9:8-14:14: the base viewable 'Class' is in topic 'TopicA' and requires a topic dependency."],
             RefHB: "3.15-38",
+            RefHB23: "2.15-33",
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "View attribute derived by a comparison expression is rejected",
+            "VIEW V PROJECTION OF base~Class; = ATTRIBUTE NewAttr := base->Attr > 5; END V;",
+            Description: """
+                In RefHB 2.3 a derived view attribute is 'Attribute-Name Properties := Factor' (2.15-41; Factor 2.13-26), so
+                a comparison may not stand after ':='. RefHB 2.4 allows an expression (3.15-6).
+                """,
+            ExpectedErrors: ["An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 1:56-1:70."],
+            RefHB: "3.15-6",
+            RefHB23: "2.15-41",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
         yield return FullFile(new(
             "View over a class of the extended base topic needs no dependency",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Base =
                     CLASS Class =
@@ -1570,12 +1850,12 @@ public class ViewTest
                 (RefHB 3.5.2-17).
                 """,
             RefHB: "3.5.4-11",
+            RefHB23: "2.5.4-14",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View derived attribute with an arithmetic expression",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1597,13 +1877,47 @@ public class ViewTest
                 allowed only a Factor), so the arithmetic over the attribute taken over with 'ALL OF Class' is accepted.
                 """,
             RefHB: "3.15-6",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "we accept an expression after ':=' as RefHB 2.4 3.15-6 defines it ('Attribute-Name Properties := Expression'), ili2c 5.6.8 still parses only a factor there (the RefHB 2.3 2.15-41 rule) and rejects every operator",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "View derived attribute with an arithmetic expression is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+                TOPIC Topic =
+                    CLASS Class =
+                        attr : 0 .. 10;
+                    END Class;
+
+                    VIEW V
+                        PROJECTION OF Class;
+                        =
+                        ATTRIBUTE
+                            ALL OF Class;
+                            newAttr := Class -> attr + 1;
+                    END V;
+                END Topic;
+            END Model.
+            """,
+            Description: """
+                In RefHB 2.3 a derived view attribute is 'Attribute-Name Properties := Factor' (2.15-41; Factor 2.13-26),
+                and '+' is no operator of a 2.3 expression (2.13-4), so both errors are reported. RefHB 2.4 allows the
+                expression (3.15-6).
+                """,
+            ExpectedErrors:
+            [
+                "An expression other than a factor after ':=' is not available in INTERLIS 2.3 at 13:27-13:44.",
+                "The operator '+' is not available in INTERLIS 2.3 at 13:41-13:42.",
+            ],
+            RefHB: "3.15-6",
+            RefHB23: "2.15-41",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
         yield return FullFile(new(
             "View with a plain non-derived attribute",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS Class =
@@ -1625,12 +1939,12 @@ public class ViewTest
                 silent here (there is no path and no base collision).
                 """,
             RefHB: "3.15-38",
+            RefHB23: "2.15-33",
             AssertOutput: false));
 
         yield return FullFile(new(
             "View extending itself",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     VIEW V EXTENDS V =
@@ -1644,13 +1958,13 @@ public class ViewTest
                 single-pass name resolution can not even resolve the self-reference).
                 """,
             RefHB: "3.15-4",
+            RefHB23: "2.15-4",
             ExpectedErrors: ["Type check error in 'Model.Topic.V' at 4:8-6:14: the view transitively EXTENDS itself."],
             AssertOutput: false));
 
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 {fragment}

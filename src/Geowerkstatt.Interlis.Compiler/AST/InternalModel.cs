@@ -4,23 +4,55 @@ using Geowerkstatt.Interlis.Compiler.AST.Types;
 namespace Geowerkstatt.Interlis.Compiler.AST;
 
 /// <summary>
-/// Internal INTERLIS model (RefHB Annex A). The definitions follow the order of the annex.
+/// The predefined <c>INTERLIS</c> model of each INTERLIS version (RefHB 2.4 Annex A, RefHB 2.3 Anhang A), built from
+/// the version and the flags of <see cref="InterlisLanguage"/>. Each language holds its instance
+/// (<see cref="InterlisLanguage.PredefinedModel"/>).
 /// </summary>
 public static class InternalModel
 {
-    public static readonly ModelDef Interlis;
+    /// <summary>The predefined model of INTERLIS 2.4.</summary>
+    public static ModelDef Interlis => InterlisLanguage.Interlis24.PredefinedModel;
 
-    static InternalModel()
+    /// <summary>The predefined model of INTERLIS 2.3.</summary>
+    public static ModelDef Interlis23 => InterlisLanguage.Interlis23.PredefinedModel;
+
+    /// <summary>Whether <paramref name="model"/> is the predefined model of any INTERLIS version.</summary>
+    public static bool IsPredefined(ModelDef model) => InterlisLanguage.All.Any(language => language.PredefinedModel == model);
+
+    /// <summary>Builds the predefined model of <paramref name="language"/> and the domain behind <c>NO OID</c>.</summary>
+    internal static (ModelDef Model, DomainDef NoOid) Create(InterlisLanguage language)
     {
-        Interlis = new ModelDef
+        // The differences of the two Anhang A that no check reads are content, not language rules, so they follow
+        // the version; the OID hierarchy and SurfaceEdge.LineAttrs follow the flags the checks read too.
+        var annex24 = language.Version >= 2.4;
+
+        // RefHB 2.3 Anhang A-3 declares the model CONTRACTED, as its own rules demand: it defines functions, which
+        // RefHB 2.3 2.14-1 allows only in contracts. RefHB 2.4 Anhang A-3 does not, CONTRACTED having no function
+        // anymore (RefHB 2.4 3.5.1-12).
+        var interlis = new ModelDef
         {
             Name = "INTERLIS",
+            Contracted = language.ContractsRequired,
             Type = ModelDef.ModelType.Type,
             Language = "en",
             URI = "http://www.interlis.ch/",
-            Version = "2014-07-09",
+            Version = annex24 ? "2014-07-09" : "2005-06-16",
         };
-        Interlis.AddContent([
+
+        // RefHB 2.4 Anhang A-7 declares NOOID; in 2.3 the domain stays out of the model's content
+        // (see InterlisLanguage.NoOidDomain).
+        var noOid = new DomainDef
+        {
+            Name = "NOOID",
+            Parent = interlis,
+            TypeDef = new OidType { Value = new OidType.NoOid() },
+        };
+
+        // The digit count of an XML date/time format part: RefHB 2.4 Anhang A-44 fixes every part, RefHB 2.3
+        // Anhang A-28 only Hours/2.
+        int? Digits(int count) => annex24 ? count : null;
+
+        interlis.AddContent([
             () => new UnitDef { Name = "ANYUNIT", Term = "ANYUNIT", Properties = { Property.Abstract } },
             () => new UnitDef { Name = "DIMENSIONLESS", Term = "DIMENSIONLESS", Properties = { Property.Abstract } },
             () => new UnitDef { Name = "LENGTH", Term = "LENGTH", Properties = { Property.Abstract } },
@@ -34,15 +66,15 @@ public static class InternalModel
             () => new UnitDef { Name = "LUMINOUS_INTENSITY", Term = "LUMINOUS_INTENSITY", Properties = { Property.Abstract } },
             () => new UnitDef { Name = "MONEY", Term = "MONEY", Properties = { Property.Abstract } },
 
-            () => new UnitDef { Name = "m", Term = "METER", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["LENGTH"] } },
-            () => new UnitDef { Name = "kg", Term = "KILOGRAM", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["MASS"] } },
-            () => new UnitDef { Name = "s", Term = "SECOND", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["TIME"] } },
-            () => new UnitDef { Name = "A", Term = "AMPERE", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["ELECTRIC_CURRENT"] } },
-            () => new UnitDef { Name = "K", Term = "DEGREE_KELVIN", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["TEMPERATURE"] } },
-            () => new UnitDef { Name = "mol", Term = "MOLE", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["AMOUNT_OF_MATTER"] } },
-            () => new UnitDef { Name = "rad", Term = "RADIAN", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["ANGLE"] } },
-            () => new UnitDef { Name = "sr", Term = "STERADIAN", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["SOLID_ANGLE"] } },
-            () => new UnitDef { Name = "cd", Term = "CANDELA", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["LUMINOUS_INTENSITY"] } },
+            () => new UnitDef { Name = "m", Term = "METER", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["LENGTH"] } },
+            () => new UnitDef { Name = "kg", Term = "KILOGRAM", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["MASS"] } },
+            () => new UnitDef { Name = "s", Term = "SECOND", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["TIME"] } },
+            () => new UnitDef { Name = "A", Term = "AMPERE", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["ELECTRIC_CURRENT"] } },
+            () => new UnitDef { Name = "K", Term = "DEGREE_KELVIN", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["TEMPERATURE"] } },
+            () => new UnitDef { Name = "mol", Term = "MOLE", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["AMOUNT_OF_MATTER"] } },
+            () => new UnitDef { Name = "rad", Term = "RADIAN", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["ANGLE"] } },
+            () => new UnitDef { Name = "sr", Term = "STERADIAN", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["SOLID_ANGLE"] } },
+            () => new UnitDef { Name = "cd", Term = "CANDELA", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["LUMINOUS_INTENSITY"] } },
 
             () => new DomainDef
             {
@@ -125,18 +157,14 @@ public static class InternalModel
             },
 
             // Predefined OID value domains (RefHB 3.8.9).
-            () => new DomainDef
-            {
-                Name = "NOOID",
-                TypeDef = new OidType { Value = new OidType.NoOid() },
-            },
+            When(language.OidDomainHierarchy, () => noOid),
             () => new DomainDef
             {
                 Name = "ANYOID",
-                Properties = { Property.Abstract },
+                Properties = { language.OidDomainHierarchy ? [Property.Abstract] : [] },
                 TypeDef = new OidType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["NOOID"] },
+                    Extends = OidDomainExtends(language, interlis, "NOOID"),
                     Value = new OidType.AnyOid(),
                 },
             },
@@ -145,7 +173,7 @@ public static class InternalModel
                 Name = "I32OID",
                 TypeDef = new OidType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["ANYOID"] },
+                    Extends = OidDomainExtends(language, interlis, "ANYOID"),
                     Value = new OidType.ValueRange { Type = new DecimalType { Min = 0, Max = 2147483647, Precision = 0 } },
                 },
             },
@@ -154,7 +182,7 @@ public static class InternalModel
                 Name = "STANDARDOID",
                 TypeDef = new OidType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["ANYOID"] },
+                    Extends = OidDomainExtends(language, interlis, "ANYOID"),
                     Value = new OidType.ValueRange { Type = new TextType { Length = 16 } },
                 },
             },
@@ -163,7 +191,7 @@ public static class InternalModel
                 Name = "UUIDOID",
                 TypeDef = new OidType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["ANYOID"] },
+                    Extends = OidDomainExtends(language, interlis, "ANYOID"),
                     Value = new OidType.ValueRange { Type = new TextType { Length = 36 } },
                 },
             },
@@ -304,7 +332,8 @@ public static class InternalModel
                     new FunctionArgument { Name = "from", Type = new NumericType() },
                 },
             },
-            () => new FunctionDef
+            // RefHB 2.4 Anhang A-11; not in RefHB 2.3 Anhang A-8.
+            When(annex24, () => new FunctionDef
             {
                 Name = "length",
                 ReturnType = new NumericType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -312,8 +341,8 @@ public static class InternalModel
                 {
                     new FunctionArgument { Name = "geom", Type = new PolyLineType() },
                 },
-            },
-            () => new FunctionDef
+            }),
+            When(annex24, () => new FunctionDef
             {
                 Name = "multilength",
                 ReturnType = new NumericType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -321,8 +350,8 @@ public static class InternalModel
                 {
                     new FunctionArgument { Name = "geom", Type = new PolyLineType { IsMultiGeometry = true } },
                 },
-            },
-            () => new FunctionDef
+            }),
+            When(annex24, () => new FunctionDef
             {
                 Name = "surface",
                 ReturnType = new NumericType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -330,8 +359,8 @@ public static class InternalModel
                 {
                     new FunctionArgument { Name = "geom", Type = new SurfaceType() },
                 },
-            },
-            () => new FunctionDef
+            }),
+            When(annex24, () => new FunctionDef
             {
                 Name = "multisurface",
                 ReturnType = new NumericType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -339,7 +368,7 @@ public static class InternalModel
                 {
                     new FunctionArgument { Name = "geom", Type = new SurfaceType { IsMultiGeometry = true } },
                 },
-            },
+            }),
             () => new FunctionDef
             {
                 Name = "areAreas",
@@ -376,7 +405,8 @@ public static class InternalModel
                     },
                 },
             },
-            () => new FunctionDef
+            // RefHB 2.4 Anhang A-13/A-14; not in RefHB 2.3 Anhang A-8.
+            When(annex24, () => new FunctionDef
             {
                 Name = "areAreas2",
                 ReturnType = new BooleanType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -386,8 +416,8 @@ public static class InternalModel
                     new FunctionArgument { Name = "SurfaceBag", Type = new TextType { Cardinality = new Cardinality { Min = 0, Max = 1 } } },
                     new FunctionArgument { Name = "SurfaceAttr", Type = new TextType { Cardinality = new Cardinality { Min = 0, Max = 1 } } },
                 },
-            },
-            () => new FunctionDef
+            }),
+            When(annex24, () => new FunctionDef
             {
                 Name = "areAreas3",
                 ReturnType = new BooleanType { Cardinality = new Cardinality { Min = 0, Max = 1 } },
@@ -397,12 +427,12 @@ public static class InternalModel
                     new FunctionArgument { Name = "SurfaceBag", Type = new TextType { Cardinality = new Cardinality { Min = 0, Max = 1 } } },
                     new FunctionArgument { Name = "SurfaceAttr", Type = new TextType { Cardinality = new Cardinality { Min = 0, Max = 1 } } },
                 },
-            },
+            }),
 
             // Meta-object base classes (RefHB 3.10). METAOBJECT is the abstract root of every meta object
             // (reference-system objects and symbols); user symbology/refsystem models extend the classes below.
-            () => CreateMetaObject(),
-            () => CreateMetaObjectTranslation(),
+            () => CreateMetaObject(interlis),
+            () => CreateMetaObjectTranslation(interlis),
             () => new ClassDef
             {
                 Name = "AXIS",
@@ -416,7 +446,7 @@ public static class InternalModel
                             Name = "Unit",
                             TypeDef = new NumericType
                             {
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["ANYUNIT"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["ANYUNIT"] },
                             },
                         }
                     },
@@ -426,13 +456,13 @@ public static class InternalModel
             {
                 Name = "REFSYSTEM",
                 Properties = { Property.Abstract },
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["METAOBJECT"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["METAOBJECT"] },
             },
             () => new ClassDef
             {
                 Name = "COORDSYSTEM",
                 Properties = { Property.Abstract },
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["REFSYSTEM"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["REFSYSTEM"] },
                 Content =
                 {
                     {
@@ -443,7 +473,7 @@ public static class InternalModel
                             TypeDef = new ObjectType
                             {
                                 Cardinality = new Cardinality { Min = 1, Max = 3, Ordered = true },
-                                Targets = [new RestrictedRef { Value = new Reference<IInterlisDefinition> { Target = Interlis.Content["AXIS"] } }],
+                                Targets = [new RestrictedRef { Value = new Reference<IInterlisDefinition> { Target = interlis.Content["AXIS"] } }],
                             },
                         }
                     },
@@ -453,7 +483,7 @@ public static class InternalModel
             {
                 Name = "SCALSYSTEM",
                 Properties = { Property.Abstract },
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["REFSYSTEM"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["REFSYSTEM"] },
                 Content =
                 {
                     {
@@ -463,7 +493,7 @@ public static class InternalModel
                             Name = "Unit",
                             TypeDef = new NumericType
                             {
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["ANYUNIT"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["ANYUNIT"] },
                             },
                         }
                     },
@@ -473,7 +503,7 @@ public static class InternalModel
             {
                 Name = "SIGN",
                 Properties = { Property.Abstract },
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["METAOBJECT"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["METAOBJECT"] },
                 Content =
                 {
                     // A plain METAOBJECT parameter references the signature class it is defined in (RefHB 3.10.2.2),
@@ -490,7 +520,7 @@ public static class InternalModel
             },
 
             // The predefined time reference systems (RefHB 3.10.3).
-            () => CreateTimeSystemsTopic(),
+            () => CreateTimeSystemsTopic(interlis),
 
             () => new UnitDef
             {
@@ -500,7 +530,7 @@ public static class InternalModel
                 {
                     Operator = ArithmeticExpression.ArithmeticOperator.Multiplication,
                     FirstOperand = new NumericConstant { Value = 60 },
-                    SecondOperand = new UnitReferenceExpression { Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["s"] } }
+                    SecondOperand = new UnitReferenceExpression { Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["s"] } }
                 },
             },
             () => new UnitDef
@@ -511,7 +541,7 @@ public static class InternalModel
                 {
                     Operator = ArithmeticExpression.ArithmeticOperator.Multiplication,
                     FirstOperand = new NumericConstant { Value = 60 },
-                    SecondOperand = new UnitReferenceExpression { Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["min"] } }
+                    SecondOperand = new UnitReferenceExpression { Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["min"] } }
                 },
             },
             () => new UnitDef
@@ -522,11 +552,11 @@ public static class InternalModel
                 {
                     Operator = ArithmeticExpression.ArithmeticOperator.Multiplication,
                     FirstOperand = new NumericConstant { Value = 24 },
-                    SecondOperand = new UnitReferenceExpression { Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["h"] } }
+                    SecondOperand = new UnitReferenceExpression { Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["h"] } }
                 },
             },
-            () => new UnitDef { Name = "M", Term = "Month", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["TIME"] } },
-            () => new UnitDef { Name = "Y", Term = "Year", Extends = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["TIME"] } },
+            () => new UnitDef { Name = "M", Term = "Month", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["TIME"] } },
+            () => new UnitDef { Name = "Y", Term = "Year", Extends = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["TIME"] } },
 
             // REFSYSTEM BASKET BaseTimeSystems ~ TIMESYSTEMS: declares the meta objects the time domains
             // below refer to via {GregorianCalendar} / {UTC}.
@@ -534,7 +564,7 @@ public static class InternalModel
             {
                 Name = "BaseTimeSystems",
                 Kind = MetaDataBasketDef.BasketKind.Refsystem,
-                Topic = new Reference<TopicDef> { Target = (TopicDef)Interlis.Content["TIMESYSTEMS"] },
+                Topic = new Reference<TopicDef> { Target = (TopicDef)interlis.Content["TIMESYSTEMS"] },
                 Objects =
                 {
                     new MetaObjectsClause { Class = new Reference<ClassDef> { Path = { new("CALENDAR") } }, MetaObjects = { new MetaObjectDeclaration { Name = "GregorianCalendar" } } },
@@ -560,7 +590,7 @@ public static class InternalModel
                                 Min = 0,
                                 Max = 23,
                                 Precision = 0,
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["h"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["h"] },
                                 Circular = true,
                             },
                         }
@@ -577,7 +607,7 @@ public static class InternalModel
                                 Min = 0,
                                 Max = 59,
                                 Precision = 0,
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["min"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["min"] },
                                 Circular = true,
                             },
                         }
@@ -594,7 +624,7 @@ public static class InternalModel
                                 Min = 0,
                                 Max = new ExactNumber(59999, -3),
                                 Precision = -3,
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["s"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["s"] },
                                 Circular = true,
                             },
                         }
@@ -606,7 +636,7 @@ public static class InternalModel
             {
                 Name = "UTC",
                 IsStructure = true,
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["TimeOfDay"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["TimeOfDay"] },
                 Content =
                 {
                     {
@@ -637,7 +667,7 @@ public static class InternalModel
                     Min = 1582,
                     Max = 2999,
                     Precision = 0,
-                    Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["Y"] },
+                    Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["Y"] },
                     RefSystem = new RefSys { Value = new RefSys.MetaObjectRef { MetaObject = new Reference<MetaObjectDeclaration> { Path = { new("GregorianCalendar") } } } },
                 },
             },
@@ -655,7 +685,7 @@ public static class InternalModel
                             TypeDef = new TypeRef
                             {
                                 Cardinality = new Cardinality { Min = 0, Max = 1 },
-                                Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["GregorianYear"] },
+                                Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["GregorianYear"] },
                             }
                         }
                     },
@@ -671,7 +701,7 @@ public static class InternalModel
                                 Min = 1,
                                 Max = 12,
                                 Precision = 0,
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["M"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["M"] },
                             }
                         }
                     },
@@ -687,7 +717,7 @@ public static class InternalModel
                                 Min = 1,
                                 Max = 31,
                                 Precision = 0,
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["d"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["d"] },
                             }
                         }
                     },
@@ -698,7 +728,7 @@ public static class InternalModel
             {
                 Name = "GregorianDateTime",
                 IsStructure = true,
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["GregorianDate"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["GregorianDate"] },
                 Content =
                 {
                     {
@@ -713,7 +743,7 @@ public static class InternalModel
                                 Min = 0,
                                 Max = 23,
                                 Precision = 0,
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["h"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["h"] },
                                 Circular = true,
                                 RefSystem = new RefSys { Value = new RefSys.MetaObjectRef { MetaObject = new Reference<MetaObjectDeclaration> { Path = { new("UTC") } } } },
                             },
@@ -731,7 +761,7 @@ public static class InternalModel
                                 Min = 0,
                                 Max = 59,
                                 Precision = 0,
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["min"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["min"] },
                                 Circular = true,
                             },
                         }
@@ -748,7 +778,7 @@ public static class InternalModel
                                 Min = 0,
                                 Max = new ExactNumber(59999, -3),
                                 Precision = -3,
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["s"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["s"] },
                                 Circular = true,
                             },
                         }
@@ -761,16 +791,16 @@ public static class InternalModel
                 Name = "XMLTime",
                 TypeDef = new FormattedType
                 {
-                    BasedOn = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["UTC"] },
+                    BasedOn = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["UTC"] },
                     Format = new FormatDef
                     {
                         Components =
                         {
                             new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Hours") } }, Position = 2 },
                             new FormatSeparator { Value = ":" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Minutes") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Minutes") } }, Position = Digits(2) },
                             new FormatSeparator { Value = ":" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Seconds") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Seconds") } }, Position = Digits(2) },
                         },
                     },
                 }
@@ -780,16 +810,16 @@ public static class InternalModel
                 Name = "XMLDate",
                 TypeDef = new FormattedType
                 {
-                    BasedOn = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["GregorianDate"] },
+                    BasedOn = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["GregorianDate"] },
                     Format = new FormatDef
                     {
                         Components =
                         {
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Year") } }, Position = 4 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Year") } }, Position = Digits(4) },
                             new FormatSeparator { Value = "-" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Month") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Month") } }, Position = Digits(2) },
                             new FormatSeparator { Value = "-" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Day") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Day") } }, Position = Digits(2) },
                         },
                     },
                 }
@@ -799,8 +829,8 @@ public static class InternalModel
                 Name = "XMLDateTime",
                 TypeDef = new FormattedType
                 {
-                    Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["XMLDate"] },
-                    BasedOn = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["GregorianDateTime"] },
+                    Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["XMLDate"] },
+                    BasedOn = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["GregorianDateTime"] },
                     Format = new FormatDef
                     {
                         Inheritance = true,
@@ -809,9 +839,9 @@ public static class InternalModel
                             new FormatSeparator { Value = "T" },
                             new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Hours") } }, Position = 2 },
                             new FormatSeparator { Value = ":" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Minutes") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Minutes") } }, Position = Digits(2) },
                             new FormatSeparator { Value = ":" },
-                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Seconds") } }, Position = 2 },
+                            new FormatBaseAttribute { Attribute = new Reference<AttributeDef> { Path = { new("Seconds") } }, Position = Digits(2) },
                         },
                     },
                 }
@@ -833,7 +863,7 @@ public static class InternalModel
                             TypeDef = new TypeRef
                             {
                                 Cardinality = new Cardinality { Min = 1, Max = 1 },
-                                Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["LineCoord"] },
+                                Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["LineCoord"] },
                             },
                         }
                     },
@@ -844,21 +874,21 @@ public static class InternalModel
                 Name = "StartSegment",
                 IsStructure = true,
                 Properties = { Property.Final },
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["LineSegment"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["LineSegment"] },
             },
             () => new ClassDef
             {
                 Name = "StraightSegment",
                 IsStructure = true,
                 Properties = { Property.Final },
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["LineSegment"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["LineSegment"] },
             },
             () => new ClassDef
             {
                 Name = "ArcSegment",
                 IsStructure = true,
                 Properties = { Property.Final },
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["LineSegment"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["LineSegment"] },
                 Content =
                 {
                     {
@@ -869,7 +899,7 @@ public static class InternalModel
                             TypeDef = new TypeRef
                             {
                                 Cardinality = new Cardinality { Min = 1, Max = 1 },
-                                Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["LineCoord"] },
+                                Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["LineCoord"] },
                             },
                         }
                     },
@@ -881,7 +911,7 @@ public static class InternalModel
                             TypeDef = new NumericType
                             {
                                 Cardinality = new Cardinality { Min = 0, Max = 1 },
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["LENGTH"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["LENGTH"] },
                             },
                         }
                     },
@@ -892,12 +922,12 @@ public static class InternalModel
             () => new LineFormTypeDef
             {
                 Name = "STRAIGHTS",
-                Structure = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["StraightSegment"], Path = { new("INTERLIS"), new("StraightSegment") } },
+                Structure = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["StraightSegment"], Path = { new("INTERLIS"), new("StraightSegment") } },
             },
             () => new LineFormTypeDef
             {
                 Name = "ARCS",
-                Structure = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["ArcSegment"], Path = { new("INTERLIS"), new("ArcSegment") } },
+                Structure = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["ArcSegment"], Path = { new("INTERLIS"), new("ArcSegment") } },
             },
 
             () => new ClassDef
@@ -918,6 +948,8 @@ public static class InternalModel
                             },
                         }
                     },
+                    // RefHB 2.3 Anhang A-33; not in RefHB 2.4 Anhang A-52.
+                    { language.LineAttributes ? [CreateLineAttrs()] : [] },
                 },
             },
             () => new ClassDef
@@ -934,14 +966,16 @@ public static class InternalModel
                             TypeDef = new ObjectType
                             {
                                 Cardinality = new Cardinality { Min = 0, Max = Cardinality.Unbound, Ordered = true },
-                                Targets = [new RestrictedRef { Value = new Reference<IInterlisDefinition> { Target = Interlis.Content["SurfaceEdge"] } }],
+                                Targets = [new RestrictedRef { Value = new Reference<IInterlisDefinition> { Target = interlis.Content["SurfaceEdge"] } }],
                             },
                         }
                     },
                 },
             },
-            () => CreateLineGeometry(),
+            () => CreateLineGeometry(interlis),
         ]);
+
+        return (interlis, noOid);
     }
 
     /// <summary>
@@ -957,7 +991,7 @@ public static class InternalModel
     /// <summary>
     /// <c>CLASS METAOBJECT (ABSTRACT) = Name: MANDATORY NAME; UNIQUE Name; END METAOBJECT;</c> (RefHB 3.10.2.1).
     /// </summary>
-    private static ClassDef CreateMetaObject()
+    private static ClassDef CreateMetaObject(ModelDef interlis)
     {
         var name = new AttributeDef
         {
@@ -965,7 +999,7 @@ public static class InternalModel
             TypeDef = new TypeRef
             {
                 Cardinality = new Cardinality { Min = 1, Max = 1 },
-                Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["NAME"] },
+                Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["NAME"] },
             },
         };
         var metaObject = new ClassDef
@@ -985,7 +1019,7 @@ public static class InternalModel
     /// <summary>
     /// <c>CLASS METAOBJECT_TRANSLATION</c> with unique <c>Name</c> and <c>NameInBaseLanguage</c> (RefHB 3.10.2.1).
     /// </summary>
-    private static ClassDef CreateMetaObjectTranslation()
+    private static ClassDef CreateMetaObjectTranslation(ModelDef interlis)
     {
         var name = new AttributeDef
         {
@@ -993,7 +1027,7 @@ public static class InternalModel
             TypeDef = new TypeRef
             {
                 Cardinality = new Cardinality { Min = 1, Max = 1 },
-                Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["NAME"] },
+                Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["NAME"] },
             },
         };
         var nameInBaseLanguage = new AttributeDef
@@ -1002,7 +1036,7 @@ public static class InternalModel
             TypeDef = new TypeRef
             {
                 Cardinality = new Cardinality { Min = 1, Max = 1 },
-                Extends = new Reference<DomainDef> { Target = (DomainDef)Interlis.Content["NAME"] },
+                Extends = new Reference<DomainDef> { Target = (DomainDef)interlis.Content["NAME"] },
             },
         };
         var translation = new ClassDef
@@ -1030,14 +1064,14 @@ public static class InternalModel
     /// <summary>
     /// <c>TOPIC TIMESYSTEMS</c> with the <c>CALENDAR</c> and <c>TIMEOFDAYSYS</c> scale-system classes (RefHB 3.10.3).
     /// </summary>
-    private static TopicDef CreateTimeSystemsTopic()
+    private static TopicDef CreateTimeSystemsTopic(ModelDef interlis)
     {
         var topic = new TopicDef { Name = "TIMESYSTEMS" };
         topic.AddContent([
             () => new ClassDef
             {
                 Name = "CALENDAR",
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["SCALSYSTEM"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["SCALSYSTEM"] },
                 Content =
                 {
                     {
@@ -1048,7 +1082,7 @@ public static class InternalModel
                             Properties = { Property.Extended },
                             TypeDef = new NumericType
                             {
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["TIME"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["TIME"] },
                             },
                         }
                     },
@@ -1057,7 +1091,7 @@ public static class InternalModel
             () => new ClassDef
             {
                 Name = "TIMEOFDAYSYS",
-                Extends = new Reference<ClassDef> { Target = (ClassDef)Interlis.Content["SCALSYSTEM"] },
+                Extends = new Reference<ClassDef> { Target = (ClassDef)interlis.Content["SCALSYSTEM"] },
                 Content =
                 {
                     {
@@ -1068,7 +1102,7 @@ public static class InternalModel
                             Properties = { Property.Extended },
                             TypeDef = new NumericType
                             {
-                                Unit = new Reference<UnitDef> { Target = (UnitDef)Interlis.Content["TIME"] },
+                                Unit = new Reference<UnitDef> { Target = (UnitDef)interlis.Content["TIME"] },
                             },
                         }
                     },
@@ -1081,7 +1115,7 @@ public static class InternalModel
     /// <summary>
     /// <c>STRUCTURE LineGeometry</c> with its <c>MANDATORY CONSTRAINT isOfClass (Segments[FIRST], StartSegment);</c>.
     /// </summary>
-    private static ClassDef CreateLineGeometry()
+    private static ClassDef CreateLineGeometry(ModelDef interlis)
     {
         var segments = new AttributeDef
         {
@@ -1089,7 +1123,7 @@ public static class InternalModel
             TypeDef = new ObjectType
             {
                 Cardinality = new Cardinality { Min = 0, Max = Cardinality.Unbound, Ordered = true },
-                Targets = [new RestrictedRef { Value = new Reference<IInterlisDefinition> { Target = Interlis.Content["LineSegment"] } }],
+                Targets = [new RestrictedRef { Value = new Reference<IInterlisDefinition> { Target = interlis.Content["LineSegment"] } }],
             },
         };
         var lineGeometry = new ClassDef
@@ -1103,7 +1137,7 @@ public static class InternalModel
             NameIndex = 1,
             Condition = new FunctionCall
             {
-                FunctionDef = new Reference<FunctionDef> { Target = (FunctionDef)Interlis.Content["isOfClass"], Path = { new("isOfClass") } },
+                FunctionDef = new Reference<FunctionDef> { Target = (FunctionDef)interlis.Content["isOfClass"], Path = { new("isOfClass") } },
                 Arguments =
                 {
                     new PathExpression
@@ -1115,20 +1149,43 @@ public static class InternalModel
                             Resolution = ReferenceResolution.ObjectPath,
                         },
                     },
-                    PathTo(Interlis.Content["StartSegment"]),
+                    PathTo(interlis.Content["StartSegment"]),
                 },
             },
         });
         return lineGeometry;
     }
 
-    private static void AddContent(this IInterlisDefinitionContainer container, IEnumerable<Func<IInterlisDefinition>> elements)
+    /// <summary>
+    /// <c>LineAttrs: ANYSTRUCTURE;</c> of <c>SurfaceEdge</c> (RefHB 2.3 Anhang A-33), built like a parsed
+    /// <c>ANYSTRUCTURE</c> attribute.
+    /// </summary>
+    private static KeyValuePair<string, IInterlisDefinition> CreateLineAttrs() => new("LineAttrs", new AttributeDef
+    {
+        Name = "LineAttrs",
+        TypeDef = new ObjectType
+        {
+            Cardinality = new Cardinality { Min = 0, Max = 1 },
+            Targets = [new RestrictedRef { Value = RestrictedRef.AnyKind.Structure }],
+        },
+    });
+
+    /// <summary>The <c>EXTENDS</c> of a predefined OID domain: <paramref name="baseName"/> in 2.4, none in 2.3.</summary>
+    private static Reference<DomainDef>? OidDomainExtends(InterlisLanguage language, ModelDef interlis, string baseName)
+        => language.OidDomainHierarchy ? new Reference<DomainDef> { Target = (DomainDef)interlis.Content[baseName] } : null;
+
+    /// <summary>A definition only one annex has: built where <paramref name="present"/>, skipped otherwise.</summary>
+    private static Func<IInterlisDefinition?> When(bool present, Func<IInterlisDefinition> element) => () => present ? element() : null;
+
+    private static void AddContent(this IInterlisDefinitionContainer container, IEnumerable<Func<IInterlisDefinition?>> elements)
     {
         foreach (var elementSupplier in elements)
         {
-            var element = elementSupplier();
-            element.Parent = container;
-            container.Content.Add(element.Name, element);
+            if (elementSupplier() is { } element)
+            {
+                element.Parent = container;
+                container.Content.Add(element.Name, element);
+            }
         }
     }
 }

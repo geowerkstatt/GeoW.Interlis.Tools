@@ -16,6 +16,7 @@ public class LineFormTypeDefTest
                 the rule-level ReadLineFormTypeDef test; the comparison is left red as a known compiler-gap signal.
                 """,
             RefHB: "3.8.12.2-30",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<LineFormTypeDef>
             {
                 new LineFormTypeDef
@@ -26,24 +27,39 @@ public class LineFormTypeDefTest
                 },
             }));
 
-        yield return FullFile(new(
-            "Custom line form referencing a defined structure",
-            """
-            INTERLIS 2.4;
+        const string lineFormInModelThatIsNotContracted = """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE BezierSegment EXTENDS INTERLIS.LineSegment =
                     ControlX: 0.000 .. 100.000;
                 END BezierSegment;
                 LINE FORM Bezier : BezierSegment;
             END Model.
-            """,
+            """;
+
+        yield return FullFile(new(
+            "Custom line form referencing a defined structure",
+            lineFormInModelThatIsNotContracted,
             Description: """
                 Besides the name, the structure describing the curve segment must be given — always an extension of
                 INTERLIS.LineSegment (RefHB 3.8.12.3-4). A custom LINE FORM whose structure is defined in the same
                 model resolves cleanly (full file feeds the comparison).
                 """,
             RefHB: "3.8.12.3-1",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires the model to be CONTRACTED to define line forms — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept line form definitions in any model.",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Custom line form in a model that is not CONTRACTED is rejected",
+            lineFormInModelThatIsNotContracted,
+            Description: """
+                Further line forms "sind nur im Rahmen eines Kontraktes zulässig, da nicht angenommen werden kann, dass
+                ein System irgendeine Kurvenform unterstützt" (RefHB 2.3 2.8.12.3-1), and such a model must be declared
+                CONTRACTED (2.5.1-11).
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Bezier' at 6:14-6:36: a line form definition requires the model 'Model' to be declared CONTRACTED in INTERLIS 2.3."],
+            RefHB23: "2.8.12.3-1",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
 
         yield return Rule(new(
@@ -54,6 +70,7 @@ public class LineFormTypeDefTest
                 several form definitions after a single 'LINE FORM'.
                 """,
             RefHB: "3.8.12.3-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<LineFormTypeDef>
             {
                 new LineFormTypeDef
@@ -78,12 +95,12 @@ public class LineFormTypeDefTest
                 list.
                 """,
             RefHB: "3.8.12.3-3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new List<LineFormTypeDef>()));
 
         yield return FullFile(new(
             "Multiple line forms referencing defined structures",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE StructA EXTENDS INTERLIS.LineSegment =
                     A: 0.000 .. 100.000;
@@ -101,13 +118,13 @@ public class LineFormTypeDefTest
                 path).
                 """,
             RefHB: "3.8.12.3-3",
+            Versions: [InterlisLanguage.Interlis24],
             Ili2cDivergenceReason: "ili2c requires the model to be CONTRACTED to define line forms — a leftover INTERLIS 2.3 contract rule; RefHB 3.5.1-12 states CONTRACTED has no function anymore and is kept only for compatibility, so we accept line form definitions in any model.",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Line structures extending LineSegment directly and transitively",
             """
-            INTERLIS 2.4;
             CONTRACTED MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Direct EXTENDS INTERLIS.LineSegment =
                     A: 0.000 .. 100.000;
@@ -127,12 +144,12 @@ public class LineFormTypeDefTest
                 the comparison exercises the structure rule on both sides.
                 """,
             RefHB: "3.8.12.3-4",
+            RefHB23: "2.8.12.3-4",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Line structure not extending LineSegment",
             """
-            INTERLIS 2.4;
             CONTRACTED MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 STRUCTURE Standalone =
                     A: 0.000 .. 100.000;
@@ -145,6 +162,7 @@ public class LineFormTypeDefTest
                 INTERLIS.LineSegment, which carries the segment end point every curve form shares.
                 """,
             RefHB: "3.8.12.3-4",
+            RefHB23: "2.8.12.3-4",
             ExpectedErrors: ["Type check error in 'Model.Custom' at 6:14-6:33: the line structure 'Standalone' must be an extension of the predefined structure INTERLIS.LineSegment."],
             Ili2cDivergenceReason: """
                 ili2c does not enforce the line-structure rule and accepts any structure as a line form (the model
@@ -155,7 +173,6 @@ public class LineFormTypeDefTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             {fragment}
         END Model.

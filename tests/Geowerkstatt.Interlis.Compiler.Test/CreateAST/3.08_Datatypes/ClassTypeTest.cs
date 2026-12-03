@@ -12,6 +12,7 @@ public class ClassTypeTest
             "Class type attribute",
             "Attr : CLASS;",
             RefHB: "3.8.11-3",
+            RefHB23: "2.8.11-3",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -27,6 +28,7 @@ public class ClassTypeTest
             "Class type with restriction (rule)",
             "ref : CLASS RESTRICTION (A);",
             RefHB: "3.8.11-3",
+            RefHB23: "2.8.11-3",
             Expected: new AttributeDef
             {
                 Name = "ref",
@@ -45,6 +47,7 @@ public class ClassTypeTest
             "Structure type attribute",
             "Attr : STRUCTURE;",
             RefHB: "3.8.11-3",
+            RefHB23: "2.8.11-3",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -61,6 +64,7 @@ public class ClassTypeTest
             "Structure type with restriction (rule)",
             "ref : STRUCTURE RESTRICTION (A; B);",
             RefHB: "3.8.11-3",
+            RefHB23: "2.8.11-3",
             Expected: new AttributeDef
             {
                 Name = "ref",
@@ -80,7 +84,6 @@ public class ClassTypeTest
         yield return FullFile(new(
             "Structure type with restriction",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     STRUCTURE A = END A;
@@ -96,12 +99,12 @@ public class ClassTypeTest
                 is also exercised in a full-file context.
                 """,
             RefHB: "3.8.11-7",
+            RefHB23: "2.8.11-7",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Class type with restriction",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
                 TOPIC Topic =
                     CLASS A = END A;
@@ -117,11 +120,11 @@ public class ClassTypeTest
                 where both compilers resolve the targets.
                 """,
             RefHB: "3.8.11-7",
+            RefHB23: "2.8.11-7",
             AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =

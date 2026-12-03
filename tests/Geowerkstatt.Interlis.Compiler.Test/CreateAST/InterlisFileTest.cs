@@ -11,15 +11,30 @@ public class InterlisFileTest
     {
         yield return FullFile(new(
             "No models",
-            "INTERLIS 2.4;",
+            "",
             RefHB: "3.3",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment { Version = 2.4, Content = { { InternalModel.Interlis.Name, InternalModel.Interlis } } }));
 
         yield return FullFile(new(
-            "Unsupported version is rejected",
+            "INTERLIS 2.3 is supported",
             "INTERLIS 2.3;",
-            ExpectedWarnings: ["Unsupported INTERLIS version 2.3 at 1:9-1:12. Only version 2.4 is supported."],
+            Description: """
+                RefHB 2.3 2.3-1 (RefHB 2.4 3.3-1): the header names the language version; 2.3 is understood without a
+                warning, and the environment holds the predefined model of RefHB 2.3 Anhang A.
+                """,
             RefHB: "3.3-1",
+            RefHB23: "2.3-1",
+            Versions: AsWritten,
+            Expected: new InterlisEnvironment { Version = 2.3, Content = { { InternalModel.Interlis23.Name, InternalModel.Interlis23 } } }));
+
+        yield return FullFile(new(
+            "Unsupported version is flagged",
+            "INTERLIS 2.2;",
+            Description: "Only the versions 2.3 (RefHB 2.3 2.3-1) and 2.4 (RefHB 2.4 3.3-1) are known; another version is flagged and the file is read with the 2.4 semantics.",
+            ExpectedWarnings: ["Unsupported INTERLIS version 2.2 at 1:9-1:12. Only versions 2.3 and 2.4 are supported."],
+            RefHB: "3.3-1",
+            Versions: AsWritten,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -29,8 +44,9 @@ public class InterlisFileTest
             END ModelName.
             """,
             ExpectedErrors: ["Compile error at 1:0-1:5 mismatched input 'MODEL' expecting 'INTERLIS'."],
-            ExpectedWarnings: ["Unsupported INTERLIS version (null) at 1:0-1:5. Only version 2.4 is supported."],
+            ExpectedWarnings: ["Unsupported INTERLIS version (null) at 1:0-1:5. Only versions 2.3 and 2.4 are supported."],
             RefHB: "3.3-4",
+            Versions: AsWritten,
             AssertOutput: false));
 
         yield return FullFile(new(
@@ -38,12 +54,12 @@ public class InterlisFileTest
             "INTERLIS 2.4",
             ExpectedErrors: ["Compile error at 1:12-1:13 missing ';' at '<EOF>'."],
             RefHB: "3.3-4",
+            Versions: AsWritten,
             AssertOutput: false));
 
         yield return FullFile(new(
             "Multiple models",
             """
-            INTERLIS 2.4;
             MODEL ModelA AT "foo:test" VERSION "1" =
             END ModelA.
 
@@ -51,15 +67,16 @@ public class InterlisFileTest
             END ModelB.
             """,
             RefHB: "3.3-2",
+            RefHB23: "2.3-2",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Model",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "http://foo.test" VERSION "123" =
             END ModelName.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -91,6 +108,7 @@ public class InterlisFileTest
             MODEL ModelName AT "http://foo.test" VERSION "123" =
             END ModelName.
             """,
+            Versions: AsWritten,
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -117,7 +135,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Model with topic and class",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "http://foo.test" VERSION "123" =
                 CLASS ClassName =
                 END ClassName;
@@ -128,6 +145,7 @@ public class InterlisFileTest
             END ModelName.
             """,
             ExpectedErrors: ["Type check error in 'ModelName.ClassName' at 3:4-4:18: must be declared ABSTRACT because it is not part of a topic."],
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -168,7 +186,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Associations",
             """
-            INTERLIS 2.4;
             MODEL Model AT "http://foo.test" VERSION "123" =
                 TOPIC Topic EXTENDS BaseTopic =
                     CLASS A =
@@ -192,6 +209,7 @@ public class InterlisFileTest
                 END OtherTopic;
             END Model.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var classA = new ClassDef
@@ -311,7 +329,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Attribute type references",
             """
-            INTERLIS 2.4;
             MODEL ModelName AT "foo:test" VERSION "123" =
                 DOMAIN
                     text = TEXT*12;
@@ -365,6 +382,7 @@ public class InterlisFileTest
             END ModelName.
             """,
             ExpectedErrors: ["Could not resolve 'reference 'ExternalClassName' from ModelName.TopicName.ClassName' at 43:56-43:73"],
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 // Text domain
@@ -766,7 +784,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Imports",
             """
-            INTERLIS 2.4;
             MODEL Model_A AT "foo:test" VERSION "123" =
                 IMPORTS UNQUALIFIED INTERLIS;
             END Model_A.
@@ -781,6 +798,7 @@ public class InterlisFileTest
             END Model_C.
             """,
             ExpectedErrors: ["Could not resolve 'reference 'Unknown_Model' from Model_C' at 12:12-12:25"],
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var modelA = new ModelDef
@@ -839,7 +857,6 @@ public class InterlisFileTest
         yield return FullFile(new(
             "Function call",
             """
-            INTERLIS 2.4;
 
             TYPE MODEL Text_V2 (en) AT "http://www.interlis.ch/models" VERSION "2023-05-25" =
                 FUNCTION endsWith(val: TEXT; suffix: TEXT): BOOLEAN;
@@ -850,6 +867,7 @@ public class InterlisFileTest
                 DOMAIN specialText = TEXT*12 CONSTRAINTS EndsWithPoint : endsWith(THIS, ".");
             END ModelName.
             """,
+            Versions: [InterlisLanguage.Interlis24],
             Expected: TestTools.Build(() =>
             {
                 var functionDef = new FunctionDef

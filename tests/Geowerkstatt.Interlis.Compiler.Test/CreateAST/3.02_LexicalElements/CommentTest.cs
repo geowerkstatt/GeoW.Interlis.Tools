@@ -20,6 +20,7 @@ public class CommentTest
             END Test.
             """,
             RefHB: "3.2.6-3",
+            RefHB23: "2.2.6-3",
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -41,6 +42,7 @@ public class CommentTest
             """,
             ExpectedErrors: ["Compile error at 1:55-1:61 mismatched input 'inside' expecting {'=', 'TRANSLATION'}."],
             RefHB: "3.2.6-1",
+            RefHB23: "2.2.6-1",
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -57,11 +59,11 @@ public class CommentTest
         yield return FullFile(new(
             "Line comment",
             """
-            INTERLIS 2.4;
             !! a line comment
 
             """,
             RefHB: "3.2.8.1-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -71,11 +73,11 @@ public class CommentTest
         yield return FullFile(new(
             "Bare line comment at end of file",
             """
-            INTERLIS 2.4;
             !!
             """,
             Description: "A line comment without text and without a trailing line break ends at the end of the file.",
             RefHB: "3.2.8.1-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -94,6 +96,7 @@ public class CommentTest
                 not part of the comment (the lexer used to take the LF as comment text and swallow the next line).
                 """,
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
             Ili2cDivergenceReason: """
                 we accept this model, ili2c rejects it: its line comment rule takes the LF after a bare '!!'
                 as comment text and swallows 'END Test.'; RefHB 3.2.8.1-1 ends a line comment at the line end
@@ -123,6 +126,7 @@ public class CommentTest
             """, @"(\r\n|\r|\n)", "\r\n"),
             Description: "A line comment ends at the line end, also when nothing follows the '!!'.",
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -144,6 +148,7 @@ public class CommentTest
             "!!   \nMODEL Test AT \"http://foo.test\" VERSION \"123\" =\nEND Test.",
             Description: "A line comment consisting of trailing spaces only ends at the line end.",
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -174,6 +179,7 @@ public class CommentTest
                 ili2c accepts the file too, but its line comment rule swallows the '!!@' line in an LF file.
                 """,
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
             Ech0117: "3-3",
             Expected: new ModelDef
             {
@@ -200,6 +206,7 @@ public class CommentTest
             END Test.
             """,
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
             Ech0117: "4.2-2",
             Expected: new ModelDef
             {
@@ -233,6 +240,7 @@ public class CommentTest
                 "Compile info at 3:0-3:5 modelDef has meta attributes with duplicate keys: 'KEY_A', 'KEY_B'.",
             ],
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
             Ech0117: "2.1-3",
             Expected: new ModelDef
             {
@@ -264,6 +272,7 @@ public class CommentTest
                 """,
             ExpectedInfo: [@"Compile info at 1:16-2:0 Malformed meta attribute: extraneous input '\r\n' expecting {DOUBLE_QUOTE_CLOSE, LITERAL_NEWLINE, LITERAL_TEXT, '\\', '\""', UNICODE, INVALID_UNICODE, UNKNOWN_ESCAPE}."],
             RefHB: "3.2.8.1-1",
+            RefHB23: "2.2.8.1-1",
             Ech0117: "4.2-9",
             Ili2cDivergenceReason: "ili2c rejects a meta attribute it cannot parse (\"failed to parse Metavalue\"); the '!!@' line is a line comment (RefHB 3.2.8.1-1), so the model is valid INTERLIS and we only note the malformed meta attribute (eCH-0117 3-1).",
             Expected: new ModelDef
@@ -305,6 +314,7 @@ public class CommentTest
                 "Compile info at 2:14-2:21 Malformed meta attribute: mismatched input 'comment' expecting {';', META_COMMENT_CLOSE}.",
             ],
             RefHB: "3.2.8.1-1",
+            Versions: [InterlisLanguage.Interlis24],
             Ech0117: "3-2",
             Expected: new ModelDef
             {
@@ -338,6 +348,7 @@ public class CommentTest
                 accepted and contributes nothing.
                 """,
             RefHB: "3.2.8.1-1",
+            Versions: [InterlisLanguage.Interlis24],
             Ech0117: "3-1",
             Expected: new ModelDef
             {
@@ -367,6 +378,7 @@ public class CommentTest
             """,
             Description: "The empty meta comment neither ends the meta attribute block nor contributes to it (RefHB 3.2.8.1-1, eCH-0117 3-1).",
             RefHB: "3.2.8.1-1",
+            Versions: [InterlisLanguage.Interlis24],
             Ech0117: "3-1",
             Expected: new ModelDef
             {
@@ -388,10 +400,10 @@ public class CommentTest
         yield return FullFile(new(
             "Block comment",
             """
-            INTERLIS 2.4;
             /* Block comment */
             """,
             RefHB: "3.2.8.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -401,10 +413,10 @@ public class CommentTest
         yield return FullFile(new(
             "Nested block comments",
             """
-            INTERLIS 2.4;
             /* Block comment /* nested block comment */ end of Block comment */
             """,
             RefHB: "3.2.8.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -414,12 +426,12 @@ public class CommentTest
         yield return FullFile(new(
             "Multi-line block comment",
             """
-            INTERLIS 2.4;
             /* Block comment
             spanning multiple
             lines */
             """,
             RefHB: "3.2.8.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -429,12 +441,12 @@ public class CommentTest
         yield return FullFile(new(
             "Block comment containing line comment",
             """
-            INTERLIS 2.4;
             /* Block comment
             !! a line comment inside block
             */
             """,
             RefHB: "3.2.8.2-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new InterlisEnvironment
             {
                 Version = 2.4,
@@ -451,6 +463,7 @@ public class CommentTest
             END Test.
             """, @"(\r\n|\r|\n)", "\r\n"),
             RefHB: "3.2.8.2-1",
+            RefHB23: "2.2.8.2-1",
             Expected: new ModelDef
             {
                 Name = "Test",
@@ -470,7 +483,6 @@ public class CommentTest
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         {fragment}
         """;
 

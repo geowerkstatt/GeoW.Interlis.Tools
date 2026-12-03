@@ -6,15 +6,25 @@
 /// </summary>
 public sealed class InterlisEnvironment : IVisitable, IContainer<ModelDef>
 {
+    /// <summary>
+    /// The version number of the <c>INTERLIS x.y;</c> header of the file(s) this environment was read from, or
+    /// <see langword="null"/> without a header. Uniform for the whole environment (<see cref="MergeFrom"/>).
+    /// </summary>
     public double? Version { get; init; }
+
+    /// <summary>
+    /// The INTERLIS language version of this environment, derived from <see cref="Version"/> (see
+    /// <see cref="InterlisLanguage.ForVersion"/>): version-dependent rules of the passes over the AST read its flags.
+    /// </summary>
+    public InterlisLanguage Language => InterlisLanguage.ForVersion(Version);
 
     public Dictionary<string, ModelDef> Content { get; } = new Dictionary<string, ModelDef>();
 
     /// <summary>
     /// Merges the models of <paramref name="other"/> into this environment. Each model name is added at most once
-    /// (the first definition wins), so a model imported by several files is included only once and the shared
-    /// <see cref="InternalModel.Interlis"/> is de-duplicated. Both environments must be of the same INTERLIS
-    /// <see cref="Version"/>: models of different versions do not belong together.
+    /// (the first definition wins), so a model imported by several files, and the predefined model, is included only
+    /// once. Both environments must be of the same INTERLIS <see cref="Version"/>: models of different versions do not
+    /// belong together.
     /// </summary>
     /// <param name="other">The environment whose models are merged into this one.</param>
     /// <exception cref="InvalidOperationException"><paramref name="other"/> has a different <see cref="Version"/>.</exception>

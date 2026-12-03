@@ -12,6 +12,7 @@ public class CoordTypeTest
             "Coord attribute",
             "Attr : COORD 0..100, 0..100;",
             RefHB: "3.8.8-1",
+            RefHB23: "2.8.8-1",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -32,6 +33,7 @@ public class CoordTypeTest
             "Coord with rotation and reference system",
             "Attr : COORD 0 .. 9, 0 .. 9, ROTATION 2 -> 1 REFSYS \"EPSG\";",
             RefHB: "3.8.8-1",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -54,6 +56,7 @@ public class CoordTypeTest
             "One-dimensional coord",
             "Attr : COORD 0.000 .. 100.000;",
             RefHB: "3.8.8-1",
+            RefHB23: "2.8.8-1",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -73,6 +76,7 @@ public class CoordTypeTest
             "Three-dimensional coord",
             "Attr : COORD 0 .. 9, 0 .. 9, 0 .. 9;",
             RefHB: "3.8.8-1",
+            RefHB23: "2.8.8-1",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -94,6 +98,7 @@ public class CoordTypeTest
             "CHKoord example with units, refsys axes, rotation and EPSG refsys",
             "CHKoord : COORD 480000.00 .. 850000.00 [m] {CHLV03[1]}, 60000.00 .. 320000.00 [m] {CHLV03[2]}, ROTATION 2 -> 1 REFSYS \"EPSG:21781\";",
             RefHB: "3.8.8-4",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "CHKoord",
@@ -146,6 +151,7 @@ public class CoordTypeTest
             "WGS84 example with degree units, circular axis and refsys axes",
             "WGS84Koord : COORD -90.00000 .. 90.00000 [Units.Angle_Degree] {WGS84[1]}, 0.00000 .. 359.99999 CIRCULAR [Units.Angle_Degree] {WGS84[2]}, -1000.00 .. 9000.00 [m] {WGS84Alt[1]};",
             RefHB: "3.8.8-7",
+            RefHB23: "2.8.8-7",
             Expected: new AttributeDef
             {
                 Name = "WGS84Koord",
@@ -213,6 +219,7 @@ public class CoordTypeTest
             "Coord with circular axis",
             "Attr : COORD 0.00000 .. 359.99999 CIRCULAR;",
             RefHB: "3.8.8-8",
+            RefHB23: "2.8.8-7",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -232,6 +239,7 @@ public class CoordTypeTest
             "Multicoord with three axes, rotation and refsys (full CoordinateType production)",
             "Attr : MULTICOORD 0 .. 9, 0 .. 9, 0 .. 9, ROTATION 2 -> 1 REFSYS \"EPSG:21781\";",
             RefHB: "3.8.8-12",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -256,6 +264,7 @@ public class CoordTypeTest
             "Coord rotation without refsys",
             "Attr : COORD 0 .. 9, 0 .. 9, ROTATION 2 -> 1;",
             RefHB: "3.8.8-13",
+            RefHB23: "2.8.8-11",
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -277,6 +286,7 @@ public class CoordTypeTest
             "Coord with EPSG code reference system",
             "Attr : COORD 0.00 .. 100.00, 0.00 .. 100.00 REFSYS \"EPSG:21781\";",
             RefHB: "3.8.8-14",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -298,6 +308,7 @@ public class CoordTypeTest
             "Multicoord attribute",
             "Attr : MULTICOORD 0.000 .. 100.000, 0.000 .. 100.000;",
             RefHB: "3.8.8-15",
+            Versions: [InterlisLanguage.Interlis24],
             Expected: new AttributeDef
             {
                 Name = "Attr",
@@ -318,19 +329,18 @@ public class CoordTypeTest
         yield return FullFile(new(
             "Abstract coord domain with open dimensions",
             """
-            INTERLIS 2.4;
             MODEL Model (en) AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 AbstractCoord (ABSTRACT) = COORD NUMERIC;
             END Model.
             """,
             RefHB: "3.8.8-17",
+            RefHB23: "2.8.8-12",
             AssertOutput: false));
 
         yield return FullFile(new(
             "Generic coord domain with deferred generics and class usage",
             """
-            INTERLIS 2.4;
             MODEL Model (en) AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 DEFERRED GENERICS Coord2;
@@ -348,12 +358,12 @@ public class CoordTypeTest
                 """,
             ExpectedErrors: ["Could not resolve 'reference 'Coord2' from Model' at 4:22-4:28"],
             RefHB: "3.8.8-20",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Generic coord domain without deferred generics is rejected",
             """
-            INTERLIS 2.4;
             MODEL Model (en) AT "http://example.com" VERSION "1.0.0" =
               TOPIC Topic =
                 DOMAIN
@@ -366,12 +376,12 @@ public class CoordTypeTest
             """,
             ExpectedErrors: ["Type check error in 'Model.Topic' at 3:2-9:12: must declare DEFERRED GENERICS for the generic domain 'Coord2'."],
             RefHB: "3.8.8-23",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Context definition resolving a generic coord domain",
             """
-            INTERLIS 2.4;
             MODEL GeometryCHLV03 (en) AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Coord2 = COORD 0.000 .. 100.000, 0.000 .. 100.000;
@@ -404,12 +414,12 @@ public class CoordTypeTest
                 "Could not resolve 'reference 'Coord2' from MyModel' at 18:22-18:28",
             ],
             RefHB: "3.8.8-28",
+            Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
 
         yield return FullFile(new(
             "Context with concrete coord domain via EXTENDS specialization",
             """
-            INTERLIS 2.4;
             MODEL GeometryCHLV03 (en) AT "http://example.com" VERSION "1.0.0" =
               DOMAIN
                 Coord2 = COORD 0.000 .. 100.000, 0.000 .. 100.000;
@@ -438,11 +448,39 @@ public class CoordTypeTest
                 "Could not resolve 'reference 'Coord2' from MyModel' at 14:22-14:28",
             ],
             RefHB: "3.8.8-30",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Multicoord attribute in an INTERLIS 2.3 model",
+            "Attr : MULTICOORD 0.000 .. 100.000, 0.000 .. 100.000;",
+            Description: """
+                The CoordinateType of RefHB 2.3 has no MULTICOORD (2.8.8-10), and the word is a name in INTERLIS 2.3
+                (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 type is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:18-1:23 mismatched input '0.000' expecting {';', ':='}."],
+            ExpectedInfo: ["'MULTICOORD' at 1:7-1:17 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8.8-12",
+            RefHB23: "2.8.8-10",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return Rule(new(
+            "Coordinate reference system in an INTERLIS 2.3 model",
+            "Attr : COORD 0.00 .. 100.00, 0.00 .. 100.00 REFSYS \"EPSG:21781\";",
+            Description: """
+                The CoordinateType of RefHB 2.3 has no REFSYS (2.8.8-10), and the word is a name in INTERLIS 2.3
+                (Tabelle 1, 2.2.7-3, lacks it): the INTERLIS 2.4 clause is a syntax error plus the keyword message.
+                """,
+            ExpectedErrors: ["Compile error at 1:44-1:50 mismatched input 'REFSYS' expecting {';', ':='}."],
+            ExpectedInfo: ["'REFSYS' at 1:44-1:50 is a keyword in INTERLIS 2.4; rename it to ease the transition to INTERLIS 2.4."],
+            RefHB: "3.8.8-12",
+            RefHB23: "2.8.8-10",
+            Versions: [InterlisLanguage.Interlis23],
             AssertOutput: false));
     }
 
     private static string Wrap(string fragment) => $"""
-        INTERLIS 2.4;
         MODEL Model AT "http://example.com" VERSION "1.0.0" =
             TOPIC Topic =
                 CLASS ClassName =
