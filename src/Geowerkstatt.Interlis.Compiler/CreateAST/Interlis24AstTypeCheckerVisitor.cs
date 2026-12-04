@@ -564,21 +564,50 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             ReportError(constraint, condition, "the constraint condition must be a boolean expression");
         }
 
-        CheckEnumerationComparisons(constraint, condition);
+        CheckComparisons(constraint, condition);
     }
 
     /// <summary>
-    /// Reports a comparison between an enumeration attribute and an enumeration constant that is no value of the
+    /// Reports comparisons between operands of different kinds: an enumeration compares only with enumeration values
+    /// (RefHB 3.13-14), BOOLEAN included (RefHB 3.8.4-1), and a text or number not with the other kinds either.
+    /// Also reports a comparison between an enumeration attribute and an enumeration constant that is no value of the
     /// attribute's enumeration: only the leaves are values, not the nodes (RefHB 3.8.2-1), and equality is exact, so a
-    /// node with its sub-values needs <c>isEnumSubVal</c> (RefHB 3.13-14). A constant ending in <c>OTHERS</c> is left alone.
+    /// node with its sub-values needs <c>isEnumSubVal</c> (RefHB 3.13-14). A constant ending in <c>OTHERS</c> is left
+    /// alone.
     /// </summary>
-    private void CheckEnumerationComparisons(IInterlisDefinition element, IExpression expression)
+    private void CheckComparisons(IInterlisDefinition element, IExpression expression)
     {
         foreach (var comparison in expression.SelfAndDescendants().OfType<ComparisonExpression>())
         {
+            var firstKind = ComparedKindOf(comparison.FirstOperand);
+            var secondKind = ComparedKindOf(comparison.SecondOperand);
+            if (firstKind != null && secondKind != null && firstKind != secondKind)
+            {
+                ReportError(element, comparison, $"{firstKind} can not be compared with {secondKind}");
+                continue;
+            }
+
             CheckEnumerationOperand(element, comparison.FirstOperand, comparison.SecondOperand);
             CheckEnumerationOperand(element, comparison.SecondOperand, comparison.FirstOperand);
         }
+    }
+
+    /// <summary>
+    /// What a comparison operand stands for: an enumeration value, a text or a number, or <see langword="null"/> for
+    /// any other or an unknown type. A formatted type is not a text here, it compares with a text constant.
+    /// </summary>
+    private string? ComparedKindOf(IExpression operand)
+    {
+        var type = operand is PathExpression { Reference: { Target: AttributeDef attribute, Path: not [.., IndexedPathSegment] } }
+            ? EffectiveTypeOf(attribute)
+            : EffectiveTypeOf(operand.ReturnType);
+        return type switch
+        {
+            EnumerationType or BooleanType => "an enumeration value",
+            TextType => "a text",
+            NumericType => "a number",
+            _ => null,
+        };
     }
 
     private void CheckEnumerationOperand(IInterlisDefinition element, IExpression value, IExpression other)

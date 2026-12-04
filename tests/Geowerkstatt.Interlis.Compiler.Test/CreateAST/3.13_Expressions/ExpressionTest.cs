@@ -1416,6 +1416,106 @@ public class ExpressionTest
             RefHB: "3.13-53",
             Versions: [InterlisLanguage.Interlis24],
             AssertOutput: false));
+
+        yield return FullFile(new(
+            "Comparison of an enumeration with a text is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+              DOMAIN
+                Kind = (a, b);
+              TOPIC Topic =
+                CLASS C =
+                  En : Kind;
+                  Bo : BOOLEAN;
+                  MANDATORY CONSTRAINT En == "a";
+                  MANDATORY CONSTRAINT "a" <> En;
+                  MANDATORY CONSTRAINT Bo == "true";
+                END C;
+              END Topic;
+            END Model.
+            """,
+            Description: """
+                An enumeration compares with its values only, written as enumeration constants (RefHB 3.13-14), so a
+                text like "a" or "true" is no value of it; BOOLEAN counts as the enumeration (false, true) (RefHB
+                3.8.4-1). Several public INTERLIS 2.3 models compare this way.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Topic.C.Constraint1' at 9:27-9:36: an enumeration value can not be compared with a text.",
+                "Type check error in 'Model.Topic.C.Constraint2' at 10:27-10:36: a text can not be compared with an enumeration value.",
+                "Type check error in 'Model.Topic.C.Constraint3' at 11:27-11:39: an enumeration value can not be compared with a text.",
+            ],
+            RefHB: "3.13-14",
+            RefHB23: "2.13-18",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Comparison of a text or number with another kind is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+              DOMAIN
+                Kind = (a, b);
+              TOPIC Topic =
+                CLASS C =
+                  En : Kind;
+                  Tx : TEXT*10;
+                  Nu : 0 .. 10;
+                  MANDATORY CONSTRAINT Tx == #a;
+                  MANDATORY CONSTRAINT Tx == 1;
+                  MANDATORY CONSTRAINT Nu == "1";
+                  MANDATORY CONSTRAINT Nu == #a;
+                  MANDATORY CONSTRAINT En == Tx;
+                END C;
+              END Topic;
+            END Model.
+            """,
+            Description: """
+                Texts, numbers and enumerations are compared each within their own kind (RefHB 3.13-11 to 3.13-14), for
+                constants and attributes alike.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Topic.C.Constraint1' at 10:27-10:35: a text can not be compared with an enumeration value.",
+                "Type check error in 'Model.Topic.C.Constraint2' at 11:27-11:34: a text can not be compared with a number.",
+                "Type check error in 'Model.Topic.C.Constraint3' at 12:27-12:36: a number can not be compared with a text.",
+                "Type check error in 'Model.Topic.C.Constraint4' at 13:27-13:35: a number can not be compared with an enumeration value.",
+                "Type check error in 'Model.Topic.C.Constraint5' at 14:27-14:35: an enumeration value can not be compared with a text.",
+            ],
+            RefHB: "3.13-14",
+            RefHB23: "2.13-18",
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Comparison within the same kind is accepted",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+              DOMAIN
+                Kind = (a, b);
+              TOPIC Topic =
+                CLASS C =
+                  En : Kind;
+                  Bo : BOOLEAN;
+                  Tx : TEXT*10;
+                  Nu : 0 .. 10;
+                  Dt : INTERLIS.XMLDate;
+                  Pos : COORD 0 .. 10, 0 .. 10;
+                  MANDATORY CONSTRAINT En == #a;
+                  MANDATORY CONSTRAINT Bo == #true;
+                  MANDATORY CONSTRAINT Tx == "a";
+                  MANDATORY CONSTRAINT Nu == 1;
+                  MANDATORY CONSTRAINT Pos[1] <= Nu;
+                  MANDATORY CONSTRAINT Dt == "2020-01-01";
+                END C;
+              END Topic;
+            END Model.
+            """,
+            Description: """
+                Operands of the same kind compare (RefHB 3.13-11 to 3.13-14), a coordinate axis is a number, and a
+                formatted type like INTERLIS.XMLDate compares with a text constant.
+                """,
+            RefHB: "3.13-14",
+            RefHB23: "2.13-18",
+            AssertOutput: false));
     }
 
     /// <summary>Wraps the given topic members into the standard single-model, single-topic environment (<c>MODEL M … TOPIC T</c>).</summary>

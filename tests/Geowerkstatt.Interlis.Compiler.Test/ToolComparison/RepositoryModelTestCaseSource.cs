@@ -132,11 +132,6 @@ public static class RepositoryModelTestCaseSource
         ours misses these details and accepts it
         """;
 
-    private const string EnumComparedWithText = """
-        ili2c rejects comparing an enumeration or BOOLEAN attribute with a text constant such as "AushubDep" (RefHB 2.3
-        2.13-14); ours misses the check and accepts it
-        """;
-
     private const string ReferenceWithoutTopicDependency = """
         ili2c rejects a reference attribute, mostly in a catalogue reference structure, whose class is in a topic the
         referencing topic does not depend on (RefHB 2.3 2.6.3-2); ours misses the check and accepts it
@@ -262,25 +257,6 @@ public static class RepositoryModelTestCaseSource
         ["https://vsa.ch/models/2020_1/precursorVersion/SIA405_Eaux_usees_2020_1_2_f_LV95-20231106.ili"] = TranslationOfCurrentOriginal,
         ["https://vsa.ch/models/2020_1/precursorVersion/VSA_IVI_2020_1_2_f_LV95-20231030.ili"] = TranslationOfCurrentOriginal,
         ["https://vsa.ch/models/2020_1/precursorVersion/VSA_SDEE_2020_1_2_f_LV95-20231106.ili"] = TranslationOfCurrentOriginal,
-        ["https://models.geo.admin.ch/obsolete/Abfallanlagen_MatEntnahmestellen_V1_1_o0.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/Abfallanlagen_MatEntnahmestellen_V1_o1.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_1_o0.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_1_o1.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_2_o0.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_2_o1.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_3_o0.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_3_o1.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_3_o2.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_3_o3.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_o0.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/ArretsTP_V1_o1.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/Bew_Freisetzungsversuche_V1_o1.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/HaltestellenOeV_V1_1_o0.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/HaltestellenOeV_V1_2_o0.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/HaltestellenOeV_V1_3_o0.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/HaltestellenOeV_V1_3_o1.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/HaltestellenOeV_V1_3_o2.ili"] = EnumComparedWithText,
-        ["https://models.geo.admin.ch/obsolete/HaltestellenOeV_V1_o0.ili"] = EnumComparedWithText,
         ["https://models.geo.admin.ch/obsolete/AGNES_V1_1_o0.ili"] = ReferenceWithoutTopicDependency,
         ["https://models.geo.admin.ch/obsolete/AGNES_V1_o1.ili"] = ReferenceWithoutTopicDependency,
         ["https://models.geo.admin.ch/obsolete/Axis_o0.ili"] = ReferenceWithoutTopicDependency,
@@ -338,8 +314,6 @@ public static class RepositoryModelTestCaseSource
         ["https://models.geo.admin.ch/obsolete/LFI_Waldmischungsgrad_V1_o0.ili"] = ConcreteTopicWithAbstractClass,
         ["https://models.geo.admin.ch/obsolete/Luftbelastungskarten_V1_o0.ili"] = ConcreteTopicWithAbstractClass,
         ["https://models.geo.admin.ch/obsolete/zonengrenzen_20120601_o0.ili"] = ConcreteTopicWithAbstractClass,
-        ["https://models.geo.admin.ch/obsolete/Abfallanlagen_MatEntnahmestellen_V1_o0.ili"] = OverlapBelowCoordResolution,
-        ["https://models.geo.admin.ch/obsolete/Bew_Freisetzungsversuche_V1_o0.ili"] = OverlapBelowCoordResolution,
         ["https://models.geo.admin.ch/obsolete/CHBase_Part1_GEOMETRY_V1_o1.ili"] = OverlapBelowCoordResolution,
         ["https://models.geo.admin.ch/obsolete/CadastreOfObstacleLimitationSurfaces_V1_o1.ili"] = OverlapBelowCoordResolution,
         ["https://models.geo.admin.ch/obsolete/DBGZ_NADUF_V1_1_o0.ili"] = OverlapBelowCoordResolution,
