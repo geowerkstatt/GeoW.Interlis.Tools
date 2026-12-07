@@ -1486,6 +1486,38 @@ public class ExpressionTest
             AssertOutput: false));
 
         yield return FullFile(new(
+            "Comparison of a formatted value with another kind is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+              TOPIC Topic =
+                CLASS C =
+                  Dt : INTERLIS.XMLDate;
+                  Tx : TEXT*10;
+                  Nu : 0 .. 10;
+                  MANDATORY CONSTRAINT Dt == #true;
+                  MANDATORY CONSTRAINT Dt == 123;
+                  MANDATORY CONSTRAINT Dt == Tx;
+                  MANDATORY CONSTRAINT Nu == Dt;
+                END C;
+              END Topic;
+            END Model.
+            """,
+            Description: """
+                A formatted value compares with another formatted value or a text constant, the form of its constants
+                (RefHB 3.8.6-6), but not with an enumeration value, a number or a text attribute.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Topic.C.Constraint1' at 8:27-8:38: a formatted value can not be compared with an enumeration value.",
+                "Type check error in 'Model.Topic.C.Constraint2' at 9:27-9:36: a formatted value can not be compared with a number.",
+                "Type check error in 'Model.Topic.C.Constraint3' at 10:27-10:35: a formatted value can not be compared with a text.",
+                "Type check error in 'Model.Topic.C.Constraint4' at 11:27-11:35: a number can not be compared with a formatted value.",
+            ],
+            RefHB: "3.13-12",
+            RefHB23: "2.13-16",
+            AssertOutput: false));
+
+        yield return FullFile(new(
             "Comparison within the same kind is accepted",
             """
             MODEL Model AT "http://example.com" VERSION "1.0.0" =
@@ -1498,6 +1530,7 @@ public class ExpressionTest
                   Tx : TEXT*10;
                   Nu : 0 .. 10;
                   Dt : INTERLIS.XMLDate;
+                  Dtm : INTERLIS.XMLDateTime;
                   Pos : COORD 0 .. 10, 0 .. 10;
                   MANDATORY CONSTRAINT En == #a;
                   MANDATORY CONSTRAINT Bo == #true;
@@ -1505,13 +1538,16 @@ public class ExpressionTest
                   MANDATORY CONSTRAINT Nu == 1;
                   MANDATORY CONSTRAINT Pos[1] <= Nu;
                   MANDATORY CONSTRAINT Dt == "2020-01-01";
+                  MANDATORY CONSTRAINT "2020-01-01" == Dt;
+                  MANDATORY CONSTRAINT Dt <= Dtm;
                 END C;
               END Topic;
             END Model.
             """,
             Description: """
                 Operands of the same kind compare (RefHB 3.13-11 to 3.13-14), a coordinate axis is a number, and a
-                formatted type like INTERLIS.XMLDate compares with a text constant.
+                formatted type like INTERLIS.XMLDate compares with a text constant on either side and with another
+                formatted type.
                 """,
             RefHB: "3.13-14",
             RefHB23: "2.13-18",

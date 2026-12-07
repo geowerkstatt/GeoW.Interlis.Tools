@@ -569,7 +569,8 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
 
     /// <summary>
     /// Reports comparisons between operands of different kinds: an enumeration compares only with enumeration values
-    /// (RefHB 3.13-14), BOOLEAN included (RefHB 3.8.4-1), and a text or number not with the other kinds either.
+    /// (RefHB 3.13-14), BOOLEAN included (RefHB 3.8.4-1), and a text, number or formatted value not with the other
+    /// kinds either. A formatted value also compares with a text constant, the form of its constants (RefHB 3.8.6-6).
     /// Also reports a comparison between an enumeration attribute and an enumeration constant that is no value of the
     /// attribute's enumeration: only the leaves are values, not the nodes (RefHB 3.8.2-1), and equality is exact, so a
     /// node with its sub-values needs <c>isEnumSubVal</c> (RefHB 3.13-14). A constant ending in <c>OTHERS</c> is left
@@ -581,9 +582,9 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         {
             var firstKind = ComparedKindOf(comparison.FirstOperand);
             var secondKind = ComparedKindOf(comparison.SecondOperand);
-            if (firstKind != null && secondKind != null && firstKind != secondKind)
+            if (firstKind != ComparedKind.Unknown && secondKind != ComparedKind.Unknown && (firstKind & secondKind) == 0)
             {
-                ReportError(element, comparison, $"{firstKind} can not be compared with {secondKind}");
+                ReportError(element, comparison, $"{Describe(firstKind)} can not be compared with {Describe(secondKind)}");
                 continue;
             }
 
@@ -593,21 +594,46 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
     }
 
     /// <summary>
-    /// What a comparison operand stands for: an enumeration value, a text or a number, or <see langword="null"/> for
-    /// any other or an unknown type. A formatted type is not a text here, it compares with a text constant.
+    /// What a comparison operand stands for. A text constant is also a formatted value, the form of its constants.
     /// </summary>
-    private string? ComparedKindOf(IExpression operand)
+    private ComparedKind ComparedKindOf(IExpression operand)
     {
+        if (operand is TextConstant)
+        {
+            return ComparedKind.Text | ComparedKind.Formatted;
+        }
+
         var type = operand is PathExpression { Reference: { Target: AttributeDef attribute, Path: not [.., IndexedPathSegment] } }
             ? EffectiveTypeOf(attribute)
             : EffectiveTypeOf(operand.ReturnType);
         return type switch
         {
-            EnumerationType or BooleanType => "an enumeration value",
-            TextType => "a text",
-            NumericType => "a number",
-            _ => null,
+            EnumerationType or BooleanType => ComparedKind.Enumeration,
+            TextType => ComparedKind.Text,
+            NumericType => ComparedKind.Number,
+            FormattedType => ComparedKind.Formatted,
+            _ => ComparedKind.Unknown,
         };
+    }
+
+    private static string Describe(ComparedKind kind) => kind switch
+    {
+        ComparedKind.Enumeration => "an enumeration value",
+        ComparedKind.Number => "a number",
+        ComparedKind.Formatted => "a formatted value",
+        ComparedKind.Text or (ComparedKind.Text | ComparedKind.Formatted) => "a text",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+    };
+
+    /// <summary>The kinds of comparison operands; operands compare if they share a kind.</summary>
+    [Flags]
+    private enum ComparedKind
+    {
+        Unknown = 0,
+        Enumeration = 1,
+        Text = 2,
+        Number = 4,
+        Formatted = 8,
     }
 
     private void CheckEnumerationOperand(IInterlisDefinition element, IExpression value, IExpression other)
