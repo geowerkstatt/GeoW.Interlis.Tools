@@ -106,6 +106,7 @@ public sealed class InterlisLanguage
         referenceAttributesInClasses: false,
         contractsRequired: true,
         precisionChangeInExtensions: true,
+        overlapToleranceNarrowingInExtensions: true,
         referencesToNoOidClasses: true,
         modelLevelClassReferences: false,
         oidDomainHierarchy: false,
@@ -132,6 +133,7 @@ public sealed class InterlisLanguage
         referenceAttributesInClasses: true,
         contractsRequired: false,
         precisionChangeInExtensions: false,
+        overlapToleranceNarrowingInExtensions: false,
         referencesToNoOidClasses: false,
         modelLevelClassReferences: true,
         oidDomainHierarchy: true,
@@ -157,6 +159,7 @@ public sealed class InterlisLanguage
         bool referenceAttributesInClasses,
         bool contractsRequired,
         bool precisionChangeInExtensions,
+        bool overlapToleranceNarrowingInExtensions,
         bool referencesToNoOidClasses,
         bool modelLevelClassReferences,
         bool oidDomainHierarchy,
@@ -178,6 +181,7 @@ public sealed class InterlisLanguage
         ReferenceAttributesInClasses = referenceAttributesInClasses;
         ContractsRequired = contractsRequired;
         PrecisionChangeInExtensions = precisionChangeInExtensions;
+        OverlapToleranceNarrowingInExtensions = overlapToleranceNarrowingInExtensions;
         ReferencesToNoOidClasses = referencesToNoOidClasses;
         ModelLevelClassReferences = modelLevelClassReferences;
         OidDomainHierarchy = oidDomainHierarchy;
@@ -325,6 +329,13 @@ public sealed class InterlisLanguage
     /// the same <c>Genau</c> as "falsch, da Stellenzahl grösser" (3.8.5-5).
     /// </summary>
     public bool PrecisionChangeInExtensions { get; }
+
+    /// <summary>
+    /// Whether the extension of a line type may lower the inherited <c>WITHOUT OVERLAPS</c> tolerance. RefHB 2.3 only
+    /// demands that an extension restricts its base (2.8-5), so only a larger tolerance is wrong. RefHB 2.4 forbids
+    /// any change ("Die Toleranzangabe (explizit oder implizit) kann nicht übersteuert werden", 3.8.12.2-23).
+    /// </summary>
+    public bool OverlapToleranceNarrowingInExtensions { get; }
 
     /// <summary>
     /// Whether a reference attribute or an association role may reference a class declared <c>NO OID</c>. RefHB 2.4

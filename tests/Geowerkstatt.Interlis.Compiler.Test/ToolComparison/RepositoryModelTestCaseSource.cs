@@ -142,11 +142,6 @@ public static class RepositoryModelTestCaseSource
         misses the check and accepts it
         """;
 
-    private const string WiderOverlapInExtension = """
-        ili2c rejects a line or surface domain extension with a larger WITHOUT OVERLAPS tolerance than its base, an
-        extension may only restrict (RefHB 2.3 2.8-5); ours misses the check and accepts it
-        """;
-
     private const string NotOnNonLogicalOperand = """
         ili2c rejects NOT applied to an attribute or role path instead of a logical expression, e.g. NOT (EGID) (RefHB
         2.3 2.13-1, 2.13-7); ours misses the check and accepts it
@@ -163,7 +158,9 @@ public static class RepositoryModelTestCaseSource
         """;
 
     private const string Ili2cInternalError = """
-        ili2c fails with an internal error ('Cannot invoke Domain.getType() because coord is null'); ours accepts it
+        ili2c fails with an internal error ('Cannot invoke Domain.getType() because coord is null') on a surface domain
+        extension without VERTEX; the extension lowers the inherited WITHOUT OVERLAPS tolerance, which RefHB 2.3 2.8-5
+        allows, so ours accepts it
         """;
 
     /// <summary>
@@ -290,15 +287,6 @@ public static class RepositoryModelTestCaseSource
         ["https://models.geo.admin.ch/obsolete/kt_Auen_V1_o0.ili"] = CrossTopicReferenceWithoutExternal,
         ["https://models.geo.admin.ch/obsolete/kt_Flachmoore_V1_o0.ili"] = CrossTopicReferenceWithoutExternal,
         ["https://models.geo.admin.ch/obsolete/kt_Hochmoore_V1_o0.ili"] = CrossTopicReferenceWithoutExternal,
-        ["https://models.geo.admin.ch/obsolete/bewirtschaftungseinheit_20140701_o0.ili"] = WiderOverlapInExtension,
-        ["https://models.geo.admin.ch/obsolete/bewirtschaftungseinheit_20140701_o1.ili"] = WiderOverlapInExtension,
-        ["https://models.geo.admin.ch/obsolete/elemente_mit_landschaftsqualitaet_20140701_o0.ili"] = WiderOverlapInExtension,
-        ["https://models.geo.admin.ch/obsolete/perimeter_ln_soemmerung_20120601_o0.ili"] = WiderOverlapInExtension,
-        ["https://models.geo.admin.ch/obsolete/perimeter_ln_soemmerungsflaechen_20140701_o0.ili"] = WiderOverlapInExtension,
-        ["https://models.geo.admin.ch/obsolete/perimeter_terrassenreben_20120601_o0.ili"] = WiderOverlapInExtension,
-        ["https://models.geo.admin.ch/obsolete/perimeter_terrassenreben_20140701_o0.ili"] = WiderOverlapInExtension,
-        ["https://models.geo.admin.ch/obsolete/rebbaukataster_20120601_o0.ili"] = WiderOverlapInExtension,
-        ["https://models.geo.admin.ch/obsolete/rebbaukataster_20140701_o0.ili"] = WiderOverlapInExtension,
         ["https://models.geo.admin.ch/obsolete/DBGZ_NADUF_V1_1_o1.ili"] = NotOnNonLogicalOperand,
         ["https://models.geo.admin.ch/obsolete/DBGZ_NADUF_V1_o2.ili"] = NotOnNonLogicalOperand,
         ["https://models.geo.admin.ch/obsolete/ERKAS_Betrieb_V1_o0.ili"] = NotOnNonLogicalOperand,
@@ -335,22 +323,6 @@ public static class RepositoryModelTestCaseSource
         ["https://models.geo.admin.ch/obsolete/oerebkrm09azg_o0.ili"] = OverlapBelowCoordResolution,
         ["https://models.geo.admin.ch/obsolete/oerebkrm09trsfr_o0.ili"] = OverlapBelowCoordResolution,
         ["https://models.geo.sz.ch/AFU/replaced/SZ_KatasterBelasteterStandorte_2017-02-02.ili"] = OverlapBelowCoordResolution,
-        ["https://models.geo.admin.ch/obsolete/DegreDeSensibiliteAuBruit_V1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/Fruchtfolgeflaechen_V1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/Laermempfindlichkeitsstufen_V1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/Nutzungsplanung_V1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/PlansDAffectation_V1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/ProjectPlanningZones_V1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/ProjectPlanningZones_V1_o1.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/ProjectPlanningZones_V2_1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/ProjectPlanningZones_V2_1_o1.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/ProjectPlanningZones_V2_2_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/ProjectPlanningZones_V2_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/ProjectPlanningZones_V2_o1.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/SafetyZonePlan_V1_1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/SafetyZonePlan_V1_1_o1.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/SafetyZonePlan_V1_o0.ili"] = Ili2cInternalError,
-        ["https://models.geo.admin.ch/obsolete/SafetyZonePlan_V1_o1.ili"] = Ili2cInternalError,
         ["https://models.geo.sz.ch/ARE/replaced/SZ_Laermempfindlichkeitsstufen_2016-02-09_ili2_o000.ili"] = Ili2cInternalError,
         ["https://models.geo.sz.ch/ARE/replaced/SZ_Nutzungsplanung_2016-01-25_ili2_o000.ili"] = Ili2cInternalError,
         ["https://models.geo.sz.ch/AWN/replaced/SZ_Waldabstandslinien_2016-10-21_o000.ili"] = Ili2cInternalError,

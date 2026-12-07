@@ -105,6 +105,100 @@ public class LineTypeTest
             RefHB23: "2.8.13.4-3",
             AssertOutput: false));
 
+        yield return FullFile(new(
+            "Extension with a larger overlap tolerance is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+              DOMAIN
+                CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+                Wider EXTENDS Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 5;
+                Line = POLYLINE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+              TOPIC Topic =
+                CLASS Base =
+                  Geom : Line;
+                END Base;
+                CLASS Sub EXTENDS Base =
+                  Geom (EXTENDED) : POLYLINE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.05;
+                END Sub;
+              END Topic;
+            END Model.
+            """,
+            Description: """
+                An extension may only restrict its base (RefHB 2.3 2.8-5), so it can not raise the inherited WITHOUT
+                OVERLAPS tolerance; shown for a domain extension and for an attribute extension. Several public
+                INTERLIS 2.3 models extend CHBase surfaces this way.
+                """,
+            ExpectedErrors:
+            [
+                "Type check error in 'Model.Wider' at 6:4-6:88: the WITHOUT OVERLAPS tolerance 5 must not be larger than the inherited tolerance 0.001.",
+                "Type check error in 'Model.Topic.Sub -> Geom' at 13:6-13:88: the WITHOUT OVERLAPS tolerance 0.05 must not be larger than the inherited tolerance 0.001.",
+            ],
+            RefHB23: "2.8-5",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extension with a smaller overlap tolerance is accepted",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+              DOMAIN
+                CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.010;
+                Narrower EXTENDS Surface = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                Same EXTENDS Surface = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.01;
+            END Model.
+            """,
+            Description: """
+                A smaller tolerance restricts the base (RefHB 2.3 2.8-5), and the same tolerance in another notation is no
+                change.
+                """,
+            RefHB23: "2.8-5",
+            Versions: [InterlisLanguage.Interlis23],
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Extension with a smaller overlap tolerance is rejected",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+              DOMAIN
+                CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.010;
+                Narrower EXTENDS Surface = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;
+                Same EXTENDS Surface = AREA WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.01;
+            END Model.
+            """,
+            Description: """
+                The tolerance can not be overridden (RefHB 3.8.12.2-23), so even a smaller one is rejected; the same
+                tolerance in another notation is no change. A larger one is rejected with the same message.
+                """,
+            ExpectedErrors: ["Type check error in 'Model.Narrower' at 6:4-6:92: the WITHOUT OVERLAPS tolerance 0.005 must match the inherited tolerance 0.01."],
+            RefHB: "3.8.12.2-23",
+            Versions: [InterlisLanguage.Interlis24],
+            Ili2cDivergenceReason: """
+                ili2c only rejects a larger tolerance in an extension, as RefHB 2.3 2.8-5 does; RefHB 3.8.12.2-23 does not
+                let an extension change the tolerance at all, so we reject the smaller one too.
+                """,
+            AssertOutput: false));
+
+        yield return FullFile(new(
+            "Explicit overlap tolerance over an implicit one is accepted",
+            """
+            MODEL Model AT "http://example.com" VERSION "1.0.0" =
+              DOMAIN
+                CoordD = COORD 0.000 .. 9.000, 0.000 .. 9.000;
+                Surface (ABSTRACT) = SURFACE;
+                Concrete EXTENDS Surface = SURFACE WITH (STRAIGHTS) VERTEX CoordD WITHOUT OVERLAPS > 0.001;
+            END Model.
+            """,
+            Description: """
+                Only an explicit inherited tolerance is protected: the implicit tolerance of a base without WITHOUT
+                OVERLAPS depends on the vertex domain, which an abstract base may still leave open.
+                """,
+            RefHB: "3.8.12.2-23",
+            Versions: [InterlisLanguage.Interlis24],
+            AssertOutput: false));
+
         yield return Rule(new(
             "Polyline without overlaps with explicit tolerance",
             "Attr : POLYLINE WITH (STRAIGHTS, ARCS) VERTEX CoordD WITHOUT OVERLAPS > 0.005;",

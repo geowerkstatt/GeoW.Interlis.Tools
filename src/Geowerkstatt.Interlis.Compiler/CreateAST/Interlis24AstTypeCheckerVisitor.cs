@@ -3,6 +3,7 @@ using Geowerkstatt.Interlis.Compiler.AST.Expression;
 using Geowerkstatt.Interlis.Compiler.AST.Types;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Numerics;
 
 namespace Geowerkstatt.Interlis.Compiler.CreateAST;
@@ -1102,6 +1103,8 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
             CheckLineAttributesExtension(domainDef, surface.LineAttributes, baseSurface.LineAttributes?.Target, surface.LineAttributes);
         }
 
+        CheckOverlapToleranceExtension(domainDef, type, baseType);
+
         if (type is OidType oidType && baseType is OidType baseOidType)
         {
             // RefHB 3.8.9-13: an OID definition can not be extended, except that NOOID (the NoOid root) may be
@@ -1743,6 +1746,35 @@ public class Interlis24AstTypeCheckerVisitor(ILoggerFactory loggerFactory) : Int
         var lineAttributes = AttributeInheritance.DeclaredLineAttributes(attribute.TypeDef);
         CheckLineAttributesExtension(attribute, lineAttributes, AttributeInheritance.LineAttributesOf(baseAttribute),
             lineAttributes == (attribute.TypeDef as SurfaceType)?.LineAttributes ? lineAttributes : null);
+
+        CheckOverlapToleranceExtension(attribute, EffectiveTypeOf(attribute.TypeDef), EffectiveTypeOf(baseAttribute));
+    }
+
+    /// <summary>
+    /// A line type extension may not raise the inherited <c>WITHOUT OVERLAPS</c> tolerance (RefHB 2.3 2.8-5), and in
+    /// INTERLIS 2.4 not change it at all (RefHB 3.8.12.2-23, <see cref="InterlisLanguage.OverlapToleranceNarrowingInExtensions"/>).
+    /// Only explicit tolerances of the same line kind are compared: an implicit one depends on the vertex domain.
+    /// </summary>
+    private void CheckOverlapToleranceExtension(IInterlisDefinition element, TypeDef type, TypeDef baseType)
+    {
+        if (type.GetType() != baseType.GetType()
+            || type is not ILineType { WithoutOverlaps: WithoutOverlapsDef.Explicit { Tolerance: var tolerance } }
+            || baseType is not ILineType { WithoutOverlaps: WithoutOverlapsDef.Explicit { Tolerance: var baseTolerance } }
+            || tolerance == baseTolerance)
+        {
+            return;
+        }
+
+        if (!language.OverlapToleranceNarrowingInExtensions)
+        {
+            ReportError(element, $"the WITHOUT OVERLAPS tolerance {FormatTolerance(tolerance)} must match the inherited tolerance {FormatTolerance(baseTolerance)}");
+        }
+        else if (tolerance > baseTolerance)
+        {
+            ReportError(element, $"the WITHOUT OVERLAPS tolerance {FormatTolerance(tolerance)} must not be larger than the inherited tolerance {FormatTolerance(baseTolerance)}");
+        }
+
+        static string FormatTolerance(double value) => value.ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>
